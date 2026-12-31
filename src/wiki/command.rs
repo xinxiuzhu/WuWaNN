@@ -118,15 +118,48 @@ impl CommandHandler for WikiHandler {
                     let destination = target.target.clone();
                     let bot = bot.clone();
                     let send = async move {
+                        let mut prepared = Vec::with_capacity(pages.len());
                         for page in pages {
                             let img = ImageSource::bytes(page.bytes).into_native_segment().await?;
-                            let mut segments = Vec::with_capacity(2);
-                            if let Some(notice) = page.source_notice {
-                                segments.push(MessageSegment::text(notice));
+                            prepared.push((page.source_notice, img));
+                        }
+
+                        // 将多张攻略图合并为同一条图文消息发送，避免群内刷屏与乱序。
+                        let mut combined = Vec::with_capacity(prepared.len() + 1);
+                        if prepared.len() == 1 {
+                            if let Some(notice) = &prepared[0].0 {
+                                combined.push(MessageSegment::text(notice.clone()));
                             }
-                            segments.push(img);
-                            bot.send_native_routed_notify(&route, &destination, segments)
-                                .await?;
+                            combined.push(prepared[0].1.clone());
+                        } else {
+                            let summary = prepared
+                                .iter()
+                                .filter_map(|(notice, _)| notice.as_deref())
+                                .collect::<Vec<_>>()
+                                .join("\n");
+                            if !summary.is_empty() {
+                                combined.push(MessageSegment::text(summary));
+                            }
+                            for (_, img) in &prepared {
+                                combined.push(img.clone());
+                            }
+                        }
+
+                        if bot
+                            .send_native_routed_notify(&route, &destination, combined)
+                            .await
+                            .is_err()
+                        {
+                            // 若当前平台不支持单条消息携带多图，自动降级为顺序逐条发送。
+                            for (notice, img) in prepared {
+                                let mut single = Vec::with_capacity(2);
+                                if let Some(notice) = notice {
+                                    single.push(MessageSegment::text(notice));
+                                }
+                                single.push(img);
+                                bot.send_native_routed_notify(&route, &destination, single)
+                                    .await?;
+                            }
                         }
                         Ok::<_, anyhow::Error>(())
                     };

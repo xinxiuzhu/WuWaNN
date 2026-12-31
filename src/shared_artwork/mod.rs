@@ -1,5 +1,6 @@
 //! Shared character galleries. Files hold immutable bytes; the host database owns visibility.
 pub mod command;
+mod gallery_card;
 mod service;
 
 pub use service::SharedArtworkService;

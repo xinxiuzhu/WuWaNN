@@ -237,7 +237,7 @@ fn materials(catalog: &Catalog, bucket: &Bucket) -> Vec<DevelopMaterialCost> {
                 id,
                 quantity,
                 name: material.map_or_else(
-                    || format!("材料 ID {id}（名称未收录）"),
+                    || "未收录材料".into(),
                     |entry| entry.name.clone(),
                 ),
                 quality: material
@@ -523,12 +523,16 @@ pub fn online_plan(
                 .any(|role| role.role_id == Some(role_id)),
             user_error("在线培养目录未收录请求角色，无法提交在线计划。")
         );
+        let role_name = catalog
+            .entry_for(CatalogKind::Character, role_id)
+            .map(|entry| entry.name.as_str())
+            .unwrap_or("该角色");
         if role_id != input.role_id {
-            plan.notes.push(format!("按本人拥有的同形态角色，将请求 ID {} 对应为实际 ID {role_id}；未跨漂泊者元素选择。", input.role_id));
+            plan.notes.push(format!("已按本人拥有的同形态角色（{role_name}）进行规划。"));
         }
         let is_owned = owned.contains(&role_id);
         if !is_owned {
-            plan.notes.push(format!("角色 ID {role_id} 不在本人拥有列表中，按角色和五项技能 1 级规划；不表示已拥有该角色。"));
+            plan.notes.push(format!("{role_name} 不在本人拥有列表中，按角色和五项技能 1 级规划；不表示已拥有该角色。"));
         }
         let status = if is_owned {
             let matches: Vec<_> = statuses
@@ -575,7 +579,7 @@ pub fn online_plan(
             );
             if is_owned && known.is_none() {
                 plan.notes.push(format!(
-                    "角色 ID {role_id} 的{kind}等级未返回，在线请求按 1 级估算。"
+                    "{role_name} 的{kind}等级未返回，在线请求按 1 级估算。"
                 ));
             }
             skill_level_up_list.push(KuroSkillLevelUp {
@@ -586,7 +590,7 @@ pub fn online_plan(
         let breaks = status.and_then(|status| status.skill_break_list.as_deref());
         if is_owned && breaks.is_none() {
             plan.notes.push(format!(
-                "角色 ID {role_id} 未返回技能侧枝解锁列表，在线请求按全部待解锁估算。"
+                "{role_name} 未返回技能侧枝解锁列表，在线请求按全部待解锁估算。"
             ));
         }
         let advance_skill_list = ADVANCE_KEYS
@@ -638,7 +642,7 @@ pub fn online_plan(
             );
             if detail.is_none() {
                 plan.notes.push(format!(
-                    "角色 ID {role_id} 没有可用已存装备，在线请求采用明确专武映射的 1 级估算。"
+                    "{role_name} 没有可用已存装备，在线请求采用专武 1 级估算。"
                 ));
             } else {
                 let time = input.checked_at.map_or_else(
@@ -652,16 +656,16 @@ pub fn online_plan(
                     },
                 );
                 if input.live_detail {
-                    plan.notes.push(format!("角色 ID {role_id} 的装备及武器等级来自本次本人详情读取（{time}），未保存为缓存；角色与技能等级来自本次在线培养状态。"));
+                    plan.notes.push(format!("{role_name} 的装备及武器等级来自本次实时读取（{time}），未保存为缓存；角色与技能等级来自本次在线培养状态。"));
                 } else {
-                    plan.notes.push(format!("角色 ID {role_id} 的角色与技能等级来自本次在线状态，装备及武器等级来自已存面板（{time}）；两者可能不在同一时刻。"));
+                    plan.notes.push(format!("{role_name} 的角色与技能等级来自本次在线状态，装备及武器等级来自已存面板（{time}）；两者可能不在同一时刻。"));
                 }
             }
         } else if is_owned {
-            plan.notes.push(format!("角色 ID {role_id} 没有该实际角色的已存装备面板，本次不指定武器、不包含武器培养成本；未将其他性别或形态的武器作为当前装备。"));
+            plan.notes.push(format!("{role_name} 没有已存装备面板，本次不指定武器、不包含武器培养成本。"));
         } else {
             plan.notes.push(format!(
-                "角色 ID {role_id} 没有明确武器证据或专武映射，在线请求不指定武器。"
+                "{role_name} 没有明确武器信息或专武映射，在线请求不指定武器。"
             ));
         }
         plan.requests.push(KuroRoleCostRequest {

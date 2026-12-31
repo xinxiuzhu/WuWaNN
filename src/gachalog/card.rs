@@ -532,7 +532,7 @@ fn render_empty_gacha_card(
     );
     canvas.draw_text_fast(
         fonts,
-        "请在私聊发送 ww导入抽卡链接 <链接> 或直接上传抽卡 JSON 文件即可导入。",
+        "请发送 ww抽卡登录（一键同步云·鸣潮）或 ww导入工坊 导入历史记录。",
         cx,
         rect.y + 114.0,
         &TextStyle::new(15.5, Color::from_hex(0x5B6A82))
@@ -541,11 +541,11 @@ fn render_empty_gacha_card(
     );
     canvas.draw_text_fast(
         fonts,
-        "切勿在群聊中发送抽卡链接，防止链接泄露。",
+        "支持自动合并保存，也可私聊上传标准抽卡 JSON 文件。",
         cx,
         rect.y + 150.0,
-        &TextStyle::new(14.5, Color::from_hex(0xB86214))
-            .weight(FontWeight::SemiBold)
+        &TextStyle::new(14.5, Color::from_hex(0x5B6A82))
+            .weight(FontWeight::Medium)
             .anchor(TextAnchor::Center),
     );
 

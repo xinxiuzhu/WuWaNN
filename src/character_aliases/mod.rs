@@ -50,7 +50,7 @@ impl CharacterNameResolver {
         }
         let key = normalize_alias(query);
         let row = self.lookup(key).await?.ok_or_else(|| {
-            crate::utils::error_reply::user_error("未找到角色名称，可使用角色 ID")
+            crate::utils::error_reply::user_error("未找到该角色，请检查角色名称")
         })?;
         catalog.resolve_alias_target(&row.target)?;
         Ok(row.target)
@@ -102,7 +102,7 @@ fn localized_target(catalog: &Catalog, query: &str) -> Result<Option<AliasTarget
     let target = catalog.canonical_alias_target(&first.name)?;
     ensure!(
         catalog.resolve_alias_target(&target)? == ids,
-        "该多语言名称对应多个角色，请明确指定角色 ID"
+        "该多语言名称对应多个角色，请使用更明确的角色名"
     );
     // Retain the canonical multi-variant target instead of arbitrarily narrowing to one ID.
     Ok(Some(target))

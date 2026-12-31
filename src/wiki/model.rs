@@ -290,7 +290,7 @@ impl WikiArchive {
                 "sonata",
                 id,
                 &model.name,
-                format!("合鸣组 ID {id}"),
+                "声骸合鸣效果".into(),
                 None,
                 blocks,
             );
@@ -319,7 +319,7 @@ impl WikiArchive {
                 .ok_or_else(|| anyhow::anyhow!("角色缺少满突破 Lv90 属性"))?;
             let stat_blocks = character_stats(stats)?;
             let subtitle = format!(
-                "{}星 · {attribute} · {weapon_type} · 角色 ID {id} · Lv90",
+                "{}星 · {attribute} · {weapon_type} · Lv90",
                 model.star_level
             );
             let mut skill_blocks = stat_blocks.clone();
@@ -378,7 +378,7 @@ impl WikiArchive {
                 "weapon",
                 id,
                 &model.name,
-                format!("{}星 · {kind_name} · 武器 ID {id} · Lv90", model.star_level),
+                format!("{}星 · {kind_name} · Lv90", model.star_level),
                 None,
                 blocks,
             );
@@ -458,7 +458,7 @@ impl WikiArchive {
                 "echo",
                 id,
                 &model.name,
-                format!("{intensity} · COST {cost} · 声骸 ID {id}"),
+                format!("{intensity} · COST {cost}"),
                 None,
                 blocks,
             );
@@ -532,12 +532,11 @@ impl WikiArchive {
             count += weapons.len();
             blocks.push(ReportBlock::Heading(weapon_type_name(kind)?.into()));
             blocks.push(ReportBlock::Table {
-                headers: vec!["ID".into(), "武器".into(), "星级".into(), "谐振效果".into()],
+                headers: vec!["武器".into(), "星级".into(), "谐振效果".into()],
                 rows: weapons
                     .into_iter()
-                    .map(|(id, row)| {
+                    .map(|(_, row)| {
                         vec![
-                            id.to_string(),
                             row.name.clone(),
                             row.rarity.to_string(),
                             row.effect_name.clone(),
@@ -558,18 +557,15 @@ impl WikiArchive {
 
     pub fn sonatas_list(&self) -> Result<ReportDocument> {
         let mut blocks = Vec::new();
-        for (id, document) in &self.sonatas {
-            blocks.push(ReportBlock::Heading(format!(
-                "{} · 组 ID {id}",
-                document.title
-            )));
+        for document in self.sonatas.values() {
+            blocks.push(ReportBlock::Heading(document.title.clone()));
             blocks.extend(document.blocks.clone());
         }
         Ok(self.document(
             "sonata-list",
             0,
             "声骸套装列表",
-            format!("共 {} 套 · 按合鸣组 ID 排列", self.sonatas.len()),
+            format!("共 {} 套合鸣效果", self.sonatas.len()),
             None,
             blocks,
         ))
@@ -599,9 +595,8 @@ impl WikiArchive {
             blocks.push(ReportBlock::Heading(format!("COST {cost}")));
             let rows = echoes
                 .into_iter()
-                .map(|(id, row)| {
+                .map(|(_, row)| {
                     Ok(vec![
-                        id.to_string(),
                         row.name.clone(),
                         echo_intensity(row.intensity)?.1.into(),
                         row.sonatas.values().cloned().collect::<Vec<_>>().join("、"),
@@ -609,7 +604,7 @@ impl WikiArchive {
                 })
                 .collect::<Result<_>>()?;
             blocks.push(ReportBlock::Table {
-                headers: vec!["ID".into(), "声骸".into(), "等级".into(), "合鸣归属".into()],
+                headers: vec!["声骸".into(), "等级".into(), "合鸣归属".into()],
                 rows,
             });
         }
@@ -617,7 +612,7 @@ impl WikiArchive {
             "echo-list",
             sonata.unwrap_or(0),
             &title,
-            format!("共 {count} 个声骸 · 按 COST 和 ID 排列"),
+            format!("共 {count} 个声骸 · 按 COST 排列"),
             None,
             blocks,
         ))

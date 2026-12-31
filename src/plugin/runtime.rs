@@ -360,7 +360,8 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
         ctx.tasks().clone(),
         ctx.http().clone(),
     )
-    .with_name_resolver(names.clone());
+    .with_name_resolver(names.clone())
+    .with_renderer(renderer.clone());
     let shared_artwork = MountedSlot::mounted(&mut reg, Arc::new(artwork));
     let master_notifications_svc = crate::master::MasterNotificationService::new(
         repository.clone(),

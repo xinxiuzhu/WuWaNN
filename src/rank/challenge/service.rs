@@ -127,18 +127,23 @@ impl ChallengeRankService {
         *self.avatars.lock().unwrap_or_else(|p| p.into_inner()) = Some(avatars);
         self
     }
-    fn source(&self) -> Result<String> {
+    fn optional_source(&self) -> Result<Option<String>> {
         let config = self.config.as_ref().map(PluginConfigHandle::snapshot);
-        let base = config
+        let Some(base) = config
             .as_ref()
             .and_then(|c| c.get("rank_base_url"))
             .and_then(serde_json::Value::as_str)
             .map(str::trim)
             .filter(|s| !s.is_empty())
-            .ok_or_else(|| {
-                ChallengeRankUserError("暂未开启全服挑战排行，可以先查群榜。".into())
-            })?;
-        validate_source(base)
+        else {
+            return Ok(None);
+        };
+        Ok(Some(validate_source(base)?))
+    }
+    fn source(&self) -> Result<String> {
+        self.optional_source()?.ok_or_else(|| {
+            ChallengeRankUserError("暂未开启全服挑战排行，可以先查群榜。".into()).into()
+        })
     }
     async fn token(&self) -> Result<Option<String>> {
         if self.remote.is_none() {
@@ -349,11 +354,8 @@ impl ChallengeRankService {
             return self.run_global(bot, owner, target, binding, query).await;
         }
         let requires_login = self.requires_login();
-        if query.selection.kind == ChallengeRankKind::Endless
-            && matches!(&scope, ChallengeRankScope::Group(_))
-        {
-            // Source enrolls only the caller. The DAO never reactivates a
-            // disabled member and never updates anyone's challenge score.
+        if matches!(&scope, ChallengeRankScope::Group(_)) {
+            // 群内查询无尽或矩阵排行时自动将触发者登记到本群成员表，不修改他人成绩。
             self.repository
                 .auto_register_actor_challenge_group(&owner, &scope, requires_login)
                 .await?;
@@ -404,13 +406,13 @@ impl ChallengeRankService {
             candidate_proof = Some(candidates.proof.clone());
             let page = query.legacy_remote_page.unwrap_or(1);
             let mut data = None;
-            if let Some(remote) = &self.remote {
-                let identity = self.remote_identity().await?;
+            // 仅在配置了远端排行服务时拉取远端补充数据；未配置时直接按本群/本机本地成绩出图。
+            if let (Some(remote), Some(source)) = (&self.remote, self.optional_source()?) {
                 let token = self.token().await?;
-                ensure!(
-                    identity.token_digest == token.as_deref().map(token_digest),
-                    "挑战排行授权在查询中已变化"
-                );
+                let identity = RemoteQueryProof {
+                    source,
+                    token_digest: token.as_deref().map(token_digest),
+                };
                 if let Some(token) = token
                     && !candidates.request_uids.is_empty()
                 {

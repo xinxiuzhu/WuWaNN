@@ -14,9 +14,9 @@ pub fn request_from_match(data: &MatchData) -> Result<GachaRankQuery> {
         .trim()
         .to_ascii_lowercase();
     let mut scope = match raw_scope.as_str() {
-        "群" | "group" => GachaRankScope::Group,
+        "" | "群" | "group" => GachaRankScope::Group,
         "机器人" | "本bot" | "bot" => GachaRankScope::Bot,
-        "" | "全服" | "总" | "all" => GachaRankScope::All,
+        "全服" | "总" | "all" => GachaRankScope::All,
         _ => return Err(GachaRankUserError("抽卡排行范围支持群、机器人或全服".into()).into()),
     };
     let metric = data

@@ -329,7 +329,7 @@ impl CardRenderer {
             .entry_for(crate::catalog::CatalogKind::Character, role_id)
             .map(|entry| entry.name.clone())
             .ok_or_else(|| {
-                crate::utils::error_reply::user_error(format!("未找到角色 ID {role_id} 的静态资料"))
+                crate::utils::error_reply::user_error("未找到该角色的静态资料")
             })?;
         let avatar = self.load_charinfo_avatar(role_id, &role_name).await;
         let scoring = runtime.scoring.clone();

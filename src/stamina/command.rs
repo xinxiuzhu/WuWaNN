@@ -103,10 +103,6 @@ impl StaminaSettings {
                 .ok_or_else(|| user_error("请明确绑定区服"))?
         );
         let uid = &selector;
-        let shown_uid = crate::integrations::kuro::format_uid_display(
-            &binding.game_uid,
-            binding.server_id.as_deref(),
-        );
         let now = Utc::now();
         match action {
             StaminaAction::Timezone => {
@@ -119,7 +115,7 @@ impl StaminaSettings {
                     .set_presentation_preferences(&owner, uid, Some(&timezone), None, now)
                     .await?;
                 Ok(format!(
-                    "已将 {shown_uid} 的时区设为 {timezone}\n当地时间：{}",
+                    "已将时区设为 {timezone}\n当地时间：{}",
                     super::presentation::local_time(now, &timezone)?
                 ))
             }
@@ -151,18 +147,18 @@ impl StaminaSettings {
                 };
                 ensure!(
                     !ids.is_empty(),
-                    user_error("未找到体力背景角色，请核对名称或角色 ID")
+                    user_error("未找到体力背景角色，请核对角色名称")
                 );
                 let automatic = ids.len() > 1;
                 let id = if automatic {
                     ensure!(
                         ids.iter().all(|id| catalog.is_traveler(*id)),
-                        user_error("角色名称不明确，请使用角色 ID")
+                        user_error("角色名称不明确，请使用更完整的角色名")
                     );
                     let resolver = self
                         .traveler_background
                         .as_ref()
-                        .ok_or_else(|| user_error("漂泊者角色查询尚未初始化，请使用明确角色 ID"))?;
+                        .ok_or_else(|| user_error("漂泊者角色查询尚未初始化，请指定具体元素（如光主、暗主）"))?;
                     let revision = self
                         .repository
                         .user_preferences(&owner, uid)
@@ -186,10 +182,7 @@ impl StaminaSettings {
                         )
                         .await?;
                 }
-                Ok(format!(
-                    "已将 {shown_uid} 的体力背景设为 {}（{id}）",
-                    entry.name,
-                ))
+                Ok(format!("已将体力背景设为 {}", entry.name))
             }
             StaminaAction::BackgroundReset => {
                 ensure!(
@@ -199,7 +192,7 @@ impl StaminaSettings {
                 self.repository
                     .set_presentation_preferences(&owner, uid, None, Some(None), now)
                     .await?;
-                Ok(format!("已恢复 {shown_uid} 的默认体力背景"))
+                Ok("已恢复默认体力背景".into())
             }
             StaminaAction::Enable => {
                 ensure!(
@@ -225,14 +218,14 @@ impl StaminaSettings {
                     .await?
                     .map_or(235, |job| job.preferences.stamina_threshold);
                 Ok(format!(
-                    "已开启 {shown_uid} 的体力推送，发送到当前会话。当前阈值 {threshold}，可用 {prefix}设置体力阈值 <0–240> 修改。"
+                    "已开启体力推送，发送到当前会话。当前阈值 {threshold}，可用 {prefix}设置体力阈值 <0–240> 修改。"
                 ))
             }
             StaminaAction::Disable => {
                 self.repository
                     .set_stamina_target(&owner, uid, &target, false, now)
                     .await?;
-                Ok(format!("已关闭 {shown_uid} 在当前会话的体力推送"))
+                Ok("已关闭当前会话的体力推送".into())
             }
             StaminaAction::Threshold => {
                 let threshold = args
@@ -246,7 +239,7 @@ impl StaminaSettings {
                 self.repository
                     .set_stamina_preferences(&owner, uid, Some(threshold), None, now)
                     .await?;
-                Ok(format!("已将 {shown_uid} 的体力阈值设为 {threshold}"))
+                Ok(format!("已将体力阈值设为 {threshold}"))
             }
             StaminaAction::Repeat | StaminaAction::RepeatOn | StaminaAction::RepeatOff => {
                 let minutes = match action {
@@ -266,9 +259,9 @@ impl StaminaSettings {
                     .set_stamina_preferences(&owner, uid, None, Some(minutes), now)
                     .await?;
                 Ok(if minutes == 0 {
-                    format!("已关闭 {shown_uid} 的体力催命提醒")
+                    "已关闭体力催命提醒".into()
                 } else {
-                    format!("已设为每 {minutes} 分钟重复提醒 {shown_uid} 的超阈值体力")
+                    format!("已设为每 {minutes} 分钟重复提醒超阈值体力")
                 })
             }
             StaminaAction::Status => {
@@ -289,7 +282,7 @@ impl StaminaSettings {
                     .stamina_target_enabled(&owner, uid, &target)
                     .await?;
                 Ok(format!(
-                    "鸣潮 UID {shown_uid}\n当前会话推送：{}\n体力阈值：{threshold}\n催命提醒：{}\n时区：{}\n体力背景：{background}",
+                    "当前会话推送：{}\n体力阈值：{threshold}\n催命提醒：{}\n时区：{}\n体力背景：{background}",
                     if enabled { "开启" } else { "关闭" },
                     if repeat == 0 {
                         "关闭".into()

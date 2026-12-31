@@ -162,7 +162,7 @@ impl WikiService {
             .names
             .resolve(name)
             .await
-            .map_err(|_| user_error("未找到攻略对应角色，请检查名称或使用角色 ID"))?;
+            .map_err(|_| user_error("未找到攻略对应角色，请检查角色名称"))?;
         let catalog = self.current_catalog();
         let names: std::collections::BTreeSet<_> = ids
             .iter()
@@ -173,7 +173,7 @@ impl WikiService {
             })
             .collect();
         if names.len() != 1 || ids.is_empty() {
-            return Err(user_error("角色别名对应多种角色，请选择明确的名称或 ID"));
+            return Err(user_error("角色别名对应多种角色，请使用更明确的角色名称"));
         }
         let character = names.into_iter().next().expect("one canonical character");
         let assets = self
@@ -240,7 +240,7 @@ impl WikiService {
         }
         let ids = self.names.resolve(query).await.map_err(|error| {
             tracing::debug!(%error, "公共图鉴角色名称未能解析");
-            user_error("未找到已收录的角色，请检查名称或使用角色 ID")
+            user_error("未找到已收录的角色，请检查角色名称")
         })?;
         let Some(&first) = ids.first() else {
             return Err(user_error("未找到已收录的角色"));
@@ -248,35 +248,37 @@ impl WikiService {
         let catalog = self.current_catalog();
         let reference = catalog
             .entry("characters", &first.to_string())
-            .ok_or_else(|| user_error("当前静态目录尚未收录该角色 ID"))?;
+            .ok_or_else(|| user_error("当前静态目录尚未收录该角色"))?;
         if ids.iter().any(|id| {
             catalog
                 .entry("characters", &id.to_string())
                 .is_none_or(|entry| entry.data != reference.data)
         }) {
-            return Err(user_error(format!(
-                "这些角色形态资料不同，请选择明确 ID：{}",
-                ids.iter()
-                    .map(ToString::to_string)
-                    .collect::<Vec<_>>()
-                    .join("、")
-            )));
+            let candidates = ids
+                .iter()
+                .filter_map(|id| {
+                    catalog
+                        .entry_for(CatalogKind::Character, *id)
+                        .map(|entry| entry.name.as_str())
+                })
+                .collect::<std::collections::BTreeSet<_>>()
+                .into_iter()
+                .collect::<Vec<_>>();
+            return Err(user_error(if candidates.is_empty() {
+                "这些角色形态资料不同，请指定更明确的角色名".into()
+            } else {
+                format!(
+                    "这些角色形态资料不同，请指定具体角色名：{}",
+                    candidates.join("、")
+                )
+            }));
         }
         let archive = self.archive.get().await?;
-        let mut document = if chains {
+        let document = if chains {
             archive.chains(first)?
         } else {
             archive.skills(first)?
         };
-        if ids.len() > 1 {
-            document.subtitle.push_str(&format!(
-                " · 共有公开资料，候选 ID：{}",
-                ids.iter()
-                    .map(ToString::to_string)
-                    .collect::<Vec<_>>()
-                    .join("、")
-            ));
-        }
         Ok(document)
     }
 
@@ -285,16 +287,22 @@ impl WikiService {
         let catalog = self.current_catalog();
         let ids = catalog
             .resolve_entry(kind, query)
-            .map_err(|_| user_error("未找到已收录的图鉴名称或 ID"))?;
+            .map_err(|_| user_error("未找到已收录的图鉴名称"))?;
         match ids.as_slice() {
             [id] => Ok(*id),
-            _ => Err(user_error(format!(
-                "图鉴名称有多个候选，请选择 ID：{}",
-                ids.iter()
-                    .map(ToString::to_string)
-                    .collect::<Vec<_>>()
-                    .join("、")
-            ))),
+            _ => {
+                let candidates = ids
+                    .iter()
+                    .filter_map(|id| catalog.entry_for(kind, *id).map(|entry| entry.name.as_str()))
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .into_iter()
+                    .collect::<Vec<_>>();
+                Err(user_error(if candidates.is_empty() {
+                    "图鉴名称有多个候选，请输入更完整的名称".into()
+                } else {
+                    format!("图鉴名称有多个候选，请明确输入：{}", candidates.join("、"))
+                }))
+            }
         }
     }
 

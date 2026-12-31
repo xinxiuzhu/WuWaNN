@@ -479,7 +479,7 @@ impl PanelService {
                 .iter()
                 .filter_map(|id| owned.get(&(read_key, uid.into(), binding.server_id.clone(), *id)))
                 .collect::<Vec<_>>();
-            ensure!(current.len() <= 1, "角色名称对应多个面板，请使用角色ID");
+            ensure!(current.len() <= 1, "角色名称对应多个面板，请使用更明确的角色名");
             let snapshot = if let Some(existing) = current.first() {
                 (*existing).clone()
             } else {
@@ -539,7 +539,7 @@ impl PanelService {
             .collect::<Vec<_>>();
         ensure!(
             selected.len() == 1,
-            "公开 UID 未展示该角色或角色名存在歧义，请使用明确角色ID"
+            "公开展示中未找到该角色或角色名存在歧义，请使用更明确的角色名"
         );
         let catalog = self.catalog.get();
         let now = chrono::Utc::now();

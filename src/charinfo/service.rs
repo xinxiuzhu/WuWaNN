@@ -1005,7 +1005,7 @@ impl PanelService {
             .await?;
         crate::utils::error_reply::user_ensure!(
             entries.len() <= 1,
-            "角色名称对应多个面板，请使用角色 ID"
+            "角色名称对应多个面板，请使用更明确的角色名（如光主、暗主）"
         );
         Ok(entries.pop().and_then(|e| e.snapshot))
     }
@@ -1014,7 +1014,7 @@ impl PanelService {
     pub async fn resolve_single_character_id(&self, query: &str) -> Result<u32> {
         let ids = self.names.resolve(query).await?;
         let first = *ids.first().ok_or_else(|| {
-            crate::utils::error_reply::user_error("未找到角色名称，可使用角色 ID")
+            crate::utils::error_reply::user_error("未找到该角色，请检查角色名称")
         })?;
         if ids.len() > 1 {
             let catalog = self.catalog.get();
@@ -1029,7 +1029,7 @@ impl PanelService {
             });
             crate::utils::error_reply::user_ensure!(
                 same_role,
-                "角色名称对应多个角色，请使用更明确的角色名或角色 ID"
+                "角色名称对应多个角色，请使用更明确的角色名"
             );
         }
         Ok(first)
@@ -1048,7 +1048,7 @@ impl PanelService {
             .await?;
         crate::utils::error_reply::user_ensure!(
             entries.len() <= 1,
-            "角色名称对应多个面板，请使用角色 ID"
+            "角色名称对应多个面板，请使用更明确的角色名（如光主、暗主）"
         );
         let is_overseas = binding
             .server_id

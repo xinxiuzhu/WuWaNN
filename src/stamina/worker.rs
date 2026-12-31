@@ -275,7 +275,10 @@ impl StaminaWorker {
                     });
                     message.push(MessageSegment::text("\n"));
                 }
-                message.push(MessageSegment::text(format!("鸣潮体力提醒 · {}（{}）\n体力 {}/{}，已达到阈值 {}。\n消耗体力后会自动重新检查。",daily.role_name,uid,plan.energy,plan.total,job.preferences.stamina_threshold)));
+                message.push(MessageSegment::text(format!(
+                    "鸣潮体力提醒 · {}\n体力 {}/{}，已达到阈值 {}。\n消耗体力后会自动重新检查。",
+                    daily.role_name, plan.energy, plan.total, job.preferences.stamina_threshold
+                )));
                 message.push(MessageSegment::text(format!(
                     "\n当地时间：{}\n时区：{}",
                     super::presentation::local_time(clock.now(), &job.preferences.timezone)?,

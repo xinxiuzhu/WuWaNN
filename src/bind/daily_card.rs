@@ -23,7 +23,7 @@ use crate::{
     integrations::kuro::{KuroDailyInfo, KuroSlashRecord, KuroTowerRecord},
     render::theme::{
         NUM_FONT_FAMILY, ShadowSpec, cached_nine_slice_shadow, cached_nuono_wordmark,
-        cached_wuwa_logo, draw_text_with, raw_rgba_fast_fingerprint, tint_alpha_mask,
+        draw_text_with, raw_rgba_fast_fingerprint, tint_alpha_mask,
         wuwann_font_book,
     },
     stamina::presentation::DailyPresentation,
@@ -219,7 +219,7 @@ impl TowerSummary {
 }
 
 impl SeaSummary {
-    /// 按契约提取本期冥歌海墟·再生海域（07–12 关）记录：仅明确有分数或阵容视作「有记录」。
+    /// 按契约提取本期冥歌海墟·再生海域（07–11 海隙 + 12 无尽湍渊）记录：仅明确有分数或阵容视作「有记录」。
     fn from_record(record: Option<&KuroSlashRecord>) -> Self {
         let Some(record) = record else {
             return Self::Unavailable;
@@ -228,29 +228,6 @@ impl SeaSummary {
             return Self::Locked;
         }
         let Some(difficulties) = record.difficulty_list.as_deref() else {
-            return Self::Unavailable;
-        };
-
-        let target = difficulties
-            .iter()
-            .find(|d| {
-                d.challenge_list.as_deref().is_some_and(|list| {
-                    list.iter()
-                        .any(|c| c.challenge_id.is_some_and(|id| (7..=12).contains(&id)))
-                })
-            })
-            .or_else(|| {
-                difficulties.iter().find(|d| {
-                    d.difficulty_name
-                        .as_deref()
-                        .is_some_and(|n| n.contains("再生"))
-                })
-            });
-
-        let Some(diff) = target else {
-            return Self::Unavailable;
-        };
-        let Some(challenges) = diff.challenge_list.as_deref() else {
             return Self::Unavailable;
         };
 
@@ -281,33 +258,44 @@ impl SeaSummary {
             },
         ];
 
+        // 库街区接口将再生海域拆分为多个难度项（海隙 7–11 关与无尽湍渊第 12 关），需合并遍历。
         let mut matched_any_stage = false;
-        let mut sum_score = 0_u64;
-        for ch in challenges {
-            let Some(id) = ch.challenge_id else {
+        let mut total_score = 0_u64;
+        for diff in difficulties {
+            let Some(challenges) = diff.challenge_list.as_deref() else {
                 continue;
             };
-            if !(7..=12).contains(&id) {
-                continue;
+            let mut diff_matched = false;
+            let mut diff_sum_score = 0_u64;
+            for ch in challenges {
+                let Some(id) = ch.challenge_id else {
+                    continue;
+                };
+                if !(7..=12).contains(&id) {
+                    continue;
+                }
+                diff_matched = true;
+                matched_any_stage = true;
+                let has_score = ch.score.is_some_and(|s| s > 0);
+                let has_lineup = ch.half_list.as_deref().is_some_and(|halves| {
+                    halves.iter().flatten().any(|half| {
+                        half.score.is_some_and(|s| s > 0)
+                            || half.role_list.as_deref().is_some_and(|r| !r.is_empty())
+                    })
+                });
+                let idx = (id - 7) as usize;
+                stages[idx].recorded |= has_score || has_lineup;
+                diff_sum_score += ch.score.unwrap_or(0);
             }
-            matched_any_stage = true;
-            let has_score = ch.score.is_some_and(|s| s > 0);
-            let has_lineup = ch.half_list.as_deref().is_some_and(|halves| {
-                halves.iter().flatten().any(|half| {
-                    half.score.is_some_and(|s| s > 0)
-                        || half.role_list.as_deref().is_some_and(|r| !r.is_empty())
-                })
-            });
-            let idx = (id - 7) as usize;
-            stages[idx].recorded = has_score || has_lineup;
-            sum_score += ch.score.unwrap_or(0);
+            if diff_matched {
+                total_score += diff.all_score.unwrap_or(diff_sum_score);
+            }
         }
 
         if !matched_any_stage {
             return Self::Unavailable;
         }
 
-        let total_score = diff.all_score.unwrap_or(sum_score);
         let recorded_count = stages.iter().filter(|s| s.recorded).count();
         Self::Progress {
             total_score,
@@ -465,14 +453,9 @@ fn compact_checked_at(instant: DateTime<Utc>, timezone: &str) -> Result<String> 
 
 // ── 预烘焙液态玻璃模板缓存（首次渲染一次性烘焙，运行期纯内存素材拼贴） ────────
 
-/// 6 块固定主玻璃容器的几何布局（顺序与烘焙逻辑严格一致）。
-const FIXED_GLASS_PANELS: [(Rect, f32, GlassTone); 6] = [
+/// 5 块固定主玻璃容器的几何布局（顺序与烘焙逻辑严格一致）。
+const FIXED_GLASS_PANELS: [(Rect, f32, GlassTone); 5] = [
     (Rect::new(52.0, 44.0, 438.0, 94.0), 47.0, GlassTone::Capsule),
-    (
-        Rect::new(1408.0, 48.0, 140.0, 78.0),
-        39.0,
-        GlassTone::Capsule,
-    ),
     (
         Rect::new(52.0, 158.0, 438.0, 444.0),
         30.0,
@@ -775,14 +758,6 @@ fn draw_static_chrome_on(canvas: &mut Canvas, fonts: &FontBook, assets: &DailyKi
             .family(NUM_FONT_FAMILY)
             .weight(FontWeight::Bold),
     );
-
-    // 右上角鸣潮官方标志
-    let logo_pill = Rect::new(1408.0, 48.0, 140.0, 78.0);
-    if let Some(tinted) = cached_wuwa_logo(100, 56, GLASS_WHITE.with_alpha(242)) {
-        let lx = (logo_pill.x + (logo_pill.width - tinted.width() as f32) / 2.0).round() as i32;
-        let ly = (logo_pill.y + (logo_pill.height - tinted.height() as f32) / 2.0).round() as i32;
-        canvas.paste(&tinted, lx, ly);
-    }
 
     // 左上结晶波片主卡静态元素
     canvas.fill_circle(98.0, 204.0, 22.0, Color::rgba(255, 255, 255, 20));
@@ -1291,24 +1266,17 @@ fn draw_fast_capsule_glass(canvas: &mut Canvas, blurred_backdrop: &Image, rect: 
     let w = rect.width.round().max(1.0) as u32;
     let h = rect.height.round().max(1.0) as u32;
     let r = radius.min(rect.width / 2.0).min(rect.height / 2.0);
-    let (ux, uy, dist_factor) = light_direction_for_rect(rect);
-
     let spec = ShadowSpec {
         radius_px: r.round().clamp(4.0, 32.0) as u32,
-        pad_px: 18,
-        umbra_blur: 10,
-        penumbra_blur: 4,
+        pad_px: 14,
+        umbra_blur: 8,
+        penumbra_blur: 3,
         color: (4, 8, 14),
-        umbra_alpha: 96,
-        penumbra_alpha: 56,
+        umbra_alpha: 72,
+        penumbra_alpha: 36,
     };
     if let Some(shadow) = cached_nine_slice_shadow(spec) {
-        shadow.draw(
-            canvas,
-            rect,
-            ux * 10.0 * dist_factor,
-            uy * 10.0 * dist_factor,
-        );
+        shadow.draw(canvas, rect, 0.0, 3.0);
     }
 
     let crop_x = x.clamp(0, (blurred_backdrop.width() as i32 - 1).max(0)) as u32;
@@ -2109,32 +2077,46 @@ mod tests {
 
         let slash = KuroSlashRecord {
             is_unlock: Some(true),
-            difficulty_list: Some(vec![KuroSlashDifficulty {
-                difficulty_name: Some("再生海域".into()),
-                all_score: Some(128_400),
-                challenge_list: Some(vec![
-                    KuroSlashChallenge {
-                        challenge_id: Some(7),
-                        score: Some(32_000),
-                        ..Default::default()
-                    },
-                    KuroSlashChallenge {
-                        challenge_id: Some(8),
-                        score: Some(0),
-                        half_list: Some(vec![Some(KuroSlashHalf {
-                            score: Some(1000),
+            difficulty_list: Some(vec![
+                KuroSlashDifficulty {
+                    difficulty: Some(1),
+                    difficulty_name: Some("再生海域-海隙".into()),
+                    all_score: Some(128_400),
+                    challenge_list: Some(vec![
+                        KuroSlashChallenge {
+                            challenge_id: Some(7),
+                            score: Some(32_000),
                             ..Default::default()
-                        })]),
+                        },
+                        KuroSlashChallenge {
+                            challenge_id: Some(8),
+                            score: Some(0),
+                            half_list: Some(vec![Some(KuroSlashHalf {
+                                score: Some(1000),
+                                ..Default::default()
+                            })]),
+                            ..Default::default()
+                        },
+                        KuroSlashChallenge {
+                            challenge_id: Some(11),
+                            score: Some(0),
+                            ..Default::default()
+                        },
+                    ]),
+                    ..Default::default()
+                },
+                KuroSlashDifficulty {
+                    difficulty: Some(2),
+                    difficulty_name: Some("再生海域-湍渊".into()),
+                    all_score: Some(5_600),
+                    challenge_list: Some(vec![KuroSlashChallenge {
+                        challenge_id: Some(12),
+                        score: Some(5_600),
                         ..Default::default()
-                    },
-                    KuroSlashChallenge {
-                        challenge_id: Some(11),
-                        score: Some(0),
-                        ..Default::default()
-                    },
-                ]),
-                ..Default::default()
-            }]),
+                    }]),
+                    ..Default::default()
+                },
+            ]),
             ..Default::default()
         };
         match SeaSummary::from_record(Some(&slash)) {
@@ -2143,11 +2125,12 @@ mod tests {
                 stages,
                 recorded_count,
             } => {
-                assert_eq!(total_score, 128_400);
-                assert_eq!(recorded_count, 2);
+                assert_eq!(total_score, 134_000);
+                assert_eq!(recorded_count, 3);
                 assert!(stages[0].recorded);
                 assert!(stages[1].recorded);
                 assert!(!stages[4].recorded);
+                assert!(stages[5].recorded);
             }
             other => panic!("unexpected sea projection: {other:?}"),
         }

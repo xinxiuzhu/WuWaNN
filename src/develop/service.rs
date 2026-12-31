@@ -221,11 +221,11 @@ impl DevelopService {
         for name in &request.names {
             let ids =
                 self.names.resolve(name).await.map_err(|_| {
-                    DevelopUserError(format!("未找到角色“{name}”，可使用明确角色 ID"))
+                    DevelopUserError(format!("未找到角色“{name}”，请检查角色名称"))
                 })?;
             ensure!(
                 (1..=2).contains(&ids.len()),
-                DevelopUserError("请指定漂泊者的元素形态或明确角色 ID".into())
+                DevelopUserError("请指定漂泊者的具体元素形态（如光主、暗主、风主、雷主）".into())
             );
             let pair = pairs.iter().find(|pair| pair.contains(&ids[0]));
             ensure!(

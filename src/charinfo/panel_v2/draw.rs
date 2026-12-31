@@ -8,20 +8,20 @@ use std::{
 
 use anyhow::Result;
 use nuono_canvas::{
-    BlendMode, Canvas, Color, FitMode, FontBook, FontWeight, LinearGradient, Point, Radius, Rect,
-    ResizeFilter, Stroke, SvgIcon, TextAlign, TextAnchor, TextOverflow, TextStyle,
+    BlendMode, Canvas, Color, FitMode, FontBook, FontWeight, Image, LinearGradient, Point, Radius,
+    Rect, ResizeFilter, Stroke, SvgIcon, TextAlign, TextAnchor, TextOverflow, TextStyle,
 };
 
 use crate::render::{
     card_primitives::{
-        MUTED_STAT_ICON, MUTED_STAT_TEXT, SUBSTAT_MAX_ROLL_COLOR, SubstatTier, format_thousands,
-        substat_tier_accent,
+        SUBSTAT_MAX_ROLL_COLOR_ON_DARK, SubstatTier, format_thousands, substat_tier_accent_on_dark,
     },
     theme::{
-        ElementPalette, NUM_FONT_FAMILY, draw_diamond, draw_glass_panel, draw_grade_medallion,
-        draw_nuono_footer_on_warm_backdrop, draw_player_capsule_header_on_warm_backdrop,
+        ElementPalette, NUM_FONT_FAMILY, ShadowSpec, cached_nine_slice_shadow, draw_diamond,
+        draw_glass_panel, draw_grade_medallion, draw_nuono_footer_on_warm_backdrop,
+        draw_player_capsule_header_on_warm_backdrop, draw_recessed_glass_well,
         draw_section_header_on_warm_backdrop, draw_star_row, draw_stat_glyph, echo_frame_palette,
-        element_badge_image, glyph_for_stat_name, grade_palette, new_element_silk_canvas,
+        element_badge_image, glyph_for_stat_name, grade_palette, new_element_silk_canvas_dark,
         tint_alpha_mask, wuwann_font_book,
     },
 };
@@ -31,7 +31,11 @@ use super::{
     MARGIN_X, RankingStripData,
 };
 
-/// 按传入面板数据使用默认字体库绘制完整的修长竖版角色面板画布（属性图标取色丝绸底 + 温润象牙卡，宽 `1200`）。
+const MUTED_ICON_ON_DARK: Color = Color::rgba(176, 188, 206, 175);
+const MUTED_TEXT_ON_DARK: Color = Color::rgba(176, 188, 206, 185);
+const CARD_HAIRLINE_ON_DARK: Color = Color::rgba(255, 255, 255, 32);
+
+/// 按传入面板数据使用默认字体库绘制完整的修长竖版角色面板画布（属性丝绸暗底 + 暗透液态玻璃卡，宽 `1200`）。
 pub(crate) fn render_character_panel_v2(data: &CharacterPanelData) -> Result<Canvas> {
     render_character_panel_v2_with_fonts(data, wuwann_font_book())
 }
@@ -41,19 +45,20 @@ pub(crate) fn render_character_panel_v2_with_fonts(
     data: &CharacterPanelData,
     fonts: &FontBook,
 ) -> Result<Canvas> {
-    let palette = ElementPalette::for_character_panel(data.attribute_id);
+    let palette = ElementPalette::for_character_panel_liquid_glass(data.attribute_id);
+    let section_header_h = 60.0;
 
-    let header_top = 40.0;
-    let hero_y = 220.0;
+    let header_top = 38.0;
+    let hero_y = 194.0;
     let hero_h = 880.0; // 标准 9:16 立绘（495 × 880）
 
     let echo_section_y = hero_y + hero_h + 36.0;
     let echo_summary_h = 206.0;
     let echo_grid_h = 708.0; // 首位大卡 348×708 + 右侧 2×2 各 378×345
-    let echo_section_h = 78.0 + echo_summary_h + 22.0 + echo_grid_h;
+    let echo_section_h = section_header_h + echo_summary_h + 22.0 + echo_grid_h;
 
     let skill_section_y = echo_section_y + echo_section_h + 34.0;
-    let skill_stage_h = 614.0; // 标题内嵌拱弧左上/右上 + 浅拱六链 + 中心属性水印与纵向双固有技能 + 五核心技能星环
+    let skill_stage_h = 592.0; // 标题内嵌拱弧左上/右上 + 浅拱六链 + 中心属性水印与纵向双固有技能 + 五核心技能星环
     let skill_section_h = skill_stage_h;
 
     let damage_section_y = skill_section_y + skill_section_h + 34.0;
@@ -65,7 +70,7 @@ pub(crate) fn render_character_panel_v2_with_fonts(
     let after_damage_y = if data.damage_rows.is_empty() {
         damage_section_y
     } else {
-        damage_section_y + 78.0 + damage_box_h + 26.0
+        damage_section_y + section_header_h + damage_box_h + 26.0
     };
 
     let ranking_h = if data.ranking.is_some() {
@@ -76,9 +81,10 @@ pub(crate) fn render_character_panel_v2_with_fonts(
     let footer_y = after_damage_y + ranking_h;
     let total_height = (footer_y + 88.0).ceil() as u32;
 
-    let mut canvas = new_element_silk_canvas(CANVAS_WIDTH, total_height, data.attribute_id)?;
+    let mut canvas = new_element_silk_canvas_dark(CANVAS_WIDTH, total_height, data.attribute_id)?;
+    paint_portrait_ambient_bleed(&mut canvas, data.portrait.as_ref());
 
-    // 1. 顶栏：温润象牙胶囊玩家信息 + 实时刷新状态徽章 + 象牙暖白鸣潮标志。
+    // 1. 顶栏：液态玻璃玩家胶囊 + 实时刷新状态徽章 + 暖白鸣潮标志。
     let _ = draw_player_capsule_header_on_warm_backdrop(
         &mut canvas,
         fonts,
@@ -94,15 +100,15 @@ pub(crate) fn render_character_panel_v2_with_fonts(
             // 存在联觉/世界等级时，状态胶囊紧凑内嵌在玩家胶囊 UID 右侧、等级分隔线左侧，既完整保留等级又不丢刷新提示。
             let (ink, bg, border) = if badge.freshly_refreshed {
                 (
-                    Color::rgb(22, 128, 78),
-                    Color::rgba(26, 138, 86, 20),
-                    Color::rgba(26, 138, 86, 88),
+                    Color::rgb(112, 240, 178),
+                    Color::rgba(32, 168, 108, 44),
+                    Color::rgba(112, 240, 178, 110),
                 )
             } else {
                 (
                     palette.text_muted,
                     palette.card_inset_bg,
-                    Color::rgba(184, 146, 82, 86),
+                    Color::rgba(255, 255, 255, 48),
                 )
             };
             let label_w: f32 = badge
@@ -112,7 +118,7 @@ pub(crate) fn render_character_panel_v2_with_fonts(
                 .sum();
             let pill_w = (label_w + 34.0).clamp(132.0, 198.0);
             let pill_h = 28.0;
-            let pill_right = MARGIN_X + 544.0 - 16.0;
+            let pill_right = MARGIN_X + 502.0;
             let pill_cy = header_top + 96.0;
             let pill_rect = Rect::new(pill_right - pill_w, pill_cy - pill_h / 2.0, pill_w, pill_h);
             canvas.fill_rounded_rect(pill_rect, Radius::uniform(14.0), bg);
@@ -130,12 +136,16 @@ pub(crate) fn render_character_panel_v2_with_fonts(
         } else {
             let (ink, bg, border) = if badge.freshly_refreshed {
                 (
-                    Color::rgb(22, 128, 78),
-                    palette.card_bg,
-                    Color::rgba(36, 156, 98, 138),
+                    Color::rgb(112, 240, 178),
+                    Color::rgba(14, 24, 22, 168),
+                    Color::rgba(112, 240, 178, 128),
                 )
             } else {
-                (palette.text_secondary, palette.card_bg, palette.border_gold)
+                (
+                    palette.text_secondary,
+                    Color::rgba(12, 18, 24, 156),
+                    Color::rgba(255, 255, 255, 66),
+                )
             };
             let label_w: f32 = badge
                 .label
@@ -254,17 +264,17 @@ fn draw_portrait_card(
     data: &CharacterPanelData,
     rect: Rect,
 ) {
-    let radius = 16.0;
+    let radius = 20.0;
     let w = rect.width.round() as u32;
     let h = rect.height.round() as u32;
 
     if let Ok(mut card) = Canvas::new(w, h, palette.card_inset_bg) {
-        let bg_top = Color::rgb(
-            palette.card_bg.r.saturating_add(3),
-            palette.card_bg.g.saturating_add(3),
-            palette.card_bg.b.saturating_add(3),
+        let bg = LinearGradient::vertical(
+            0.0,
+            rect.height,
+            palette.slot_dark_top,
+            palette.slot_dark_bottom,
         );
-        let bg = LinearGradient::vertical(0.0, rect.height, bg_top, palette.card_inset_bg);
         card.fill_linear_gradient(
             Rect::new(0.0, 0.0, rect.width, rect.height),
             Radius::ZERO,
@@ -302,17 +312,17 @@ fn draw_portrait_card(
 
         // 底部多层中性曜石暗化遮罩，确保角色名、星级与共鸣等级在任意明暗立绘上都清晰锐利。
         let scrim = LinearGradient::vertical(
-            rect.height * 0.66,
+            rect.height * 0.64,
             rect.height,
-            Color::rgba(14, 16, 20, 0),
-            Color::rgba(14, 16, 20, 238),
+            Color::rgba(10, 14, 18, 0),
+            Color::rgba(10, 14, 18, 242),
         )
-        .stop(0.0, Color::rgba(14, 16, 20, 0))
-        .stop(0.45, Color::rgba(14, 16, 20, 128))
-        .stop(0.78, Color::rgba(14, 16, 20, 214))
-        .stop(1.0, Color::rgba(14, 16, 20, 242));
+        .stop(0.0, Color::rgba(10, 14, 18, 0))
+        .stop(0.42, Color::rgba(10, 14, 18, 126))
+        .stop(0.76, Color::rgba(10, 14, 18, 218))
+        .stop(1.0, Color::rgba(10, 14, 18, 246));
         card.fill_linear_gradient(
-            Rect::new(0.0, rect.height * 0.66, rect.width, rect.height * 0.34),
+            Rect::new(0.0, rect.height * 0.64, rect.width, rect.height * 0.36),
             Radius::ZERO,
             &scrim,
         );
@@ -322,11 +332,11 @@ fn draw_portrait_card(
         let deco_grad = LinearGradient::horizontal(
             26.0,
             rect.width - 26.0,
-            Color::rgba(232, 207, 160, 155),
-            Color::rgba(232, 207, 160, 28),
+            Color::rgba(244, 216, 158, 175),
+            Color::rgba(244, 216, 158, 24),
         );
         card.fill_linear_gradient(
-            Rect::new(26.0, deco_y, rect.width - 52.0, 1.2),
+            Rect::new(26.0, deco_y, rect.width - 52.0, 1.3),
             Radius::ZERO,
             &deco_grad,
         );
@@ -340,7 +350,7 @@ fn draw_portrait_card(
                 &TextStyle::new(19.0, Color::from_hex(0xF0D79E))
                     .family(NUM_FONT_FAMILY)
                     .weight(FontWeight::Bold)
-                    .max_width(rect.width - 56.0)
+                    .max_width(rect.width - 140.0)
                     .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
             );
         }
@@ -351,25 +361,48 @@ fn draw_portrait_card(
             rect.height - 114.0,
             &TextStyle::new(54.0, Color::WHITE)
                 .weight(FontWeight::Bold)
-                .max_width(350.0)
+                .max_width(342.0)
                 .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
         );
         draw_star_row(
             &mut card,
-            28.0,
+            24.0,
             rect.height - 34.0,
             data.stars,
-            17,
-            6.0,
+            24,
+            2.0,
             Color::from_hex(0xF3DA9E),
         );
 
+        // 首屏右下直接显示共鸣链胶囊（与等级并列），群内一眼看清几链几级，不必下拉到底部。
+        let unlocked_chains = data.chains.iter().filter(|c| c.unlocked).count();
+        let chain_label = format!("{unlocked_chains}链");
+        let pill_w = 64.0;
+        let pill_h = 28.0;
+        let pill_rect = Rect::new(rect.width - 28.0 - pill_w, rect.height - 104.0, pill_w, pill_h);
+        let (pill_bg, pill_border, pill_ink) = if unlocked_chains > 0 {
+            (
+                Color::rgba(232, 184, 82, 54),
+                Color::rgba(255, 226, 150, 185),
+                Color::from_hex(0xFFE7A4),
+            )
+        } else {
+            (
+                Color::rgba(255, 255, 255, 26),
+                Color::rgba(255, 255, 255, 86),
+                Color::rgba(232, 238, 246, 220),
+            )
+        };
+        card.fill_rounded_rect(pill_rect, Radius::uniform(14.0), pill_bg);
+        card.stroke_rounded_rect(pill_rect, Radius::uniform(14.0), Stroke::new(1.1, pill_border));
         card.draw_text_fast(
             fonts,
-            "共鸣等级",
-            rect.width - 28.0,
-            rect.height - 96.0,
-            &TextStyle::new(19.0, Color::rgba(232, 238, 240, 195)).anchor(TextAnchor::RightTop),
+            &chain_label,
+            pill_rect.x + pill_w / 2.0,
+            pill_rect.y + pill_h / 2.0,
+            &TextStyle::new(18.0, pill_ink)
+                .weight(FontWeight::Bold)
+                .anchor(TextAnchor::Center),
         );
         card.draw_text_fast(
             fonts,
@@ -384,30 +417,51 @@ fn draw_portrait_card(
 
         card.round_corners(Radius::uniform(radius));
         let card_img = card.into_image();
-        canvas.fill_rounded_rect(
-            Rect::new(rect.x + 2.0, rect.y + 5.0, rect.width, rect.height),
-            Radius::uniform(radius),
-            Color::rgba(20, 24, 30, 22),
-        );
+
+        let shadow_spec = ShadowSpec {
+            radius_px: radius.round() as u32,
+            pad_px: 26,
+            umbra_blur: 14,
+            penumbra_blur: 30,
+            color: (2, 5, 9),
+            umbra_alpha: 112,
+            penumbra_alpha: 48,
+        };
+        if let Some(shadow) = cached_nine_slice_shadow(shadow_spec) {
+            shadow.draw_opaque_overlay(canvas, rect, 0.0, 8.0);
+        }
         canvas.paste(&card_img, rect.x.round() as i32, rect.y.round() as i32);
     }
 
-    // 外层双细金相框线。
-    canvas.stroke_rounded_rect(
-        rect,
-        Radius::uniform(radius),
-        Stroke::new(1.8, palette.border_gold),
+    // 无边框悬浮玻璃切角高光环（左上高光顺滑渐隐至右下）
+    let rim_svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
+  <defs>
+    <linearGradient id="pr" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF5DC" stop-opacity="0.88"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFE6A8" stop-opacity="0.48"/>
+    </linearGradient>
+    <linearGradient id="pri" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.0" y="1.0" width="{ow:.1}" height="{oh:.1}" rx="{or:.1}" ry="{or:.1}" fill="none" stroke="url(#pr)" stroke-width="2.0"/>
+  <rect x="3.5" y="3.5" width="{iw:.1}" height="{ih:.1}" rx="{ir:.1}" ry="{ir:.1}" fill="none" stroke="url(#pri)" stroke-width="1.0"/>
+</svg>"##,
+        ow = (rect.width - 2.0).max(1.0),
+        oh = (rect.height - 2.0).max(1.0),
+        or = (radius - 1.0).max(1.0),
+        iw = (rect.width - 7.0).max(1.0),
+        ih = (rect.height - 7.0).max(1.0),
+        ir = (radius - 3.5).max(1.0),
     );
-    canvas.stroke_rounded_rect(
-        Rect::new(
-            rect.x + 5.0,
-            rect.y + 5.0,
-            rect.width - 10.0,
-            rect.height - 10.0,
-        ),
-        Radius::uniform(radius - 4.0),
-        Stroke::new(1.0, Color::rgba(255, 255, 255, 130)),
-    );
+    if let Ok(rim) = SvgIcon::from_viewbox_padded(rim_svg.as_bytes(), w, h, 0.0) {
+        canvas.paste_svg(&rim, rect.x.round() as i32, rect.y.round() as i32);
+    }
 }
 
 /// 绘制首屏右栏：共鸣属性卡 + 底部武器信息卡（与左立绘齐平）。
@@ -449,12 +503,13 @@ fn draw_stats_and_weapon(
         let ry = body_y + inner_pad_y + idx as f32 * row_h;
         let center_y = ry + row_h / 2.0;
 
-        if let Some(accent) = substat_tier_accent(stat.tier) {
-            let hl_rect = Rect::new(rect.x + 8.0, ry + 2.0, rect.width - 16.0, row_h - 4.0);
+        let accent = substat_tier_accent_on_dark(stat.tier);
+        if let Some(accent) = accent {
+            let hl_rect = Rect::new(rect.x + 10.0, ry + 2.5, rect.width - 20.0, row_h - 5.0);
             let (wash_left, wash_right, bar_w) = match stat.tier {
-                SubstatTier::GradeS => (24, 4, 4.0),
-                SubstatTier::GradeA => (18, 3, 3.5),
-                SubstatTier::GradeB => (16, 3, 3.5),
+                SubstatTier::GradeS => (42, 4, 4.0),
+                SubstatTier::GradeA => (34, 3, 3.5),
+                SubstatTier::GradeB => (30, 3, 3.5),
                 SubstatTier::Muted => (0, 0, 0.0),
             };
             let hl_grad = LinearGradient::horizontal(
@@ -463,7 +518,7 @@ fn draw_stats_and_weapon(
                 accent.with_alpha(wash_left),
                 accent.with_alpha(wash_right),
             );
-            canvas.fill_linear_gradient(hl_rect, Radius::uniform(8.0), &hl_grad);
+            canvas.fill_linear_gradient(hl_rect, Radius::uniform(9.0), &hl_grad);
             canvas.fill_rounded_rect(
                 Rect::new(hl_rect.x, ry + 9.0, bar_w, row_h - 18.0),
                 Radius::uniform(2.0),
@@ -471,14 +526,13 @@ fn draw_stats_and_weapon(
             );
         } else if idx % 2 == 0 {
             canvas.fill_rounded_rect(
-                Rect::new(rect.x + 8.0, ry + 2.0, rect.width - 16.0, row_h - 4.0),
-                Radius::uniform(6.0),
-                palette.card_inset_bg,
+                Rect::new(rect.x + 10.0, ry + 2.5, rect.width - 20.0, row_h - 5.0),
+                Radius::uniform(8.0),
+                Color::rgba(4, 9, 14, 58),
             );
         }
 
-        let accent = substat_tier_accent(stat.tier);
-        let glyph_color = accent.unwrap_or(MUTED_STAT_ICON);
+        let glyph_color = accent.unwrap_or(MUTED_ICON_ON_DARK);
         draw_stat_glyph(
             canvas,
             stat.glyph,
@@ -488,7 +542,7 @@ fn draw_stats_and_weapon(
             glyph_color,
         );
 
-        let label_color = accent.unwrap_or(MUTED_STAT_TEXT);
+        let label_color = accent.unwrap_or(MUTED_TEXT_ON_DARK);
         canvas.draw_text_fast(
             fonts,
             &stat.label,
@@ -510,7 +564,7 @@ fn draw_stats_and_weapon(
         } else {
             36.0
         };
-        let val_color = accent.unwrap_or(MUTED_STAT_TEXT);
+        let val_color = accent.unwrap_or(MUTED_TEXT_ON_DARK);
         canvas.draw_text_fast(
             fonts,
             &stat.value,
@@ -527,31 +581,28 @@ fn draw_stats_and_weapon(
         );
     }
 
-    // 武器卡片（去掉顶部多余标题装饰条，直入图标、名称、精炼与双属性）。
+    // 武器卡片（去掉顶部多余标题装饰条，直入无框羽化武器、名称、精炼与底部内凹双属性槽）。
     let weapon_rect = Rect::new(rect.x, weapon_y, rect.width, weapon_h);
     draw_glass_panel(canvas, weapon_rect, 15.0, palette, true);
 
-    // 深色珐琅图标槽位承托浅亮武器立绘。
-    let slot_rect = Rect::new(weapon_rect.x + 22.0, weapon_rect.y + 18.0, 110.0, 110.0);
-    let slot_grad = LinearGradient::vertical(
-        slot_rect.y,
-        slot_rect.y + slot_rect.height,
-        palette.slot_dark_top,
-        palette.slot_dark_bottom,
-    );
-    canvas.fill_linear_gradient(slot_rect, Radius::uniform(12.0), &slot_grad);
-    canvas.stroke_rounded_rect(
-        slot_rect,
-        Radius::uniform(12.0),
-        Stroke::new(1.3, palette.border_gold),
-    );
+    let slot_rect = Rect::new(weapon_rect.x + 18.0, weapon_rect.y + 14.0, 118.0, 118.0);
+    let wcx = slot_rect.x + slot_rect.width / 2.0;
+    let wcy = slot_rect.y + slot_rect.height / 2.0;
+    if let Some(aura) = cached_floating_aura(152, palette.glow_hex, 0.34) {
+        canvas.paste_svg(
+            &aura,
+            (wcx - 76.0).round() as i32,
+            (wcy - 76.0).round() as i32,
+        );
+    }
     if let Some(w_icon) = &data.weapon.icon
-        && let Ok(resized) = w_icon.resize_fit(96, 96, FitMode::Contain, ResizeFilter::Lanczos3)
+        && let Ok(resized) = w_icon.resize_fit(112, 112, FitMode::Contain, ResizeFilter::Lanczos3)
     {
+        let feathered = feather_radial_sprite(&resized, 0.72);
         canvas.paste(
-            &resized,
-            (slot_rect.x + (slot_rect.width - resized.width() as f32) / 2.0).round() as i32,
-            (slot_rect.y + (slot_rect.height - resized.height() as f32) / 2.0).round() as i32,
+            &feathered,
+            (wcx - feathered.width() as f32 / 2.0).round() as i32,
+            (wcy - feathered.height() as f32 / 2.0).round() as i32,
         );
     }
 
@@ -577,11 +628,11 @@ fn draw_stats_and_weapon(
     );
     draw_star_row(
         canvas,
-        info_x,
-        slot_rect.y + 96.0,
+        info_x - 3.0,
+        slot_rect.y + 98.0,
         data.weapon.stars,
-        15,
-        5.0,
+        21,
+        1.5,
         palette.gold,
     );
 
@@ -612,20 +663,20 @@ fn draw_stats_and_weapon(
     );
 
     let sep_y = weapon_rect.y + 138.0;
-    let card_div = Color::rgba(24, 28, 33, 20);
-    canvas.stroke_line(
-        Point::new(weapon_rect.x + 22.0, sep_y),
-        Point::new(weapon_rect.x + weapon_rect.width - 22.0, sep_y),
-        Stroke::new(1.0, card_div),
+    // 底部双属性放入内凹蚀刻暗玻璃槽，与外层厚玻璃形成一凸一凹对比
+    draw_recessed_glass_well(
+        canvas,
+        Rect::new(weapon_rect.x + 16.0, sep_y + 4.0, weapon_rect.width - 32.0, 50.0),
+        12.0,
     );
 
-    let stat_cy = sep_y + 33.0;
+    let stat_cy = sep_y + 29.0;
     let col_mid = weapon_rect.x + weapon_rect.width / 2.0;
 
     draw_stat_glyph(
         canvas,
         glyph_for_stat_name(&data.weapon.main_stat_label),
-        weapon_rect.x + 22.0,
+        weapon_rect.x + 28.0,
         stat_cy - 11.5,
         23,
         palette.text_muted,
@@ -633,7 +684,7 @@ fn draw_stats_and_weapon(
     canvas.draw_text_fast(
         fonts,
         &data.weapon.main_stat_label,
-        weapon_rect.x + 54.0,
+        weapon_rect.x + 58.0,
         stat_cy,
         &TextStyle::new(24.0, palette.text_secondary)
             .weight(FontWeight::Medium)
@@ -642,9 +693,9 @@ fn draw_stats_and_weapon(
     canvas.draw_text_fast(
         fonts,
         &data.weapon.main_stat_value,
-        col_mid - 22.0,
+        col_mid - 20.0,
         stat_cy,
-        &TextStyle::new(35.0, palette.text_primary)
+        &TextStyle::new(34.0, palette.text_primary)
             .family(NUM_FONT_FAMILY)
             .weight(FontWeight::Bold)
             .anchor(TextAnchor::RightCenter),
@@ -652,14 +703,14 @@ fn draw_stats_and_weapon(
 
     canvas.stroke_line(
         Point::new(col_mid, sep_y + 15.0),
-        Point::new(col_mid, weapon_rect.y + weapon_rect.height - 15.0),
-        Stroke::new(1.1, card_div),
+        Point::new(col_mid, weapon_rect.y + weapon_rect.height - 17.0),
+        Stroke::new(1.1, CARD_HAIRLINE_ON_DARK),
     );
 
     draw_stat_glyph(
         canvas,
         glyph_for_stat_name(&data.weapon.sub_stat_label),
-        col_mid + 22.0,
+        col_mid + 20.0,
         stat_cy - 11.5,
         23,
         palette.gold_bright,
@@ -667,7 +718,7 @@ fn draw_stats_and_weapon(
     canvas.draw_text_fast(
         fonts,
         &data.weapon.sub_stat_label,
-        col_mid + 54.0,
+        col_mid + 50.0,
         stat_cy,
         &TextStyle::new(24.0, palette.text_secondary)
             .weight(FontWeight::Medium)
@@ -676,9 +727,9 @@ fn draw_stats_and_weapon(
     canvas.draw_text_fast(
         fonts,
         &data.weapon.sub_stat_value,
-        weapon_rect.x + weapon_rect.width - 22.0,
+        weapon_rect.x + weapon_rect.width - 28.0,
         stat_cy,
-        &TextStyle::new(35.0, palette.gold_bright)
+        &TextStyle::new(34.0, palette.gold_bright)
             .family(NUM_FONT_FAMILY)
             .weight(FontWeight::Bold)
             .anchor(TextAnchor::RightCenter),
@@ -722,7 +773,7 @@ fn draw_echo_section(
     let (_, grade_glow_hex, score_color) = grade_palette(&data.echo_total_grade, palette);
 
     // 左侧总评区域叠加极轻柔评级辉光（按评级与高度全局预烘焙缓存，零重复 SVG 解析）
-    let stage_w = 372u32;
+    let stage_w = 418u32;
     let stage_h = summary_h.round() as u32;
     if let Some(stage_icon) = cached_echo_summary_stage(stage_w, stage_h, grade_glow_hex) {
         canvas.paste_svg(
@@ -732,8 +783,9 @@ fn draw_echo_section(
         );
     }
 
-    // 声波棱镜高精评级图标居中坐镇左侧并自然破框悬浮，总分压在外圈浅波纹上以保留大字量感与右侧留白
-    let medal_cx = summary_rect.x + 82.0;
+    // 适当右移中线从右侧三列属性区的富余留白里腾出 46px，保持 58px 大字与 96 半径徽章不缩水，
+    // 让宽字形的 SS / SSS / ACE 徽章与总分数字完全错开不重叠。
+    let medal_cx = summary_rect.x + 84.0;
     let medal_cy = summary_rect.y + summary_h / 2.0;
     draw_grade_medallion(
         canvas,
@@ -745,7 +797,7 @@ fn draw_echo_section(
         &data.echo_total_grade,
     );
 
-    let score_x = summary_rect.x + 158.0;
+    let score_x = summary_rect.x + 196.0;
     canvas.draw_text_fast(
         fonts,
         "声骸总评",
@@ -777,52 +829,35 @@ fn draw_echo_section(
         &rule_grad,
     );
 
-    let div_x = summary_rect.x + 362.0;
-    let div_grad = LinearGradient::vertical(
-        summary_rect.y + 24.0,
-        summary_rect.y + summary_h / 2.0,
-        Color::rgba(184, 146, 82, 18),
-        Color::rgba(184, 146, 82, 72),
-    );
-    canvas.fill_linear_gradient(
-        Rect::new(div_x, summary_rect.y + 24.0, 1.4, (summary_h - 48.0) / 2.0),
-        Radius::ZERO,
-        &div_grad,
-    );
-    let div_grad_b = LinearGradient::vertical(
-        summary_rect.y + summary_h / 2.0,
-        summary_rect.y + summary_h - 24.0,
-        Color::rgba(184, 146, 82, 72),
-        Color::rgba(184, 146, 82, 18),
-    );
-    canvas.fill_linear_gradient(
+    let div_x = summary_rect.x + 408.0;
+    // 用微内陷蚀刻玻璃槽承托右侧 3×4 声骸属性汇总表，与外层厚玻璃形成一凸一凹对比
+    draw_recessed_glass_well(
+        canvas,
         Rect::new(
-            div_x,
-            summary_rect.y + summary_h / 2.0,
-            1.4,
-            (summary_h - 48.0) / 2.0,
+            div_x + 4.0,
+            summary_rect.y + 12.0,
+            summary_rect.x + summary_rect.width - (div_x + 4.0) - 12.0,
+            summary_h - 24.0,
         ),
-        Radius::ZERO,
-        &div_grad_b,
+        12.0,
     );
 
-    let stats_x = div_x + 22.0;
-    let stats_w = summary_rect.x + summary_rect.width - stats_x - 20.0;
+    let stats_x = div_x + 20.0;
+    let stats_w = summary_rect.x + summary_rect.width - stats_x - 24.0;
     canvas.draw_text_fast(
         fonts,
         "声骸属性加成",
         stats_x,
-        summary_rect.y + 16.0,
-        &TextStyle::new(23.0, palette.gold_bright).weight(FontWeight::Bold),
+        summary_rect.y + 18.0,
+        &TextStyle::new(22.0, palette.gold_bright).weight(FontWeight::Bold),
     );
 
     let cols = 3usize;
     let rows = 4usize;
-    let col_gap = 20.0;
+    let col_gap = 16.0;
     let col_w = (stats_w - col_gap * (cols as f32 - 1.0)) / cols as f32;
-    let row_top = summary_rect.y + 54.0;
-    let row_step = 35.0;
-
+    let row_top = summary_rect.y + 52.0;
+    let row_step = 34.0;
     for (idx, item) in data.echo_summary_stats.iter().take(cols * rows).enumerate() {
         let col = idx / rows;
         let row = idx % rows;
@@ -830,13 +865,13 @@ fn draw_echo_section(
         let cy = row_top + row as f32 * row_step + 14.0;
 
         let (icon_color, label_color, val_color, label_weight, val_weight) =
-            if let Some(accent) = substat_tier_accent(item.tier) {
+            if let Some(accent) = substat_tier_accent_on_dark(item.tier) {
                 (accent, accent, accent, FontWeight::Bold, FontWeight::Bold)
             } else {
                 (
-                    MUTED_STAT_ICON,
-                    MUTED_STAT_TEXT,
-                    MUTED_STAT_TEXT,
+                    MUTED_ICON_ON_DARK,
+                    MUTED_TEXT_ON_DARK,
+                    MUTED_TEXT_ON_DARK,
                     FontWeight::Medium,
                     FontWeight::Medium,
                 )
@@ -904,7 +939,7 @@ fn draw_echo_section(
     }
 }
 
-/// 绘制左侧首位声骸大卡（`360 × 720` 修长 1:2 比例）。
+/// 绘制左侧首位声骸大卡（`348 × 708`，与右侧 4 张声骸卡共用统一排版语法）。
 fn draw_featured_echo_card(
     canvas: &mut Canvas,
     fonts: &FontBook,
@@ -914,116 +949,144 @@ fn draw_featured_echo_card(
 ) {
     draw_glass_panel(canvas, rect, 16.0, palette, true);
 
-    canvas.draw_text_fast(
-        fonts,
-        "首位声骸",
-        rect.x + 20.0,
-        rect.y + 20.0,
-        &TextStyle::new(22.0, palette.gold_bright).weight(FontWeight::Bold),
-    );
-    draw_cost_pill(
-        canvas,
-        fonts,
-        palette,
-        rect.x + 122.0,
-        rect.y + 20.0,
-        echo.cost,
-    );
-    // 右上角直接展示按评级着色的声骸分数，通过分数色阶直观区分评级，去掉多余评级胶囊。
+    let (_, _, frame_border, frame_glow) = echo_frame_palette(&echo.grade);
     let (_, _, score_color) = grade_palette(&echo.grade, palette);
+
+    // 顶栏极轻柔评级辉光，与右侧 4 张卡保持完全统一的排版语法（左上名称+套装标 / 右上大分数 / 中央纯无框悬浮立绘 / 下方 Lv+Cost+主词条槽）。
+    let crown_grad = LinearGradient::vertical(
+        rect.y + 2.0,
+        rect.y + 68.0,
+        frame_border.with_alpha(38),
+        frame_border.with_alpha(0),
+    );
+    canvas.fill_linear_gradient(
+        Rect::new(rect.x + 2.0, rect.y + 2.0, rect.width - 4.0, 66.0),
+        Radius::new(20.0, 20.0, 0.0, 0.0),
+        &crown_grad,
+    );
+
+    let pad = 18.0;
+    let name_metrics = canvas.draw_text_fast(
+        fonts,
+        &echo.name,
+        rect.x + pad,
+        rect.y + 15.0,
+        &TextStyle::new(27.0, palette.text_primary)
+            .weight(FontWeight::Bold)
+            .max_width(rect.width - 156.0)
+            .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
+    );
+    if let Some(sonata) = &echo.sonata_icon
+        && let Ok(resized) = sonata.resize_fit(28, 28, FitMode::Contain, ResizeFilter::Lanczos3)
+    {
+        let scx = (rect.x + pad + name_metrics.width + 20.0).min(rect.x + rect.width - 120.0);
+        let scy = rect.y + 31.0;
+        canvas.paste(
+            &resized,
+            (scx - resized.width() as f32 / 2.0).round() as i32,
+            (scy - resized.height() as f32 / 2.0).round() as i32,
+        );
+    }
     canvas.draw_text_fast(
         fonts,
         &format!("{:.2}", echo.score),
-        rect.x + rect.width - 20.0,
-        rect.y + 10.0,
-        &TextStyle::new(40.0, score_color)
+        rect.x + rect.width - pad,
+        rect.y + 9.0,
+        &TextStyle::new(36.0, score_color)
             .family(NUM_FONT_FAMILY)
             .weight(FontWeight::Bold)
             .anchor(TextAnchor::RightTop),
     );
 
-    // 按声骸评级着色的深色珐琅圆盘，既承托浅亮声骸立绘又一眼区分评级。
-    let (frame_top, frame_bottom, frame_border, frame_glow) = echo_frame_palette(&echo.grade);
+    // 纯无框大幅悬浮展示（去掉圆环与刻度，仅保留柔和评级氛围光 + 透明边缘羽化，与右侧四副声骸浑然一体）
     let cx = rect.x + rect.width / 2.0;
-    let icon_cy = rect.y + 160.0;
-    canvas.fill_circle(cx, icon_cy, 90.0, frame_bottom);
-    if let Some(disc) = cached_echo_disc(frame_top, frame_bottom, frame_glow) {
+    let icon_cy = rect.y + 184.0;
+    if let Some(aura) = cached_floating_aura(268, frame_glow, 0.44) {
         canvas.paste_svg(
-            &disc,
-            (cx - 103.0).round() as i32,
-            (icon_cy - 103.0).round() as i32,
+            &aura,
+            (cx - 134.0).round() as i32,
+            (icon_cy - 134.0).round() as i32,
         );
     }
-    canvas.stroke_circle(cx, icon_cy, 90.0, Stroke::new(2.0, frame_border));
-    canvas.stroke_circle(
-        cx,
-        icon_cy,
-        97.0,
-        Stroke::new(1.0, frame_border.with_alpha(110)),
-    );
-
     if let Some(icon) = &echo.icon
-        && let Ok(resized) = icon.resize_fit(162, 162, FitMode::Contain, ResizeFilter::Lanczos3)
+        && let Ok(resized) = icon.resize_fit(224, 224, FitMode::Contain, ResizeFilter::Lanczos3)
     {
+        let feathered = feather_rect_sprite(&resized, 0.08, 0.14, 0.08);
         canvas.paste(
-            &resized,
-            (cx - resized.width() as f32 / 2.0).round() as i32,
-            (icon_cy - resized.height() as f32 / 2.0).round() as i32,
+            &feathered,
+            (cx - feathered.width() as f32 / 2.0).round() as i32,
+            (icon_cy - feathered.height() as f32 / 2.0).round() as i32,
         );
     }
 
-    if let Some(sonata) = &echo.sonata_icon
-        && let Ok(resized) = sonata.resize_fit(34, 34, FitMode::Contain, ResizeFilter::Lanczos3)
-    {
-        let sx = cx + 68.0;
-        let sy = icon_cy + 62.0;
-        canvas.paste(
-            &resized,
-            (sx - resized.width() as f32 / 2.0).round() as i32,
-            (sy - resized.height() as f32 / 2.0).round() as i32,
-        );
-    }
-
-    canvas.draw_text_fast(
-        fonts,
-        &echo.name,
-        cx,
-        rect.y + 266.0,
-        &TextStyle::new(30.0, palette.text_primary)
-            .weight(FontWeight::Bold)
-            .max_width(rect.width - 32.0)
-            .align(TextAlign::Center)
-            .anchor(TextAnchor::CenterTop)
-            .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
-    );
-    let stars_w = echo.stars.min(5) as f32 * 19.0 - 5.0;
+    // 鸣潮斜向五星 + 同步右侧卡片的「首位 · Lv.25 / C4」信息行
+    let star_size = 21_u32;
+    let star_gap = 1.5_f32;
+    let stars_count = echo.stars.min(5) as f32;
+    let stars_w = stars_count * (star_size as f32 + star_gap) - star_gap;
     draw_star_row(
         canvas,
         cx - stars_w / 2.0,
-        rect.y + 312.0,
+        rect.y + 318.0,
         echo.stars,
-        14,
-        5.0,
+        star_size,
+        star_gap,
         palette.gold,
+    );
+
+    let meta_y = rect.y + 344.0;
+    let primary_pill = Rect::new(rect.x + pad, meta_y, 50.0, 24.0);
+    canvas.fill_rounded_rect(
+        primary_pill,
+        Radius::uniform(6.0),
+        Color::rgba(232, 184, 82, 42),
+    );
+    canvas.stroke_rounded_rect(
+        primary_pill,
+        Radius::uniform(6.0),
+        Stroke::new(1.0, palette.gold.with_alpha(155)),
+    );
+    canvas.draw_text_fast(
+        fonts,
+        "首位",
+        primary_pill.x + primary_pill.width / 2.0,
+        primary_pill.y + primary_pill.height / 2.0,
+        &TextStyle::new(15.5, palette.gold_bright)
+            .weight(FontWeight::Bold)
+            .anchor(TextAnchor::Center),
     );
     canvas.draw_text_fast(
         fonts,
         &format!("Lv.{}", echo.level),
-        cx,
-        rect.y + 338.0,
-        &TextStyle::new(22.0, palette.text_muted)
+        primary_pill.x + primary_pill.width + 10.0,
+        meta_y + 12.0,
+        &TextStyle::new(20.0, palette.text_muted)
             .family(NUM_FONT_FAMILY)
             .weight(FontWeight::Medium)
-            .anchor(TextAnchor::CenterTop),
+            .anchor(TextAnchor::LeftCenter),
+    );
+    draw_cost_pill(
+        canvas,
+        fonts,
+        palette,
+        rect.x + rect.width - pad - 36.0,
+        meta_y,
+        echo.cost,
     );
 
-    let main_top = rect.y + 388.0;
+    let well_y = rect.y + 378.0;
+    draw_recessed_glass_well(
+        canvas,
+        Rect::new(rect.x + 14.0, well_y, rect.width - 28.0, 82.0),
+        12.0,
+    );
+    let main_top = well_y + 22.0;
     for (idx, stat) in echo.main_stats.iter().take(2).enumerate() {
         let sy = main_top + idx as f32 * 38.0;
         draw_stat_glyph(
             canvas,
             glyph_for_stat_name(&stat.label),
-            rect.x + 20.0,
+            rect.x + 24.0,
             sy - 10.0,
             20,
             if idx == 0 {
@@ -1035,7 +1098,7 @@ fn draw_featured_echo_card(
         canvas.draw_text_fast(
             fonts,
             &stat.label,
-            rect.x + 48.0,
+            rect.x + 52.0,
             sy,
             &TextStyle::new(23.0, palette.text_primary)
                 .weight(if idx == 0 {
@@ -1048,7 +1111,7 @@ fn draw_featured_echo_card(
         canvas.draw_text_fast(
             fonts,
             &stat.value,
-            rect.x + rect.width - 20.0,
+            rect.x + rect.width - 24.0,
             sy,
             &TextStyle::new(
                 28.0,
@@ -1064,14 +1127,7 @@ fn draw_featured_echo_card(
         );
     }
 
-    let div_y = rect.y + 458.0;
-    canvas.stroke_line(
-        Point::new(rect.x + 20.0, div_y),
-        Point::new(rect.x + rect.width - 20.0, div_y),
-        Stroke::new(0.9, Color::rgba(24, 28, 33, 22)),
-    );
-
-    let sub_start_y = div_y + 16.0;
+    let sub_start_y = well_y + 98.0;
     for (idx, sub) in echo.sub_stats.iter().take(5).enumerate() {
         let sy = sub_start_y + idx as f32 * 41.0 + 16.0;
         draw_echo_substat_row(
@@ -1134,47 +1190,62 @@ fn draw_compact_echo_card(
             .anchor(TextAnchor::RightTop),
     );
 
-    let (frame_top, frame_bottom, frame_border, _) = echo_frame_palette(&echo.grade);
-    let slot = Rect::new(rect.x + pad, rect.y + 54.0, 102.0, 102.0);
-    let slot_grad = LinearGradient::vertical(slot.y, slot.y + slot.height, frame_top, frame_bottom);
-    canvas.fill_linear_gradient(slot, Radius::uniform(12.0), &slot_grad);
-    canvas.stroke_rounded_rect(slot, Radius::uniform(12.0), Stroke::new(1.6, frame_border));
-    if let Some(icon) = &echo.icon
-        && let Ok(resized) = icon.resize_fit(92, 92, FitMode::Contain, ResizeFilter::Lanczos3)
-    {
-        canvas.paste(
-            &resized,
-            (slot.x + (slot.width - resized.width() as f32) / 2.0).round() as i32,
-            (slot.y + (slot.height - resized.height() as f32) / 2.0).round() as i32,
+    let (_, _, _, frame_glow) = echo_frame_palette(&echo.grade);
+    let slot = Rect::new(rect.x + 12.0, rect.y + 48.0, 114.0, 114.0);
+    // 柔和评级氛围光 + 底部/两侧边缘羽化直浮，贴近游戏原版通透感。
+    let ecx = slot.x + slot.width / 2.0;
+    let ecy = slot.y + slot.height / 2.0;
+    if let Some(aura) = cached_floating_aura(148, frame_glow, 0.42) {
+        canvas.paste_svg(
+            &aura,
+            (ecx - 74.0).round() as i32,
+            (ecy - 74.0).round() as i32,
         );
     }
+    if let Some(icon) = &echo.icon
+        && let Ok(resized) = icon.resize_fit(112, 112, FitMode::Contain, ResizeFilter::Lanczos3)
+    {
+        let feathered = feather_rect_sprite(&resized, 0.04, 0.18, 0.10);
+        canvas.paste(
+            &feathered,
+            (ecx - feathered.width() as f32 / 2.0).round() as i32,
+            (ecy - feathered.height() as f32 / 2.0).round() as i32,
+        );
+    }
+
+    let right_x = slot.x + slot.width + 8.0;
+    let right_end = rect.x + rect.width - pad;
+    draw_recessed_glass_well(
+        canvas,
+        Rect::new(right_x - 2.0, slot.y + 34.0, right_end - right_x + 6.0, 76.0),
+        10.0,
+    );
     draw_cost_pill(
         canvas,
         fonts,
         palette,
-        slot.x + slot.width - 36.0,
-        slot.y + slot.height - 24.0,
+        right_end - 34.0,
+        slot.y + 5.0,
         echo.cost,
     );
-
-    let right_x = slot.x + slot.width + 14.0;
-    let right_end = rect.x + rect.width - pad;
     canvas.draw_text_fast(
         fonts,
         &format!("Lv.{}", echo.level),
-        right_x,
-        slot.y + 4.0,
-        &TextStyle::new(21.0, palette.text_muted)
+        right_x + 4.0,
+        slot.y + 7.0,
+        &TextStyle::new(20.0, palette.text_muted)
             .family(NUM_FONT_FAMILY)
             .weight(FontWeight::Medium),
     );
 
+    let main_inset_x = right_x + 8.0;
+    let main_inset_end = right_end - 6.0;
     for (idx, stat) in echo.main_stats.iter().take(2).enumerate() {
-        let my = slot.y + 46.0 + idx as f32 * 35.0;
+        let my = slot.y + 54.0 + idx as f32 * 35.0;
         draw_stat_glyph(
             canvas,
             glyph_for_stat_name(&stat.label),
-            right_x,
+            main_inset_x,
             my - 9.0,
             18,
             if idx == 0 {
@@ -1186,30 +1257,23 @@ fn draw_compact_echo_card(
         canvas.draw_text_fast(
             fonts,
             &stat.label,
-            right_x + 23.0,
+            main_inset_x + 23.0,
             my,
-            &TextStyle::new(21.0, palette.text_secondary).anchor(TextAnchor::LeftCenter),
+            &TextStyle::new(20.5, palette.text_secondary).anchor(TextAnchor::LeftCenter),
         );
         canvas.draw_text_fast(
             fonts,
             &stat.value,
-            right_end,
+            main_inset_end,
             my,
-            &TextStyle::new(26.0, palette.text_primary)
+            &TextStyle::new(25.0, palette.text_primary)
                 .family(NUM_FONT_FAMILY)
                 .weight(FontWeight::Bold)
                 .anchor(TextAnchor::RightCenter),
         );
     }
 
-    let div_y = rect.y + 170.0;
-    canvas.stroke_line(
-        Point::new(rect.x + pad, div_y),
-        Point::new(rect.x + rect.width - pad, div_y),
-        Stroke::new(0.9, Color::rgba(24, 28, 33, 20)),
-    );
-
-    let sub_top = div_y + 10.0;
+    let sub_top = rect.y + 180.0;
     for (idx, sub) in echo.sub_stats.iter().take(5).enumerate() {
         let sy = sub_top + idx as f32 * 31.0 + 13.0;
         draw_echo_substat_row(
@@ -1226,7 +1290,7 @@ fn draw_compact_echo_card(
     }
 }
 
-/// 绘制单条声骸副词条（沿用原版 S 鎏金 / A 紫罗兰 / B 青翠 / 无效浅灰四阶权重着色，满值数值单独标朱砂红）。
+/// 绘制单条声骸副词条（沿用原版 S 鎏金 / A 紫罗兰 / B 青翠 / 无效浅灰四阶权重着色，满值数值单独标朱砂微胶囊）。
 #[allow(clippy::too_many_arguments)]
 fn draw_echo_substat_row(
     canvas: &mut Canvas,
@@ -1240,18 +1304,18 @@ fn draw_echo_substat_row(
     glyph_size: u32,
 ) {
     let (icon_color, label_color, base_val_color, weight) =
-        if let Some(accent) = substat_tier_accent(sub.tier) {
+        if let Some(accent) = substat_tier_accent_on_dark(sub.tier) {
             (accent, accent, accent, FontWeight::Bold)
         } else {
             (
-                MUTED_STAT_ICON,
-                MUTED_STAT_TEXT,
-                MUTED_STAT_TEXT,
+                MUTED_ICON_ON_DARK,
+                MUTED_TEXT_ON_DARK,
+                MUTED_TEXT_ON_DARK,
                 FontWeight::Medium,
             )
         };
     let val_color = if sub.max_roll && sub.tier != SubstatTier::Muted {
-        SUBSTAT_MAX_ROLL_COLOR
+        SUBSTAT_MAX_ROLL_COLOR_ON_DARK
     } else {
         base_val_color
     };
@@ -1273,16 +1337,31 @@ fn draw_echo_substat_row(
             .weight(weight)
             .anchor(TextAnchor::LeftCenter),
     );
-    canvas.draw_text_fast(
-        fonts,
-        &sub.value,
-        right_x,
-        cy,
-        &TextStyle::new(val_size + 1.5, val_color)
-            .family(NUM_FONT_FAMILY)
-            .weight(weight)
-            .anchor(TextAnchor::RightCenter),
-    );
+    let val_style = TextStyle::new(val_size + 1.5, val_color)
+        .family(NUM_FONT_FAMILY)
+        .weight(weight)
+        .anchor(TextAnchor::RightCenter);
+    if sub.max_roll && sub.tier != SubstatTier::Muted {
+        // 满值微胶囊右缘与上下副词条数字严格齐边，文字向左微让 6px 居中落于胶囊内
+        let vw = fonts.measure_fast(&sub.value, &val_style).width;
+        let pad_x = 6.0;
+        let pill_w = vw + pad_x * 2.0;
+        let pill_h = val_size + 2.0;
+        let pill_rect = Rect::new(right_x - pill_w, cy - pill_h / 2.0, pill_w, pill_h);
+        canvas.fill_rounded_rect(
+            pill_rect,
+            Radius::uniform(pill_h / 2.0),
+            Color::rgba(255, 118, 108, 36),
+        );
+        canvas.stroke_rounded_rect(
+            pill_rect,
+            Radius::uniform(pill_h / 2.0),
+            Stroke::new(1.0, Color::rgba(255, 148, 136, 108)),
+        );
+        canvas.draw_text_fast(fonts, &sub.value, right_x - pad_x, cy, &val_style);
+    } else {
+        canvas.draw_text_fast(fonts, &sub.value, right_x, cy, &val_style);
+    }
 }
 
 /// 绘制小型 Cost 角标（如 `C4` / `C3` / `C1`）。
@@ -1313,7 +1392,7 @@ fn draw_cost_pill(
     );
 }
 
-/// 在「声骸配装」标题栏右侧按右对齐绘制 1~2 个合鸣套装（每个套装自带各自官方图标，兼容 5 件套与 2+2 / 3+2 散件）。
+/// 在「声骸配装」标题栏右侧按右对齐绘制 1~2 个合鸣套装暗透毛玻璃微胶囊（兼容 5 件套与 2+2 / 3+2 散件）。
 fn draw_echo_set_badges_right(
     canvas: &mut Canvas,
     fonts: &FontBook,
@@ -1321,35 +1400,60 @@ fn draw_echo_set_badges_right(
     right_x: f32,
     section_y: f32,
 ) {
-    let note_color = Color::from_hex(0xF3DEC8);
-    let label_style = TextStyle::new(24.0, note_color)
-        .weight(FontWeight::Bold)
-        .anchor(TextAnchor::RightTop);
-    let text_y = section_y + 11.0;
-    let icon_cy = section_y + 25.0;
+    let label_style = TextStyle::new(22.0, Color::from_hex(0xF3E9D8))
+        .weight(FontWeight::SemiBold)
+        .anchor(TextAnchor::RightCenter);
+    let icon_cy = section_y + 23.0;
 
     if sets.is_empty() {
-        canvas.draw_text_fast(fonts, "未装备声骸", right_x, text_y, &label_style);
+        canvas.draw_text_fast(fonts, "未装备声骸", right_x, icon_cy, &label_style);
         return;
     }
 
-    let mut cur_right = right_x;
-    let sep_style = TextStyle::new(24.0, Color::rgba(243, 222, 200, 180))
+    let sep_style = TextStyle::new(22.0, Color::rgba(243, 222, 200, 180))
         .weight(FontWeight::Bold)
-        .anchor(TextAnchor::RightTop);
+        .anchor(TextAnchor::RightCenter);
     let sep_w = fonts.measure_fast("·", &sep_style).width;
 
+    // 先测量总宽度，包入与分区标题一致的暗透毛玻璃微胶囊
+    let mut total_w = 0.0_f32;
+    for (idx, badge) in sets.iter().enumerate() {
+        if idx > 0 {
+            total_w += sep_w + 20.0;
+        }
+        total_w += fonts.measure_fast(&badge.label, &label_style).width;
+        if badge.icon.is_some() {
+            total_w += 34.0;
+        }
+    }
+    let pill_h = 40.0;
+    let pill_w = total_w + 34.0;
+    let pill_rect = Rect::new(right_x - pill_w, section_y + 3.0, pill_w, pill_h);
+    let pill_fill = LinearGradient::vertical(
+        pill_rect.y,
+        pill_rect.y + pill_h,
+        Color::rgba(14, 22, 28, 142),
+        Color::rgba(8, 14, 19, 174),
+    );
+    canvas.fill_linear_gradient(pill_rect, Radius::uniform(pill_h / 2.0), &pill_fill);
+    canvas.stroke_rounded_rect(
+        pill_rect,
+        Radius::uniform(pill_h / 2.0),
+        Stroke::new(1.1, Color::rgba(255, 255, 255, 72)),
+    );
+
+    let mut cur_right = right_x - 17.0;
     for (rev_idx, badge) in sets.iter().rev().enumerate() {
         if rev_idx > 0 {
-            cur_right -= 12.0;
-            canvas.draw_text_fast(fonts, "·", cur_right, text_y, &sep_style);
-            cur_right -= sep_w + 12.0;
+            cur_right -= 10.0;
+            canvas.draw_text_fast(fonts, "·", cur_right, icon_cy, &sep_style);
+            cur_right -= sep_w + 10.0;
         }
-        let metrics = canvas.draw_text_fast(fonts, &badge.label, cur_right, text_y, &label_style);
+        let metrics = canvas.draw_text_fast(fonts, &badge.label, cur_right, icon_cy, &label_style);
         cur_right -= metrics.width;
 
         if let Some(icon) = &badge.icon
-            && let Ok(resized) = icon.resize_fit(30, 30, FitMode::Contain, ResizeFilter::Lanczos3)
+            && let Ok(resized) = icon.resize_fit(26, 26, FitMode::Contain, ResizeFilter::Lanczos3)
         {
             let ix = cur_right - 8.0 - resized.width() as f32;
             let iy = icon_cy - resized.height() as f32 / 2.0;
@@ -1387,14 +1491,18 @@ fn draw_skill_and_chain_section(
         stage.y + 20.0,
         &TextStyle::new(34.0, palette.text_primary).weight(FontWeight::Bold),
     );
+    let pill_w = 152.0;
+    let pill_h = 34.0;
+    let pill_rect = Rect::new(stage.x + stage.width - 24.0 - pill_w, stage.y + 21.0, pill_w, pill_h);
+    draw_recessed_glass_well(canvas, pill_rect, 17.0);
     canvas.draw_text_fast(
         fonts,
         &chain_summary,
-        stage.x + stage.width - 28.0,
-        stage.y + 26.0,
-        &TextStyle::new(24.0, palette.text_secondary)
+        pill_rect.x + pill_w / 2.0,
+        pill_rect.y + pill_h / 2.0,
+        &TextStyle::new(20.5, palette.gold_bright)
             .weight(FontWeight::Bold)
-            .anchor(TextAnchor::RightTop),
+            .anchor(TextAnchor::Center),
     );
 
     let scale_x = stage.width / 1248.0;
@@ -1417,7 +1525,7 @@ fn draw_skill_and_chain_section(
     {
         let wx = (center_x - resized.width() as f32 / 2.0).round() as i32;
         let wy = (map_y(312.0) - resized.height() as f32 / 2.0).round() as i32;
-        canvas.paste_with(&resized, wx, wy, 0.15, BlendMode::SourceOver);
+        canvas.paste_with(&resized, wx, wy, 0.22, BlendMode::SourceOver);
     }
 
     // 上方拱弧六链（中段抬高为中央纵向固有技能留足空间，支持长链名自然双行折排）。
@@ -1450,15 +1558,13 @@ fn draw_skill_and_chain_section(
         scale_x,
         unlocked_chains,
         palette.glow_hex,
-        palette.accent_hex,
     ) {
         canvas.paste_svg(&bg_svg, stage.x.round() as i32, stage.y.round() as i32);
     }
 
     draw_diamond(canvas, center_x, map_y(90.0), 4.0, palette.gold_bright);
-    draw_diamond(canvas, center_x, map_y(592.0), 3.6, palette.gold_bright);
 
-    // 6 个共鸣链圆章（已解锁为深色珐琅鎏金圆章；未解锁为温润灰石底 + 柔褐剪影图标，在象牙卡上清晰耐看）。
+    // 6 个共鸣链圆章（已解锁为深色珐琅鎏金圆章；未解锁为暗透磨砂银环）。
     for (idx, &(cx, cy)) in chain_positions.iter().enumerate() {
         let node = data.chains.get(idx);
         let unlocked = node.is_some_and(|n| n.unlocked);
@@ -1478,15 +1584,15 @@ fn draw_skill_and_chain_section(
                 Stroke::new(1.5, palette.gold_bright.with_alpha(195)),
             );
         } else {
-            canvas.fill_circle(cx, cy, r, Color::from_hex(0xEAE2D7));
-            canvas.stroke_circle(cx, cy, r, Stroke::new(1.4, Color::from_hex(0xCFC4B6)));
+            canvas.fill_circle(cx, cy, r, Color::rgba(255, 255, 255, 18));
+            canvas.stroke_circle(cx, cy, r, Stroke::new(1.4, Color::rgba(255, 255, 255, 58)));
             canvas.stroke_arc(
                 cx,
                 cy,
                 r + 5.0,
                 218.0,
                 104.0,
-                Stroke::new(1.0, Color::rgba(168, 156, 142, 130)),
+                Stroke::new(1.0, Color::rgba(255, 255, 255, 42)),
             );
         }
 
@@ -1499,12 +1605,13 @@ fn draw_skill_and_chain_section(
                     (cx - resized.width() as f32 / 2.0).round() as i32,
                     (cy - resized.height() as f32 / 2.0).round() as i32,
                 );
-            } else if let Some(tinted) = tint_alpha_mask(&resized, Color::from_hex(0x94887C)) {
+            } else if let Some(tinted) = tint_alpha_mask(&resized, Color::rgba(196, 206, 222, 190))
+            {
                 canvas.paste_with(
                     &tinted,
                     (cx - tinted.width() as f32 / 2.0).round() as i32,
                     (cy - tinted.height() as f32 / 2.0).round() as i32,
-                    0.82,
+                    0.55,
                     BlendMode::SourceOver,
                 );
             }
@@ -1515,12 +1622,12 @@ fn draw_skill_and_chain_section(
         if unlocked {
             canvas.fill_circle(cx, badge_y, badge_r, palette.gold_bright);
         } else {
-            canvas.fill_circle(cx, badge_y, badge_r, Color::from_hex(0xFAF5EE));
+            canvas.fill_circle(cx, badge_y, badge_r, Color::rgba(22, 28, 36, 232));
             canvas.stroke_circle(
                 cx,
                 badge_y,
                 badge_r,
-                Stroke::new(1.3, Color::from_hex(0xC2B6A8)),
+                Stroke::new(1.3, Color::rgba(255, 255, 255, 72)),
             );
         }
         canvas.draw_text_fast(
@@ -1531,7 +1638,7 @@ fn draw_skill_and_chain_section(
             &TextStyle::new(
                 18.0,
                 if unlocked {
-                    Color::WHITE
+                    Color::from_hex(0x181B22)
                 } else {
                     palette.text_muted
                 },
@@ -1705,7 +1812,11 @@ fn draw_skill_and_chain_section(
             let lv_w = 74.0;
             let lv_h = 25.0;
             let lv_rect = Rect::new(cx - lv_w / 2.0, cy + r - 13.0, lv_w, lv_h);
-            canvas.fill_rounded_rect(lv_rect, Radius::uniform(6.0), Color::from_hex(0xFAF5EE));
+            canvas.fill_rounded_rect(
+                lv_rect,
+                Radius::uniform(6.0),
+                Color::rgba(16, 22, 28, 232),
+            );
             canvas.stroke_rounded_rect(
                 lv_rect,
                 Radius::uniform(6.0),
@@ -1792,7 +1903,7 @@ fn draw_damage_section(
     canvas.stroke_line(
         Point::new(box_rect.x + 24.0, box_rect.y + 60.0),
         Point::new(box_rect.x + box_rect.width - 24.0, box_rect.y + 60.0),
-        Stroke::new(1.1, Color::rgba(24, 28, 33, 22)),
+        Stroke::new(1.1, CARD_HAIRLINE_ON_DARK),
     );
 
     let max_expected = data
@@ -1812,10 +1923,15 @@ fn draw_damage_section(
             let grad = LinearGradient::horizontal(
                 hl.x,
                 hl.x + hl.width,
-                Color::rgba(196, 154, 72, 36),
-                Color::rgba(196, 154, 72, 10),
+                Color::rgba(232, 186, 88, 52),
+                Color::rgba(232, 186, 88, 14),
             );
-            canvas.fill_linear_gradient(hl, Radius::uniform(10.0), &grad);
+            canvas.fill_linear_gradient(hl, Radius::uniform(11.0), &grad);
+            canvas.stroke_rounded_rect(
+                hl,
+                Radius::uniform(11.0),
+                Stroke::new(1.0, Color::rgba(255, 226, 150, 74)),
+            );
             canvas.fill_rounded_rect(
                 Rect::new(hl.x, hl.y + 8.0, 4.5, hl.height - 16.0),
                 Radius::uniform(2.0),
@@ -1825,7 +1941,7 @@ fn draw_damage_section(
             canvas.stroke_line(
                 Point::new(left_col, ry),
                 Point::new(exp_col, ry),
-                Stroke::new(0.9, Color::rgba(24, 28, 33, 18)),
+                Stroke::new(0.9, CARD_HAIRLINE_ON_DARK),
             );
         }
 
@@ -1858,19 +1974,23 @@ fn draw_damage_section(
 
         let bar_y = ry + 50.0;
         let ratio = (row.expected_value as f32 / max_expected).clamp(0.04, 1.0);
+        let fill_w = (bar_max_w * ratio).max(10.0);
         canvas.fill_rounded_rect(
-            Rect::new(left_col + 26.0, bar_y, bar_max_w, 4.5),
-            Radius::uniform(2.2),
-            Color::rgba(24, 28, 33, 20),
+            Rect::new(left_col + 26.0, bar_y, bar_max_w, 5.0),
+            Radius::uniform(2.5),
+            Color::rgba(4, 8, 14, 108),
         );
-        canvas.fill_rounded_rect(
-            Rect::new(left_col + 26.0, bar_y, bar_max_w * ratio, 4.5),
-            Radius::uniform(2.2),
-            if row.highlight {
-                palette.gold_bright
-            } else {
-                palette.accent.with_alpha(190)
-            },
+        let (bar_start, bar_end) = if row.highlight {
+            (Color::rgba(226, 166, 56, 170), Color::from_hex(0xFFF2BE))
+        } else {
+            (Color::rgba(130, 174, 198, 105), Color::rgba(214, 240, 255, 220))
+        };
+        let bar_grad =
+            LinearGradient::horizontal(left_col + 26.0, left_col + 26.0 + fill_w, bar_start, bar_end);
+        canvas.fill_linear_gradient(
+            Rect::new(left_col + 26.0, bar_y, fill_w, 5.0),
+            Radius::uniform(2.5),
+            &bar_grad,
         );
 
         canvas.draw_text_fast(
@@ -2056,8 +2176,8 @@ fn cached_echo_summary_stage(stage_w: u32, stage_h: u32, grade_glow_hex: &str) -
       <rect x="0" y="0" width="{stage_w}" height="{stage_h}" rx="15" ry="15"/>
     </clipPath>
     <radialGradient id="sg" cx="23%" cy="50%" r="64%">
-      <stop offset="0%" stop-color="{grade_glow_hex}" stop-opacity="0.20"/>
-      <stop offset="48%" stop-color="{grade_glow_hex}" stop-opacity="0.06"/>
+      <stop offset="0%" stop-color="{grade_glow_hex}" stop-opacity="0.30"/>
+      <stop offset="48%" stop-color="{grade_glow_hex}" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="{grade_glow_hex}" stop-opacity="0"/>
     </radialGradient>
   </defs>
@@ -2074,70 +2194,17 @@ fn cached_echo_summary_stage(stage_w: u32, stage_h: u32, grade_glow_hex: &str) -
     Some(icon)
 }
 
-fn cached_echo_disc(frame_top: Color, frame_bottom: Color, frame_glow: &str) -> Option<SvgIcon> {
-    type DiscKey = (u8, u8, u8, u8, u8, u8, String);
-    static CACHE: LazyLock<Mutex<HashMap<DiscKey, SvgIcon>>> =
-        LazyLock::new(|| Mutex::new(HashMap::new()));
-    let key = (
-        frame_top.r,
-        frame_top.g,
-        frame_top.b,
-        frame_bottom.r,
-        frame_bottom.g,
-        frame_bottom.b,
-        frame_glow.to_owned(),
-    );
-    if let Some(hit) = CACHE
-        .lock()
-        .unwrap_or_else(|p| p.into_inner())
-        .get(&key)
-        .cloned()
-    {
-        return Some(hit);
-    }
-    let disc_svg = format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 206 206" width="206" height="206">
-  <defs>
-    <radialGradient id="ed" cx="50%" cy="34%" r="64%">
-      <stop offset="0%" stop-color="#{tr:02x}{tg:02x}{tb:02x}" stop-opacity="1"/>
-      <stop offset="100%" stop-color="#{br:02x}{bg:02x}{bb:02x}" stop-opacity="1"/>
-    </radialGradient>
-    <radialGradient id="ea" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="{frame_glow}" stop-opacity="0.42"/>
-      <stop offset="65%" stop-color="{frame_glow}" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="{frame_glow}" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <circle cx="103" cy="103" r="90" fill="url(#ed)"/>
-  <circle cx="103" cy="103" r="88" fill="url(#ea)"/>
-</svg>"##,
-        tr = frame_top.r,
-        tg = frame_top.g,
-        tb = frame_top.b,
-        br = frame_bottom.r,
-        bg = frame_bottom.g,
-        bb = frame_bottom.b,
-    );
-    let icon = SvgIcon::from_viewbox_padded(disc_svg.as_bytes(), 206, 206, 0.0).ok()?;
-    let mut guard = CACHE.lock().unwrap_or_else(|p| p.into_inner());
-    if guard.len() < 32 {
-        guard.insert(key, icon.clone());
-    }
-    Some(icon)
-}
-
 fn cached_constellation_stage(
     sw: u32,
     sh: u32,
     scale_x: f32,
     unlocked_chains: usize,
     glow: &str,
-    accent: &str,
 ) -> Option<SvgIcon> {
-    type StageKey = (u32, u32, usize, String, String);
+    type StageKey = (u32, u32, usize, String);
     static CACHE: LazyLock<Mutex<HashMap<StageKey, SvgIcon>>> =
         LazyLock::new(|| Mutex::new(HashMap::new()));
-    let key = (sw, sh, unlocked_chains, glow.to_owned(), accent.to_owned());
+    let key = (sw, sh, unlocked_chains, glow.to_owned());
     if let Some(hit) = CACHE
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -2178,11 +2245,25 @@ fn cached_constellation_stage(
     let mut arch_paths = String::new();
     for (idx, &[p0, p1, p2, p3]) in arch_beziers.iter().enumerate() {
         let active = idx < unlocked_chains;
-        let stroke_col = if active { "#B08230" } else { "#C2B8AC" };
-        let op = if active { "0.88" } else { "0.58" };
+        let stroke_col = if active { "#FFE49E" } else { "#D6E4F6" };
+        let op = if active { "0.94" } else { "0.24" };
+        if active {
+            // 暗透玻璃上为已解锁共鸣链星轨叠加一层柔和金辉光晕
+            arch_paths.push_str(&format!(
+                r##"<path d="M {:.1} {:.1} C {:.1} {:.1}, {:.1} {:.1}, {:.1} {:.1}" fill="none" stroke="#FFE08C" stroke-opacity="0.28" stroke-width="6.0" stroke-linecap="round"/>"##,
+                sx(p0.0),
+                p0.1,
+                sx(p1.0),
+                p1.1,
+                sx(p2.0),
+                p2.1,
+                sx(p3.0),
+                p3.1,
+            ));
+        }
         arch_paths.push_str(&format!(
-            r##"<path d="M {:.1} {:.1} C {:.1} {:.1}, {:.1} {:.1}, {:.1} {:.1}" fill="none" stroke="{stroke_col}" stroke-opacity="{op}" stroke-width="2.1"/>
-<path d="M {:.1} {:.1} C {:.1} {:.1}, {:.1} {:.1}, {:.1} {:.1}" fill="none" stroke="{stroke_col}" stroke-opacity="0.22" stroke-width="1.0"/>"##,
+            r##"<path d="M {:.1} {:.1} C {:.1} {:.1}, {:.1} {:.1}, {:.1} {:.1}" fill="none" stroke="{stroke_col}" stroke-opacity="{op}" stroke-width="2.2"/>
+<path d="M {:.1} {:.1} C {:.1} {:.1}, {:.1} {:.1}, {:.1} {:.1}" fill="none" stroke="{stroke_col}" stroke-opacity="0.20" stroke-width="1.0"/>"##,
             sx(p0.0),
             p0.1,
             sx(p1.0),
@@ -2202,38 +2283,34 @@ fn cached_constellation_stage(
         ));
     }
 
-    // 贴合参考构图的星轨连接线：
-    // 1) 上段轻弧连接 共鸣技能 <-> 固有技能1 <-> 共鸣解放（在中央固有技能左右留白不穿字）
-    // 2) 两侧双线外弧连接 常态攻击 <-> 共鸣技能 与 共鸣解放 <-> 变奏技能
-    // 3) 斜向星线连接 共鸣技能 -> 共鸣回路 与 共鸣解放 -> 共鸣回路
-    // 4) 底部双线大弧连接 常态攻击 <-> 共鸣回路 <-> 变奏技能
-    // 5) 中轴竖线串联 固有技能1 -> 固有技能2 -> 共鸣回路
+    let orbit_gold = "#F7D98A";
+    let orbit_silver = "#CEE2FA";
     let cx = sx(624.0);
     let constellation_svg = format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {sw} {sh}" width="{sw}" height="{sh}">
   <defs>
     <radialGradient id="sg" cx="50%" cy="54%" r="48%">
-      <stop offset="0%" stop-color="{glow}" stop-opacity="0.16"/>
-      <stop offset="65%" stop-color="{glow}" stop-opacity="0.04"/>
+      <stop offset="0%" stop-color="{glow}" stop-opacity="0.24"/>
+      <stop offset="65%" stop-color="{glow}" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="{glow}" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="{sw}" height="{sh}" fill="url(#sg)"/>
   {arch_paths}
-  <path d="M {ulx1:.1} 284.0 Q {ulcx:.1} 266.0, {ulx2:.1} 262.0" fill="none" stroke="#BA9147" stroke-opacity="0.48" stroke-width="1.4"/>
-  <path d="M {urx1:.1} 262.0 Q {urcx:.1} 266.0, {urx2:.1} 284.0" fill="none" stroke="#BA9147" stroke-opacity="0.48" stroke-width="1.4"/>
-  <path d="M {olx1:.1} 376.0 C {olc1x:.1} 330.0, {olc2x:.1} 302.0, {olx2:.1} 298.0" fill="none" stroke="#BA9147" stroke-opacity="0.54" stroke-width="1.6"/>
-  <path d="M {olx1o:.1} 380.0 C {olc1xo:.1} 324.0, {olc2xo:.1} 292.0, {olx2o:.1} 288.0" fill="none" stroke="{accent}" stroke-opacity="0.34" stroke-width="1.0"/>
-  <path d="M {orx1:.1} 298.0 C {orc1x:.1} 302.0, {orc2x:.1} 330.0, {orx2:.1} 376.0" fill="none" stroke="#BA9147" stroke-opacity="0.54" stroke-width="1.6"/>
-  <path d="M {orx1o:.1} 288.0 C {orc1xo:.1} 292.0, {orc2xo:.1} 324.0, {orx2o:.1} 380.0" fill="none" stroke="{accent}" stroke-opacity="0.34" stroke-width="1.0"/>
-  <path d="M {blx:.1} 436.0 Q {bcx1:.1} 474.0, {bmx1:.1} 478.0" fill="none" stroke="#BA9147" stroke-opacity="0.54" stroke-width="1.6"/>
-  <path d="M {bmx2:.1} 478.0 Q {bcx2:.1} 474.0, {brx:.1} 436.0" fill="none" stroke="#BA9147" stroke-opacity="0.54" stroke-width="1.6"/>
-  <path d="M {blx:.1} 445.0 Q {bcx1:.1} 484.0, {bmx1:.1} 488.0" fill="none" stroke="{accent}" stroke-opacity="0.30" stroke-width="1.0"/>
-  <path d="M {bmx2:.1} 488.0 Q {bcx2:.1} 484.0, {brx:.1} 445.0" fill="none" stroke="{accent}" stroke-opacity="0.30" stroke-width="1.0"/>
-  <line x1="{lx1:.1}" y1="330.0" x2="{lx2:.1}" y2="442.0" stroke="#BA9147" stroke-opacity="0.34" stroke-width="1.2"/>
-  <line x1="{rx1:.1}" y1="330.0" x2="{rx2:.1}" y2="442.0" stroke="#BA9147" stroke-opacity="0.34" stroke-width="1.2"/>
-  <line x1="{cx:.1}" y1="292.0" x2="{cx:.1}" y2="310.0" stroke="#BA9147" stroke-opacity="0.48" stroke-width="1.3"/>
-  <line x1="{cx:.1}" y1="400.0" x2="{cx:.1}" y2="416.0" stroke="#BA9147" stroke-opacity="0.48" stroke-width="1.3"/>
+  <path d="M {ulx1:.1} 284.0 Q {ulcx:.1} 266.0, {ulx2:.1} 262.0" fill="none" stroke="{orbit_gold}" stroke-opacity="0.54" stroke-width="1.4"/>
+  <path d="M {urx1:.1} 262.0 Q {urcx:.1} 266.0, {urx2:.1} 284.0" fill="none" stroke="{orbit_gold}" stroke-opacity="0.54" stroke-width="1.4"/>
+  <path d="M {olx1:.1} 376.0 C {olc1x:.1} 330.0, {olc2x:.1} 302.0, {olx2:.1} 298.0" fill="none" stroke="{orbit_gold}" stroke-opacity="0.62" stroke-width="1.6"/>
+  <path d="M {olx1o:.1} 380.0 C {olc1xo:.1} 324.0, {olc2xo:.1} 292.0, {olx2o:.1} 288.0" fill="none" stroke="{orbit_silver}" stroke-opacity="0.30" stroke-width="1.0"/>
+  <path d="M {orx1:.1} 298.0 C {orc1x:.1} 302.0, {orc2x:.1} 330.0, {orx2:.1} 376.0" fill="none" stroke="{orbit_gold}" stroke-opacity="0.62" stroke-width="1.6"/>
+  <path d="M {orx1o:.1} 288.0 C {orc1xo:.1} 292.0, {orc2xo:.1} 324.0, {orx2o:.1} 380.0" fill="none" stroke="{orbit_silver}" stroke-opacity="0.30" stroke-width="1.0"/>
+  <path d="M {blx:.1} 436.0 Q {bcx1:.1} 474.0, {bmx1:.1} 478.0" fill="none" stroke="{orbit_gold}" stroke-opacity="0.62" stroke-width="1.6"/>
+  <path d="M {bmx2:.1} 478.0 Q {bcx2:.1} 474.0, {brx:.1} 436.0" fill="none" stroke="{orbit_gold}" stroke-opacity="0.62" stroke-width="1.6"/>
+  <path d="M {blx:.1} 445.0 Q {bcx1:.1} 484.0, {bmx1:.1} 488.0" fill="none" stroke="{orbit_silver}" stroke-opacity="0.28" stroke-width="1.0"/>
+  <path d="M {bmx2:.1} 488.0 Q {bcx2:.1} 484.0, {brx:.1} 445.0" fill="none" stroke="{orbit_silver}" stroke-opacity="0.28" stroke-width="1.0"/>
+  <line x1="{lx1:.1}" y1="330.0" x2="{lx2:.1}" y2="442.0" stroke="{orbit_gold}" stroke-opacity="0.40" stroke-width="1.2"/>
+  <line x1="{rx1:.1}" y1="330.0" x2="{rx2:.1}" y2="442.0" stroke="{orbit_gold}" stroke-opacity="0.40" stroke-width="1.2"/>
+  <line x1="{cx:.1}" y1="292.0" x2="{cx:.1}" y2="310.0" stroke="{orbit_gold}" stroke-opacity="0.54" stroke-width="1.3"/>
+  <line x1="{cx:.1}" y1="400.0" x2="{cx:.1}" y2="416.0" stroke="{orbit_gold}" stroke-opacity="0.54" stroke-width="1.3"/>
 </svg>"##,
         ulx1 = sx(430.0),
         ulcx = sx(494.0),
@@ -2274,4 +2351,182 @@ fn cached_constellation_stage(
         guard.insert(key, icon.clone());
     }
     Some(icon)
+}
+
+/// 将角色立绘大幅柔化后作为柔和环境漫反射铺在画布上半区域，
+/// 让玩家上传的每一张面板图色彩都能自然映进液态玻璃的折射倒角边，同时不破坏丝绸暗纹连贯性。
+fn paint_portrait_ambient_bleed(canvas: &mut Canvas, portrait: Option<&Image>) {
+    let Some(img) = portrait else {
+        return;
+    };
+    let (bw, bh) = (96_u32, 112_u32);
+    let Ok(small) = img.resize_fit(bw, bh, FitMode::Cover, ResizeFilter::Bilinear) else {
+        return;
+    };
+    let Ok(mut blur_canvas) = Canvas::transparent(bw, bh) else {
+        return;
+    };
+    blur_canvas.paste(&small, 0, 0);
+    let _ = blur_canvas.blur(18);
+    let blurred = blur_canvas.into_image();
+
+    let target_w = canvas.width();
+    let target_h = 1320_u32.min(canvas.height());
+    let Ok(scaled) = blurred.resize_exact(target_w, target_h, ResizeFilter::Bilinear) else {
+        return;
+    };
+
+    // 按椭圆衰减遮罩软化边缘：首屏左侧立绘与右侧属性区自然吃光，向下与向外缘完全融回丝绸暗底
+    let src = scaled.as_premultiplied_rgba8();
+    let mut masked = vec![0u8; src.len()];
+    let wf = target_w as f32;
+    let hf = target_h as f32;
+    for y in 0..target_h {
+        let ny = (y as f32 / hf - 0.36) / 0.64;
+        let row_off = (y as usize) * (target_w as usize) * 4;
+        for x in 0..target_w {
+            let nx = (x as f32 / wf - 0.38) / 0.68;
+            let dist2 = nx * nx + ny * ny;
+            let falloff = (1.0 - dist2).clamp(0.0, 1.0);
+            let w_alpha = falloff * falloff * 0.28;
+            if w_alpha <= 0.002 {
+                continue;
+            }
+            let i = row_off + (x as usize) * 4;
+            masked[i] = (f32::from(src[i]) * w_alpha).round() as u8;
+            masked[i + 1] = (f32::from(src[i + 1]) * w_alpha).round() as u8;
+            masked[i + 2] = (f32::from(src[i + 2]) * w_alpha).round() as u8;
+            masked[i + 3] = (255.0 * w_alpha).round() as u8;
+        }
+    }
+    if let Ok(glow_img) = Image::from_premultiplied_rgba8(target_w, target_h, masked) {
+        canvas.paste(&glow_img, 0, 0);
+    }
+}
+
+/// 缓存无框悬浮声骸/武器背后使用的柔和径向光晕（无实体圆盘边缘，自然融入液态玻璃）。
+fn cached_floating_aura(size: u32, glow_hex: &str, peak_opacity: f32) -> Option<SvgIcon> {
+    type AuraKey = (u32, String, u16);
+    static CACHE: LazyLock<Mutex<HashMap<AuraKey, SvgIcon>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+    let op_key = (peak_opacity * 1000.0).round() as u16;
+    let key = (size, glow_hex.to_owned(), op_key);
+    if let Some(hit) = CACHE
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(&key)
+        .cloned()
+    {
+        return Some(hit);
+    }
+    let mid_op = peak_opacity * 0.34;
+    let svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">
+  <defs>
+    <radialGradient id="fa" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="{glow_hex}" stop-opacity="{peak_opacity:.2}"/>
+      <stop offset="52%" stop-color="{glow_hex}" stop-opacity="{mid_op:.2}"/>
+      <stop offset="100%" stop-color="{glow_hex}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="{size}" height="{size}" fill="url(#fa)"/>
+</svg>"##
+    );
+    let icon = SvgIcon::from_viewbox_padded(svg.as_bytes(), size, size, 0.0).ok()?;
+    let mut guard = CACHE.lock().unwrap_or_else(|p| p.into_inner());
+    if guard.len() < 48 {
+        guard.insert(key, icon.clone());
+    }
+    Some(icon)
+}
+
+#[inline]
+fn smoothstep01(t: f32) -> f32 {
+    let c = t.clamp(0.0, 1.0);
+    c * c * (3.0 - 2.0 * c)
+}
+
+/// 对半身裁切的声骸立绘做四边柔和羽化，让直切底边与侧肩自然溶入液态玻璃，无硬方切痕。
+fn feather_rect_sprite(img: &Image, top_frac: f32, bot_frac: f32, side_frac: f32) -> Image {
+    let w = img.width();
+    let h = img.height();
+    if w == 0 || h == 0 {
+        return img.clone();
+    }
+    let src = img.as_premultiplied_rgba8();
+    let mut dst = src.to_vec();
+    let wf = w as f32;
+    let hf = h as f32;
+    let top_px = (hf * top_frac).max(0.0);
+    let bot_px = (hf * bot_frac).max(0.0);
+    let side_px = (wf * side_frac).max(0.0);
+
+    for y in 0..h {
+        let yf = y as f32 + 0.5;
+        let fy_top = if top_px > 0.5 {
+            smoothstep01(yf / top_px)
+        } else {
+            1.0
+        };
+        let fy_bot = if bot_px > 0.5 {
+            smoothstep01((hf - yf) / bot_px)
+        } else {
+            1.0
+        };
+        let fy = fy_top * fy_bot;
+        let row_off = (y as usize) * (w as usize) * 4;
+        for x in 0..w {
+            let xf = x as f32 + 0.5;
+            let fx = if side_px > 0.5 {
+                smoothstep01(xf / side_px) * smoothstep01((wf - xf) / side_px)
+            } else {
+                1.0
+            };
+            let f = fx * fy;
+            if f >= 0.999 {
+                continue;
+            }
+            let i = row_off + (x as usize) * 4;
+            dst[i] = (f32::from(dst[i]) * f).round() as u8;
+            dst[i + 1] = (f32::from(dst[i + 1]) * f).round() as u8;
+            dst[i + 2] = (f32::from(dst[i + 2]) * f).round() as u8;
+            dst[i + 3] = (f32::from(dst[i + 3]) * f).round() as u8;
+        }
+    }
+    Image::from_premultiplied_rgba8(w, h, dst).unwrap_or_else(|_| img.clone())
+}
+
+/// 对对角延伸至贴边裁切的武器立绘做径向柔化羽化，让延伸剑锋在液态玻璃内自然淡出。
+fn feather_radial_sprite(img: &Image, inner_ratio: f32) -> Image {
+    let w = img.width();
+    let h = img.height();
+    if w == 0 || h == 0 {
+        return img.clone();
+    }
+    let src = img.as_premultiplied_rgba8();
+    let mut dst = src.to_vec();
+    let cx = w as f32 * 0.5;
+    let cy = h as f32 * 0.5;
+    let max_r = cx.min(cy).max(1.0);
+    let inner = inner_ratio.clamp(0.1, 0.95);
+    let span = (1.0 - inner).max(0.05);
+
+    for y in 0..h {
+        let dy = (y as f32 + 0.5 - cy) / max_r;
+        let row_off = (y as usize) * (w as usize) * 4;
+        for x in 0..w {
+            let dx = (x as f32 + 0.5 - cx) / max_r;
+            let r = dx.hypot(dy);
+            if r <= inner {
+                continue;
+            }
+            let f = smoothstep01((1.0 - r) / span);
+            let i = row_off + (x as usize) * 4;
+            dst[i] = (f32::from(dst[i]) * f).round() as u8;
+            dst[i + 1] = (f32::from(dst[i + 1]) * f).round() as u8;
+            dst[i + 2] = (f32::from(dst[i + 2]) * f).round() as u8;
+            dst[i + 3] = (f32::from(dst[i + 3]) * f).round() as u8;
+        }
+    }
+    Image::from_premultiplied_rgba8(w, h, dst).unwrap_or_else(|_| img.clone())
 }

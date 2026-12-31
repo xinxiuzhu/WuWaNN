@@ -54,7 +54,7 @@ enum Action {
 
 impl Action {
     fn private(self) -> bool {
-        matches!(self, Self::Import | Self::File | Self::Export)
+        matches!(self, Self::File | Self::Export)
     }
 }
 
@@ -189,11 +189,15 @@ pub fn commands(handle: GachaCommandHandle) -> Vec<Command> {
         .description(desc)
         .usage(usage)
         .permission(PermissionLevel::Everyone)
-        .match_type(TriggerType::Command)
+        .match_type(if action == Action::Import {
+            TriggerType::Prefix
+        } else {
+            TriggerType::Command
+        })
         .priority(10)
         .block(true);
         if action == Action::Import {
-            command = command.alias("导入抽卡记录");
+            command = command.alias("导入抽卡记录").hide_from_help();
         } else if action == Action::ImportMcgf {
             command = command.alias("导入工坊");
         } else if action == Action::CloudLogin {
@@ -273,7 +277,7 @@ async fn execute(
             let args = data.args.trim();
             if args.is_empty() {
                 return Err(invalid(
-                    "请在私聊发送 ww导入抽卡链接 [UID] <有效链接>；JSON 文件请与导入命令放在同一条消息。",
+                    "请附上有效的抽卡记录链接（如 ww导入抽卡链接 <链接>），或直接使用 ww抽卡登录 一键同步。",
                 ));
             }
             let (specified, input) = split_link_args(args)?;
@@ -293,7 +297,12 @@ async fn execute(
                 .service
                 .import_link(owner, uid.clone(), input.to_owned())
                 .await?;
-            bot.send(import_reply(&uid, outcome)).await?;
+            let mut reply = import_reply(&uid, outcome);
+            if !event.is_private() {
+                reply.push_str("\n提示：为防抽卡链接泄露，建议撤回刚才发送的链接消息。");
+            }
+            bot.send(reply).await?;
+            maybe_join_group(context, event, &uid).await;
         }
         Action::Update => {
             let args = data.args.trim();

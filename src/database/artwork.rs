@@ -249,7 +249,7 @@ impl WwRepository {
             .transpose()
     }
 
-    /// 按 8 位短前缀或完整 64 位摘要解析共享图片编号；出现歧义时拒绝猜测。
+    /// 按顺序号（`1` / `#1`）、8 位短前缀或完整 64 位摘要解析启用中的共享图片编号；出现歧义时拒绝猜测。
     pub async fn resolve_shared_artwork_id(
         &self,
         kind: ArtworkKind,
@@ -257,21 +257,34 @@ impl WwRepository {
         query: &str,
     ) -> Result<Option<String>> {
         validate_character(character_id)?;
+        let normalized = query.trim().trim_start_matches('#').to_ascii_lowercase();
+        ensure!(!normalized.is_empty(), "请提供要删除的图片序号或短编号");
+
+        // 支持直接输入画廊卡片上的顺序号（1, 2, 3...），与列表排序完全一致。
+        if normalized.len() < 8 && normalized.bytes().all(|b| b.is_ascii_digit()) {
+            let index: u64 = normalized
+                .parse()
+                .map_err(|_| anyhow!("图片序号超出有效范围"))?;
+            ensure!(index >= 1, "图片序号从 1 开始");
+            return Ok(self
+                .shared_artwork_at(kind, character_id, index - 1)
+                .await?
+                .map(|art| art.id));
+        }
+
         ensure!(
-            matches!(query.len(), 8 | 64)
-                && query
+            matches!(normalized.len(), 8 | 64)
+                && normalized
                     .bytes()
                     .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
-            "图片编号必须是 8 位或 64 位小写十六进制"
+            "图片编号请填写列表上的序号（如 1）或 8 位短编号"
         );
-        let records = artworks::Entity::find()
-            .filter(artworks::Column::Kind.eq(kind.as_str()))
-            .filter(artworks::Column::CharacterId.eq(character_id))
+        let records = Self::active_artworks(kind, character_id)
             .select_only()
             .column(artworks::Column::Id);
-        if query.len() == 64 {
+        if normalized.len() == 64 {
             return Ok(records
-                .filter(artworks::Column::Id.eq(query))
+                .filter(artworks::Column::Id.eq(&normalized))
                 .into_tuple::<String>()
                 .one(&self.db.orm())
                 .await?);
@@ -279,9 +292,7 @@ impl WwRepository {
         let mut found = std::collections::BTreeSet::new();
         let mut after = String::new();
         loop {
-            let rows = artworks::Entity::find()
-                .filter(artworks::Column::Kind.eq(kind.as_str()))
-                .filter(artworks::Column::CharacterId.eq(character_id))
+            let rows = Self::active_artworks(kind, character_id)
                 .filter(artworks::Column::Id.gt(&after))
                 .order_by_asc(artworks::Column::Id)
                 .limit(200)
@@ -292,10 +303,10 @@ impl WwRepository {
             }
             for row in rows {
                 after = row.id.clone();
-                if row.id.starts_with(query)
+                if row.id.starts_with(&normalized)
                     || artwork_aliases(&row.aliases_json)?
                         .iter()
-                        .any(|alias| alias == query)
+                        .any(|alias| alias == &normalized)
                 {
                     found.insert(row.id);
                 }
@@ -306,6 +317,27 @@ impl WwRepository {
             );
         }
         Ok(found.into_iter().next())
+    }
+
+    /// 按偏移分页读取某角色启用中的共享图（与 `#1`, `#2` 顺序编号严格对齐）。
+    pub async fn shared_artworks_offset_page(
+        &self,
+        kind: ArtworkKind,
+        character_id: i64,
+        offset: u64,
+        limit: u64,
+    ) -> Result<Vec<SharedArtwork>> {
+        validate_character(character_id)?;
+        ensure!(offset <= i64::MAX as u64, "翻页偏移超出限制");
+        Self::active_artworks(kind, character_id)
+            .order_by_asc(artworks::Column::Id)
+            .offset(offset)
+            .limit(limit.clamp(1, 200))
+            .all(&self.db.orm())
+            .await?
+            .into_iter()
+            .map(TryInto::try_into)
+            .collect()
     }
 
     pub async fn shared_artworks_page(

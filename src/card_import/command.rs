@@ -655,7 +655,7 @@ async fn operate(
             let ids = names.resolve(CatalogKind::Character, &name_parts.join(" "));
             ensure!(
                 ids.len() == 1,
-                "未匹配到唯一角色，请使用完整角色名或角色 ID / Ambiguous or unknown character"
+                "未匹配到唯一角色，请使用完整角色名 / Ambiguous or unknown character"
             );
             let mut matched = Vec::new();
             for binding in ctx.repository.bindings_for_owner(owner).await? {

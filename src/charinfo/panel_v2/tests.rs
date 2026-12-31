@@ -1437,9 +1437,11 @@ fn render_element_silk_panel_previews() -> Result<()> {
         for (idx, &(attr_id, title)) in attrs.iter().enumerate() {
             let col = (idx % 3) as i32;
             let row = (idx / 3) as i32;
-            let palette = crate::render::theme::ElementPalette::for_character_panel(attr_id);
+            let palette =
+                crate::render::theme::ElementPalette::for_character_panel_liquid_glass(attr_id);
             let tone = crate::render::theme::element_silk_tone(attr_id);
-            let mut tile = crate::render::theme::new_element_silk_canvas(tile_w, tile_h, attr_id)?;
+            let mut tile =
+                crate::render::theme::new_element_silk_canvas_dark(tile_w, tile_h, attr_id)?;
             let card = Rect::new(34.0, 96.0, tile_w as f32 - 68.0, 198.0);
             crate::render::theme::draw_glass_panel(&mut tile, card, 14.0, &palette, true);
             if let Some(icon) = crate::render::theme::element_badge_image(attr_id)

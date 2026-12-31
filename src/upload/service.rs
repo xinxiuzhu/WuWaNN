@@ -279,7 +279,7 @@ impl PersonalUploadService {
                 );
                 let ids = match character.as_deref() {
                     Some(character) => Some(self.names.resolve(character).await.map_err(|_| {
-                        UploadUserError("角色名或别名无法解析，请使用明确角色 ID。".into())
+                        UploadUserError("未能识别该角色名或别名，请核对后重试。".into())
                     })?),
                     None => None,
                 };
@@ -304,13 +304,18 @@ impl PersonalUploadService {
                         {
                             continue;
                         }
+                        let role_name = self
+                            .renderer
+                            .catalog()
+                            .entry_for(crate::catalog::CatalogKind::Character, cached.role_id)
+                            .map(|entry| entry.name.clone())
+                            .unwrap_or_else(|| "该角色".into());
                         let row = cached.snapshot.ok_or_else(|| UploadUserError(format!(
-                            "角色{}没有当前区服的完整缓存，本次未上传；请刷新面板或明确选择单角色。", cached.role_id)))?;
+                            "{role_name}没有当前区服的完整缓存，本次未上传；请刷新面板或明确选择单角色。")))?;
                         ensure!(
                             row.panel_source == crate::database::PanelDataSource::KuroApi.as_str(),
                             UploadUserError(format!(
-                                "角色{}为外部导入面板，不可上传至全服排行。",
-                                cached.role_id
+                                "{role_name}为外部导入面板，不可上传至全服排行。"
                             ))
                         );
                         let catalog_version = self.renderer.catalog().version().to_owned();
@@ -320,8 +325,7 @@ impl PersonalUploadService {
                                 && (row.resource_version == catalog_version
                                     || row.resource_version.starts_with("legacy:")),
                             UploadUserError(format!(
-                                "角色{}缓存来源版本不兼容，本次未上传。",
-                                cached.role_id
+                                "{role_name}缓存来源版本不兼容，本次未上传。"
                             ))
                         );
                         let (_, byte_len) =
@@ -345,7 +349,7 @@ impl PersonalUploadService {
                 if ids.is_some() {
                     ensure!(
                         details.len() == 1,
-                        UploadUserError("角色名对应多个当前面板，请指定明确角色 ID。".into())
+                        UploadUserError("角色名对应多个当前面板，请使用更明确的角色名称。".into())
                     );
                 } else {
                     ensure!(details.len() == current_count, "全量上传缓存证明不完整");

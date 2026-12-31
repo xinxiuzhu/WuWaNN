@@ -57,8 +57,8 @@ fn usage_text(kind: ArtworkKind, action: Action, prefix: &str) -> String {
     let example = example_character(kind);
     match action {
         Action::Upload => format!("{prefix}上传<角色名>{noun}（如 {prefix}上传{example}{noun}）"),
-        Action::List => format!("{prefix}<角色名>{noun}列表（如 {prefix}{example}{noun}列表）"),
-        Action::Delete => format!("{prefix}删除<角色名>{noun}<编号>"),
+        Action::List => format!("{prefix}<角色名>{noun}列表 [页码]（如 {prefix}{example}{noun}列表）"),
+        Action::Delete => format!("{prefix}删除<角色名>{noun} <序号或短编号>"),
         Action::DeleteAll => format!("{prefix}删除全部<角色名>{noun}"),
         Action::Compress => format!("{prefix}压缩{noun} [角色名/全部]"),
     }
@@ -96,7 +96,7 @@ pub fn commands(service: SharedArtworkHandle) -> Vec<Command> {
         for (pattern, action) in [
             (format!("^上传.+?{noun}"), Action::Upload),
             (format!("^.+?{noun}列表(?:\\s|$)"), Action::List),
-            (format!("^删除.+?{noun}[0-9a-f]"), Action::Delete),
+            (format!("^删除.+?{noun}\\s*#?[0-9a-fA-F]+"), Action::Delete),
             (format!("^删除全部.+?{noun}(?:\\s|$)"), Action::DeleteAll),
         ] {
             commands.push(
@@ -133,27 +133,78 @@ fn message_text(event: &Event<'_>) -> String {
 }
 
 fn image_sources(event: &Event<'_>) -> Result<Vec<String>> {
-    let segments = event
-        .message()
-        .and_then(|value| value.as_array())
-        .ok_or_else(|| anyhow!("请在同一条上传命令中附上图片"))?;
-    let images = segments
-        .iter()
-        .filter(|segment| matches!(segment["type"].as_str(), Some("image" | "file")))
-        .map(|segment| {
-            ["url", "file"]
-                .into_iter()
-                .filter_map(|key| segment["data"][key].as_str())
-                .find(|value| !value.trim().is_empty())
-                .map(str::to_owned)
-                .ok_or_else(|| anyhow!("图片段缺少来源，请重新发送"))
-        })
-        .collect::<Result<Vec<_>>>()?;
+    let mut images = Vec::new();
+    if let Some(segments) = event.message().and_then(|value| value.as_array()) {
+        for segment in segments {
+            if matches!(segment["type"].as_str(), Some("image" | "file")) {
+                let source = ["url", "file"]
+                    .into_iter()
+                    .filter_map(|key| segment["data"][key].as_str())
+                    .find(|value| !value.trim().is_empty())
+                    .map(str::to_owned)
+                    .ok_or_else(|| anyhow!("图片段缺少来源，请重新发送"))?;
+                images.push(source);
+            }
+        }
+    }
     ensure!(
         !images.is_empty() && images.len() <= MAX_UPLOAD_IMAGES,
-        "请在同一条上传命令中附上 1–8 张图片"
+        "请在同一条上传命令中附上 1–8 张图片，或回复包含图片的消息"
     );
     Ok(images)
+}
+
+/// 收集上传图片来源：优先当前消息附带的图片/文件；若无则自动提取被回复消息中的图片。
+async fn resolve_upload_sources(
+    bot: &Bot,
+    route: &nuono_plugin::RuntimeBotRoute,
+    event: &Event<'_>,
+) -> Result<(Vec<String>, Option<String>)> {
+    if let Ok(sources) = image_sources(event) {
+        return Ok((sources, event.message_id_str()));
+    }
+
+    // 优先读取事件内嵌的被回复消息图片（QQ 官方 / Telegram / Discord 等平台自带）。
+    let embedded: Vec<String> = event
+        .all_inbound_images()
+        .into_iter()
+        .map(|img| img.source().trim().to_owned())
+        .filter(|src| !src.is_empty())
+        .take(MAX_UPLOAD_IMAGES)
+        .collect();
+    if !embedded.is_empty() {
+        return Ok((embedded, event.reply_id().or_else(|| event.message_id_str())));
+    }
+
+    // OneBot 等平台未在事件中内嵌被回复消息图片时，调用 get_message 反查被回复消息。
+    if let Some(reply_id) = event.reply_id()
+        && let Ok(nuono_plugin::MessageLookup::Available(msg)) =
+            bot.get_message(route, &reply_id).await
+    {
+        let mut reply_sources = Vec::new();
+        for segment in msg.segments {
+            if reply_sources.len() >= MAX_UPLOAD_IMAGES {
+                break;
+            }
+            let raw = match segment {
+                nuono_plugin::domain::MessageSegment::Image { source, .. }
+                | nuono_plugin::domain::MessageSegment::File { source, .. } => {
+                    source.as_str().trim().to_owned()
+                }
+                _ => continue,
+            };
+            if !raw.is_empty() {
+                reply_sources.push(raw);
+            }
+        }
+        if !reply_sources.is_empty() {
+            return Ok((reply_sources, Some(reply_id)));
+        }
+    }
+
+    Err(anyhow!(
+        "请在同一条上传命令中附上 1–8 张图片，或直接回复包含图片的消息"
+    ))
 }
 
 impl GalleryHandler {
@@ -172,7 +223,27 @@ impl GalleryHandler {
             let noun = label(self.kind);
             match self.action {
                 Action::Upload => text.strip_prefix("上传").and_then(|s| s.strip_suffix(noun)),
-                Action::List => text.strip_suffix(&format!("{noun}列表")),
+                Action::List => {
+                    let tail = text.strip_suffix(&format!("{noun}列表")).or_else(|| {
+                        let (left, right) = text.split_once(&format!("{noun}列表"))?;
+                        let right = right.trim();
+                        if right.is_empty() {
+                            Some(left)
+                        } else {
+                            return None;
+                        }
+                    });
+                    if let Some(character) = tail {
+                        Some(character)
+                    } else if let Some((left, right)) = text.split_once(&format!("{noun}列表")) {
+                        let character = left.trim();
+                        let page = right.trim();
+                        ensure!(!character.is_empty(), "请提供角色名");
+                        return Ok(vec![character.into(), page.into()]);
+                    } else {
+                        None
+                    }
+                }
                 Action::DeleteAll => text
                     .strip_prefix("删除全部")
                     .and_then(|s| s.strip_suffix(noun)),
@@ -180,9 +251,12 @@ impl GalleryHandler {
                     let (character, id) = text
                         .strip_prefix("删除")
                         .and_then(|s| s.split_once(noun))
-                        .ok_or_else(|| anyhow!("用法：ww删除<角色名>{noun}<编号>"))?;
-                    ensure!(!character.trim().is_empty(), "请提供角色名");
-                    return Ok(vec![character.trim().into(), id.trim().into()]);
+                        .ok_or_else(|| anyhow!("用法：{prefix}删除<角色名>{noun} <序号或短编号>"))?;
+                    let character = character.trim();
+                    let id = id.trim();
+                    ensure!(!character.is_empty(), "请提供角色名");
+                    ensure!(!id.is_empty(), "请提供要删除的图片序号或短编号");
+                    return Ok(vec![character.into(), id.into()]);
                 }
                 Action::Compress => None,
             }
@@ -263,9 +337,11 @@ impl GalleryHandler {
                     "请指定角色并在同一条消息中附 1–8 张图片，例如：{prefix}上传{example}{noun}"
                 ),
                 Action::List => format!(
-                    "用法：{prefix}<角色名>{noun}列表 [翻页编号]，例如：{prefix}{example}{noun}列表"
+                    "用法：{prefix}<角色名>{noun}列表 [页码]，例如：{prefix}{example}{noun}列表"
                 ),
-                Action::Delete => format!("用法：{prefix}删除<角色名>{noun}<编号>"),
+                Action::Delete => format!(
+                    "用法：{prefix}删除<角色名>{noun} <序号或短编号>，例如：{prefix}删除{example}{noun} 1"
+                ),
                 Action::DeleteAll => format!(
                     "用法：{prefix}删除全部<角色名>{noun}，例如：{prefix}删除全部{example}{noun}"
                 ),
@@ -281,16 +357,17 @@ impl GalleryHandler {
         let noun = label(self.kind);
         match self.action {
             Action::Upload => {
-                let sources = image_sources(event)?;
                 let route = event
                     .route()
                     .ok_or_else(|| anyhow!("当前消息环境异常，请稍后再试"))?;
+                let (sources, source_message_id) =
+                    resolve_upload_sources(bot, &route, event).await?;
                 let actor = service.actor_for_event(event).await?;
                 let progress = service
                     .upload(
                         bot.clone(),
                         route,
-                        event.message_id_str(),
+                        source_message_id,
                         self.kind,
                         character_id.unwrap(),
                         sources,
@@ -300,7 +377,7 @@ impl GalleryHandler {
                 let mut text = format!("已上传 {} 张{noun}。", progress.artworks.len());
                 if !progress.failed_images.is_empty() {
                     text.push_str(&format!(
-                        "\n第 {} 张未保存成功，请重试（支持 PNG/JPEG/WebP/GIF，不超过 8 MiB 且边长不超过 4096）。",
+                        "\n第 {} 张未保存成功，请重试（支持 PNG/JPEG/WebP/GIF，单张不超过 15 MiB，大图会自动缩放压缩）。",
                         progress
                             .failed_images
                             .iter()
@@ -312,42 +389,50 @@ impl GalleryHandler {
                 bot.send(text).await?;
             }
             Action::List => {
+                const PAGE_SIZE: usize = 12;
                 let id = character_id.unwrap();
-                let (total, records) = service
-                    .list(self.kind, id, args.get(1).map(String::as_str))
+                let page = match args.get(1) {
+                    Some(raw) => raw
+                        .trim()
+                        .parse::<usize>()
+                        .ok()
+                        .filter(|&n| n >= 1)
+                        .ok_or_else(|| anyhow!("页码请填写正整数，例如：{prefix}{example}{noun}列表 2"))?,
+                    None => 1,
+                };
+                let (total, current_page, total_pages, records) = service
+                    .list_page(self.kind, id, page, PAGE_SIZE)
                     .await?;
-                bot.send(format!(
-                    "角色 {id} 的共享{noun}：共 {total} 张，本页最多显示 5 张。"
-                ))
-                .await?;
-                let next = (records.len() > 5).then(|| records[4].id.clone());
-                for record in records.into_iter().take(5) {
+                if total == 0 || records.is_empty() {
+                    let (name, _) = service.character_meta(id);
                     bot.send(format!(
-                        "编号：{}\n{}×{}，{} 字节",
-                        record.id, record.blob.width, record.blob.height, record.blob.bytes
+                        "{name} 还没有共享{noun}，可发送 {prefix}上传{name}{noun}（或回复图片）上传。"
                     ))
                     .await?;
-                    match service.thumbnail(&record).await {
-                        Ok(png) => bot.send_image(png).await?,
-                        Err(_) => {
-                            bot.send("该图片资产无法读取，可按编号删除后重新上传。")
-                                .await?;
-                        }
-                    };
+                    return Ok(());
                 }
-                if let Some(next) = next {
-                    bot.send(format!("下一页：ww{noun}列表 {id} {next}"))
-                        .await?;
-                }
+                let card = service
+                    .render_gallery(
+                        self.kind,
+                        id,
+                        prefix,
+                        current_page,
+                        total_pages,
+                        total,
+                        PAGE_SIZE,
+                        &records,
+                    )
+                    .await?;
+                bot.send_image(card).await?;
             }
             Action::Delete => {
-                let deleted = service
-                    .delete(self.kind, character_id.unwrap(), &args[1])
-                    .await?;
+                let id = character_id.unwrap();
+                let (name, _) = service.character_meta(id);
+                let deleted = service.delete(self.kind, id, &args[1]).await?;
                 bot.send(if deleted {
-                    "已删除该共享图片"
+                    format!("已删除 {name} 的该张共享{noun}。")
                 } else {
-                    "图片不存在或已删除"
+                    format!("未找到 {name} 对应的共享{noun}（可能已删除），可先发 {prefix}{name}{noun}列表 查看编号。")
                 })
                 .await?;
             }

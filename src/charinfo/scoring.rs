@@ -679,6 +679,18 @@ impl ScoringArchive {
         role_name: String,
         snapshot: &crate::scoring_config::ScoringConfigSnapshot,
     ) -> Result<(CharacterSummary, ScoreProjection)> {
+        self.default_projection_with_chain(role_id, role_name, 0, snapshot)
+    }
+
+    /// 构造指定角色与共鸣链（0–6）的参考评分投影，供未缓存面板或显式指定链数时匹配分链权重模板。
+    pub fn default_projection_with_chain(
+        &self,
+        role_id: u32,
+        role_name: String,
+        chain: u8,
+        snapshot: &crate::scoring_config::ScoringConfigSnapshot,
+    ) -> Result<(CharacterSummary, ScoreProjection)> {
+        let chain = chain.min(6);
         let attribute = self.attributes.get(&role_id).ok_or_else(|| {
             crate::utils::error_reply::user_error(format!("角色“{role_name}”暂未收录评分权重档案"))
         })?;
@@ -694,7 +706,7 @@ impl ScoringArchive {
             attribute_id,
             weapon_type_id: 0,
             breach: Some(6),
-            chain_unlock_num: Some(0),
+            chain_unlock_num: Some(u32::from(chain)),
             attribute_name: Some(attribute.clone()),
             weapon_type_name: None,
             extra: BTreeMap::new(),

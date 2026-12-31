@@ -68,6 +68,7 @@ pub struct EchoOcrCardData {
     pub role_id: u32,
     pub role_name: String,
     pub attribute_id: u32,
+    pub chain_label: String,
     pub template_name: String,
     pub player_nickname: String,
     pub player_avatar: Option<crate::user_avatar::AvatarFrame>,
@@ -130,13 +131,21 @@ impl EchoOcrScoreService {
         bot: &Bot,
         event: &Event<'_>,
         char_query: &str,
+        chain_hint: Option<u8>,
         cost_hint: Option<u8>,
     ) -> Result<Vec<u8>> {
-        let (role_id, role_name) = self.resolve_character(char_query).await?;
+        let candidate_ids = self.resolve_character_candidates(char_query).await?;
+        let catalog = self.catalog.get();
+        let fallback_role_id = candidate_ids[0];
+        let fallback_role_name = catalog
+            .entry_for(CatalogKind::Character, fallback_role_id)
+            .map(|e| e.name.clone())
+            .unwrap_or_else(|| char_query.trim().to_owned());
+
         let raw_images = self.collect_event_images(bot, event).await?;
         user_ensure!(
             !raw_images.is_empty(),
-            "请在同一条消息附上声骸截图，或回复包含声骸截图的消息（如：ww{role_name}评分）。"
+            "请在同一条消息附上声骸截图，或回复包含声骸截图的消息（如：ww{fallback_role_name}评分）。"
         );
 
         let _permit = self
@@ -145,16 +154,55 @@ impl EchoOcrScoreService {
             .try_acquire_owned()
             .map_err(|_| user_error("当前识图任务较忙，请稍等几秒再试。"))?;
 
-        // 优先查找本人已缓存的该角色面板（同步复用实际共鸣链/套装模板与面板代入变化）
-        let cached_snapshot = self.load_cached_character(event, role_id).await;
+        // 优先查找本人已缓存的该角色面板（含男女漂泊者多形态），自动匹配本人实际共鸣链与套装权重。
+        let cached_snapshot = self.load_cached_character(event, &candidate_ids).await;
+        let role_id = cached_snapshot
+            .as_ref()
+            .map(|snap| snap.detail.role.role_id)
+            .unwrap_or(fallback_role_id);
+        let role_name = catalog
+            .entry_for(CatalogKind::Character, role_id)
+            .map(|e| e.name.clone())
+            .unwrap_or(fallback_role_name);
+
         let scoring_snapshot = self.scoring_config.snapshot().await?;
         let scoring = self.scoring.get();
 
-        let (attribute_id, template_name, template, cached_projection) =
-            if let Some(snapshot) = cached_snapshot.as_ref() {
+        let (attribute_id, chain_label, template_name, template, cached_projection) =
+            if let Some(explicit_chain) = chain_hint {
+                // 显式指定链数（如 `ww今汐6链评分`）：若本人面板恰好同链则保留面板代入预览，否则按指定链权重独立评分。
+                if let Some(snapshot) = cached_snapshot.as_ref()
+                    && let Ok(proj) =
+                        scoring.calculate_with_configuration(&snapshot.detail, &scoring_snapshot)
+                    && proj.chain == explicit_chain
+                {
+                    (
+                        snapshot.detail.role.attribute_id,
+                        format!("{}链", proj.chain),
+                        proj.template_name.clone(),
+                        proj.template.clone(),
+                        Some(proj),
+                    )
+                } else {
+                    let (role, proj) = scoring.default_projection_with_chain(
+                        role_id,
+                        role_name.clone(),
+                        explicit_chain,
+                        &scoring_snapshot,
+                    )?;
+                    (
+                        role.attribute_id,
+                        format!("{}链", proj.chain),
+                        proj.template_name,
+                        proj.template,
+                        None,
+                    )
+                }
+            } else if let Some(snapshot) = cached_snapshot.as_ref() {
                 match scoring.calculate_with_configuration(&snapshot.detail, &scoring_snapshot) {
                     Ok(proj) => (
                         snapshot.detail.role.attribute_id,
+                        format!("{}链", proj.chain),
                         proj.template_name.clone(),
                         proj.template.clone(),
                         Some(proj),
@@ -165,7 +213,13 @@ impl EchoOcrScoreService {
                             role_name.clone(),
                             &scoring_snapshot,
                         )?;
-                        (role.attribute_id, proj.template_name, proj.template, None)
+                        (
+                            role.attribute_id,
+                            "默认0链".into(),
+                            proj.template_name,
+                            proj.template,
+                            None,
+                        )
                     }
                 }
             } else {
@@ -174,10 +228,15 @@ impl EchoOcrScoreService {
                     role_name.clone(),
                     &scoring_snapshot,
                 )?;
-                (role.attribute_id, proj.template_name, proj.template, None)
+                (
+                    role.attribute_id,
+                    "默认0链".into(),
+                    proj.template_name,
+                    proj.template,
+                    None,
+                )
             };
 
-        let catalog = self.catalog.get();
         let mut parsed_echoes: Vec<ParsedEchoScreenshot> = Vec::new();
 
         for img_bytes in raw_images.iter().take(4) {
@@ -223,6 +282,7 @@ impl EchoOcrScoreService {
             role_id,
             role_name,
             attribute_id,
+            chain_label,
             template_name,
             player_nickname,
             player_avatar,
@@ -232,7 +292,7 @@ impl EchoOcrScoreService {
         self.renderer.echo_ocr_score_card(card_data).await
     }
 
-    async fn resolve_character(&self, raw_query: &str) -> Result<(u32, String)> {
+    async fn resolve_character_candidates(&self, raw_query: &str) -> Result<Vec<u32>> {
         let query = raw_query.trim();
         user_ensure!(
             !query.is_empty(),
@@ -243,12 +303,8 @@ impl EchoOcrScoreService {
             Ok(ids) if !ids.is_empty() => ids,
             _ => catalog.resolve_character(query).unwrap_or_default(),
         };
-        if let Some(&id) = ids.first() {
-            let name = catalog
-                .entry_for(CatalogKind::Character, id)
-                .map(|e| e.name.clone())
-                .unwrap_or_else(|| query.to_owned());
-            return Ok((id, name));
+        if !ids.is_empty() {
+            return Ok(ids);
         }
         Err(user_error(format!(
             "未找到角色“{query}”，请检查名称或别名后再试。"
@@ -258,7 +314,7 @@ impl EchoOcrScoreService {
     async fn load_cached_character(
         &self,
         event: &Event<'_>,
-        role_id: u32,
+        role_ids: &[u32],
     ) -> Option<CharacterSnapshot> {
         let native = NativeOwner::from_event(event).ok()?;
         let owner = self.repository.resolve_owner(&native).await.ok()?;
@@ -269,7 +325,7 @@ impl EchoOcrScoreService {
             .or_else(|| bindings.first())?;
         let entries = self
             .repository
-            .cached_characters(&owner, binding, &[role_id])
+            .cached_characters(&owner, binding, role_ids)
             .await
             .ok()?;
         entries.into_iter().find_map(|entry| entry.snapshot)

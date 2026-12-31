@@ -244,6 +244,7 @@ fn render_single_echo_canvas(data: &EchoOcrCardData, media: &EchoOcrCardMedia) -
     draw_single_eval_panel(
         &mut canvas,
         fonts,
+        data,
         item,
         Rect::new(SINGLE_MARGIN_X, eval_y, SINGLE_CONTENT_W, eval_h),
     );
@@ -322,27 +323,30 @@ fn draw_single_top_bar(
             .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
     );
 
-    let char_title = format!("{} {}C 声骸评分", data.role_name, item.parsed.cost);
+    let char_title = format!(
+        "{} {} · {}C 声骸评分",
+        data.role_name, data.chain_label, item.parsed.cost
+    );
     canvas.draw_text_fast(
         fonts,
         &char_title,
-        rect.x + s(180.0) + s(1.5),
+        rect.x + s(124.0) + s(1.5),
         rect.y + s(79.5),
-        &TextStyle::new(s(26.0), Color::rgba(6, 10, 18, 175))
+        &TextStyle::new(s(24.0), Color::rgba(6, 10, 18, 175))
             .weight(FontWeight::Bold)
             .anchor(TextAnchor::LeftCenter)
-            .max_width(s(300.0))
+            .max_width(s(350.0))
             .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
     );
     canvas.draw_text_fast(
         fonts,
         &char_title,
-        rect.x + s(180.0),
+        rect.x + s(124.0),
         rect.y + s(78.0),
-        &TextStyle::new(s(26.0), COL_WHITE)
+        &TextStyle::new(s(24.0), COL_WHITE)
             .weight(FontWeight::Bold)
             .anchor(TextAnchor::LeftCenter)
-            .max_width(s(300.0))
+            .max_width(s(350.0))
             .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
     );
 }
@@ -779,6 +783,7 @@ fn draw_single_stat_table(
 fn draw_single_eval_panel(
     canvas: &mut Canvas,
     fonts: &FontBook,
+    data: &EchoOcrCardData,
     item: &ScoredEchoItem,
     rect: Rect,
 ) {
@@ -786,7 +791,7 @@ fn draw_single_eval_panel(
     canvas.fill_rounded_rect(rect, r, Color::rgba(255, 255, 255, 36));
     canvas.stroke_rounded_rect(rect, r, Stroke::new(s(1.0), Color::rgba(255, 255, 255, 24)));
 
-    // 左上角标题
+    // 左上角标题 + 右上角共鸣链/权重模板标示
     canvas.draw_text_fast(
         fonts,
         "声骸评估",
@@ -795,6 +800,18 @@ fn draw_single_eval_panel(
         &TextStyle::new(s(28.0), COL_WHITE)
             .weight(FontWeight::Bold)
             .anchor(TextAnchor::LeftCenter),
+    );
+    let weight_badge = format!("{} · 模板 {}", data.chain_label, data.template_name);
+    canvas.draw_text_fast(
+        fonts,
+        &weight_badge,
+        rect.right() - s(22.0),
+        rect.y + s(34.0),
+        &TextStyle::new(s(18.0), COL_GOLD)
+            .weight(FontWeight::SemiBold)
+            .anchor(TextAnchor::RightCenter)
+            .max_width(rect.width - s(200.0))
+            .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
     );
 
     // 居中双项指标 + 细白竖线（复刻经典视觉重心）
@@ -1060,7 +1077,7 @@ fn draw_multi_hero(
     );
     canvas.draw_text_fast(
         fonts,
-        &format!("{} · 声骸评分对比", data.role_name),
+        &format!("{} {} · 声骸评分对比", data.role_name, data.chain_label),
         tx,
         rect.y + 84.0,
         &TextStyle::new(32.0, COL_WHITE)
@@ -1070,7 +1087,7 @@ fn draw_multi_hero(
     canvas.draw_text_fast(
         fonts,
         &format!(
-            "共识别 {} 件声骸  ·  模板：{}",
+            "共识别 {} 件声骸  ·  权重模板：{}",
             data.items.len(),
             data.template_name
         ),
@@ -1578,6 +1595,7 @@ mod tests {
             role_id,
             role_name: role.role_name.clone(),
             attribute_id: role.attribute_id,
+            chain_label: format!("{}链", proj.chain),
             template_name: proj.template.name.clone(),
             player_nickname: "缘此".into(),
             player_avatar: None,
@@ -1653,6 +1671,7 @@ mod tests {
             role_id: dual_role_id,
             role_name: dual_role.role_name.clone(),
             attribute_id: dual_role.attribute_id,
+            chain_label: format!("{}链", dual_proj.chain),
             template_name: dual_proj.template.name.clone(),
             player_nickname: "缘此".into(),
             player_avatar: None,

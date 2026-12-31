@@ -332,7 +332,7 @@ impl TeamDamageService {
             let (base_name, mode_override) = split_member_mode_suffix(token)?;
             let ids = self.names.resolve(base_name).await.map_err(|_| {
                 UserError(format!(
-                    "未能识别角色「{base_name}」，请检查角色名、别名或直接使用角色 ID"
+                    "未能识别角色「{base_name}」，请检查角色名或别名"
                 ))
             })?;
             user_ensure!(!ids.is_empty(), "未能识别角色「{base_name}」");
@@ -349,7 +349,7 @@ impl TeamDamageService {
         for token in tokens {
             let ids = self.names.resolve(token).await.map_err(|_| {
                 crate::utils::error_reply::UserError(format!(
-                    "未能识别角色「{token}」，请检查角色名、别名或直接使用角色 ID"
+                    "未能识别角色「{token}」，请检查角色名或别名"
                 ))
             })?;
             user_ensure!(!ids.is_empty(), "未能识别角色「{token}」");

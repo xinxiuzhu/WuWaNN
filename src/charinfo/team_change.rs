@@ -173,7 +173,7 @@ fn source_role(archive: &TeamConfigArchive, ids: &[u32]) -> Result<u32> {
         [1406, 1408] => 1406,
         [1501, 1502] => 1501,
         [1604, 1605] => 1604,
-        _ => bail!("队友名称对应多个角色，请使用明确角色ID"),
+        _ => bail!("队友名称对应多个角色，请使用更明确的角色名"),
     };
     ensure!(archive.character(preferred).is_some(), "漂泊者队友声明缺失");
     Ok(preferred)
@@ -285,7 +285,7 @@ async fn dynamic_member<'a>(
     }
     // The closed suffix grammar yields at most four candidates, preventing
     // arbitrary substring database searches while allowing names ending digits.
-    ensure!(candidates.len() <= 3, "队友后缀有歧义，请用明确角色ID");
+    ensure!(candidates.len() <= 3, "队友后缀有歧义，请使用更明确的角色名");
     for (candidate, suffix) in candidates {
         if candidate.chars().count() > MAX_NAME_CHARACTERS {
             continue;
@@ -302,7 +302,7 @@ async fn dynamic_member<'a>(
     if let Some(error) = invalid_suffix {
         return Err(error);
     }
-    bail!("未知队友或配置写法；自定义别名之间请用空格或加号分隔，或使用角色ID")
+    bail!("未知队友或配置写法；自定义别名之间请用空格或加号分隔")
 }
 
 fn digit(c: char) -> Option<u8> {

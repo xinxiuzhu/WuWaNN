@@ -215,17 +215,17 @@ fn team_member_request(value: &str) -> Result<TeamMember> {
     };
     ensure!(
         !name.is_empty() && !name.contains(['(', ')']),
-        "队友名称或ID无效"
+        "队友名称无效"
     );
     let role_id = match name {
         "守岸人" => 1505,
         "长离" => 1205,
         "丹瑾" => 1602,
         _ => name.parse::<u32>().map_err(|_| {
-            anyhow!("当前可识别守岸人、长离、丹瑾或角色ID；可用组合以条目支持范围为准")
+            anyhow!("当前仅支持守岸人、长离、丹瑾等已适配队友；可用组合以条目支持范围为准")
         })?,
     };
-    ensure!(role_id > 0, "队友角色ID必须大于0");
+    ensure!(role_id > 0, "队友信息无效");
     let mut member = TeamMember::new(role_id, 0, 1);
     let mut keys = BTreeSet::new();
     if let Some(options) = options {

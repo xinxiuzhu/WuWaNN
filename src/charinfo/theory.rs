@@ -96,7 +96,7 @@ pub fn character(catalog: &Catalog, ids: &[u32]) -> Result<CharacterDetail> {
     ensure!(!matching.is_empty(), "未找到该角色的极限模板，请等待适配");
     ensure!(
         matching.len() == 1,
-        "名称对应多个极限模板，请指定明确角色 ID"
+        "名称对应多个极限模板，请使用更明确的角色名"
     );
     Ok((*matching[0]).clone())
 }

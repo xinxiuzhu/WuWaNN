@@ -49,7 +49,7 @@ impl TeamConfigService {
                     && name.len() <= 256
                     && name.chars().count() <= 64
                     && !name.chars().any(char::is_control),
-                TeamConfigUserError("请使用有效角色名、角色ID或已登记的角色别名".into())
+                TeamConfigUserError("请使用有效的角色名或已登记的角色别名".into())
             );
         }
         let service = self.clone();
@@ -74,7 +74,7 @@ impl TeamConfigService {
         let ids = match &request.query {
             TeamConfigQuery::Character(name) => {
                 Some(self.names.resolve(name).await.map_err(|_| {
-                    TeamConfigUserError("角色名称或别名未能解析，可使用明确角色ID重试".into())
+                    TeamConfigUserError("未能识别该角色名称或别名，请核对后重试".into())
                 })?)
             }
             _ => None,

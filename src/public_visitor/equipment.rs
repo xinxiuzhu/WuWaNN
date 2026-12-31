@@ -163,12 +163,12 @@ pub(crate) async fn read_equipment<T: KuroTransport>(
             super::error(&format!("公开装备查询超过180秒，已获取{completed}/{total}个展示角色；本次未完成，不生成残缺排行"))
         })?
         .map_err(|error| {
-            unfinished(&format!("角色ID {}详情未返回", role.role_id), completed, total, error)
+            unfinished("部分展示角色详情未返回", completed, total, error)
         })?;
         add_content(&mut payload_bytes, bytes)?;
         detail.normalize(role).map_err(|error| {
             unfinished(
-                &format!("角色ID {}详情无法可靠核对", role.role_id),
+                "部分展示角色详情无法可靠核对",
                 completed,
                 total,
                 error,

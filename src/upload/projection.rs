@@ -28,6 +28,11 @@ pub(super) fn characters(
         .into_iter()
         .map(|detail| {
             let id = detail.role.role_id;
+            let name = if detail.role.role_name.trim().is_empty() {
+                "该角色"
+            } else {
+                detail.role.role_name.as_str()
+            };
             ensure!(
                 detail
                     .phantom_data
@@ -35,18 +40,18 @@ pub(super) fn characters(
                     .and_then(|p| p.equip_phantom_list.as_ref())
                     .is_some(),
                 UploadUserError(format!(
-                    "角色{id}缺少明确声骸装备资料，本次未上传；可刷新后重试或只上传其他明确角色。"
+                    "{name}缺少明确声骸装备资料，本次未上传；可刷新后重试或只上传其他明确角色。"
                 ))
             );
             let score = scoring
                 .calculate_with_configuration(&detail, configuration)
                 .map_err(|_| {
                     UploadUserError(format!(
-                        "角色{id}的评分所需资料或配置条件不完整，本次未上传。"
+                        "{name}的评分所需资料或配置条件不完整，本次未上传。"
                     ))
                 })?;
             let entry = damage.source_ranking_entry(id).ok_or_else(|| {
-                UploadUserError(format!("角色{id}没有可靠的原指定排名计算，本次未上传。"))
+                UploadUserError(format!("{name}暂无可用的排行计算，本次未上传。"))
             })?;
             let projection = damage
                 .calculate_outcome(
@@ -58,7 +63,7 @@ pub(super) fn characters(
                 )
                 .map_err(|_| {
                     UploadUserError(format!(
-                        "角色{id}的原排名期望所需技能、装备或节点不完整，本次未上传。"
+                        "{name}的排行期望所需技能、装备或节点不完整，本次未上传。"
                     ))
                 })?;
             let (expected, title) = match projection.outcome {
@@ -68,7 +73,7 @@ pub(super) fn characters(
                 BattleOutcome::Shield(p) => (p.shield_value, p.title),
                 BattleOutcome::Locked(_) | BattleOutcome::SplitDamage(_) => {
                     return Err(UploadUserError(format!(
-                        "角色{id}的原排名期望没有明确单一数值，本次未上传。"
+                        "{name}的排行期望没有明确单一数值，本次未上传。"
                     ))
                     .into());
                 }
@@ -76,14 +81,14 @@ pub(super) fn characters(
             ensure!(
                 expected.is_finite() && (0.0..=9_000_000_000_000_000.0).contains(&expected),
                 UploadUserError(format!(
-                    "角色{id}的原排名期望超出可靠数值范围，本次未上传。"
+                    "{name}的排行期望超出可靠数值范围，本次未上传。"
                 ))
             );
             let expected = format!("{expected:.0}").parse::<f64>()?;
             // The producer rounds the sum of already floor-two-decimal echo scores.
             let phantom_score = format!("{:.2}", score.total_score).parse::<f64>()?;
             let rank = detail.weapon_data.reson_level.ok_or_else(|| {
-                UploadUserError(format!("角色{id}没有明确武器谐振等级，本次未上传。"))
+                UploadUserError(format!("{name}没有明确武器谐振等级，本次未上传。"))
             })?;
             Ok(CharacterUploadRow {
                 char_id: id,

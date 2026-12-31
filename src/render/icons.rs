@@ -175,45 +175,44 @@ impl DocumentIconPlan {
                     }
                 }
                 ReportBlock::Heading(title) if view == "sonata-list" => {
-                    if let Some((name, raw)) = title.rsplit_once(" · 组 ID ")
-                        && raw
-                            .parse::<u32>()
-                            .ok()
-                            .and_then(|id| catalog.entry_for(CatalogKind::Sonata, id))
-                            .is_some_and(|entry| entry.name == name)
+                    if catalog
+                        .iter_entries(CatalogKind::Sonata)
+                        .into_iter()
+                        .any(|(_, entry)| entry.name == *title)
                     {
-                        plan.headings.insert(block, format!("ui:sonata:{name}"));
+                        plan.headings.insert(block, format!("ui:sonata:{title}"));
                     }
                 }
                 ReportBlock::Table { rows, .. } if matches!(view, "weapon-list" | "echo-list") => {
                     let kind = if view == "weapon-list" {
-                        "weapons"
+                        CatalogKind::Weapon
                     } else {
-                        "echoes"
+                        CatalogKind::Echo
                     };
                     for (row, cells) in rows.iter().enumerate() {
-                        let Some(raw) = cells.first() else {
+                        let Some(name) = cells.first() else {
                             continue;
                         };
-                        if raw.parse::<u32>().is_ok()
-                            && let Some(entry) = catalog.entry(kind, raw)
-                            && cells.get(1) == Some(&entry.name)
+                        if let Some((entry_id, entry)) = catalog
+                            .iter_entries(kind)
+                            .into_iter()
+                            .find(|(_, entry)| entry.name == *name)
                         {
                             let key = if view == "weapon-list" {
                                 if let Some(wt) = entry.data["type"].as_u64()
                                     && (1..=5).contains(&wt)
                                 {
-                                    format!("weapon_or_type:{raw}:{wt}")
+                                    format!("weapon_or_type:{entry_id}:{wt}")
                                 } else {
-                                    format!("resources/weapon/weapon_{raw}.png")
+                                    format!("resources/weapon/weapon_{entry_id}.png")
                                 }
                             } else if let Some(first_sonata) = entry.data["group"]
                                 .as_object()
                                 .and_then(|groups| groups.values().find_map(|g| g["name"].as_str()))
                             {
-                                format!("echo_or_sonata:{raw}:{first_sonata}")
+                                format!("echo_or_sonata:{entry_id}:{first_sonata}")
                             } else {
-                                format!("resources/echo/echo_{raw}.png")
+                                format!("resources/echo/echo_{entry_id}.png")
                             };
                             plan.rows.insert((block, row), key);
                         }

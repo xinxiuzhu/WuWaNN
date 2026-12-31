@@ -11,8 +11,8 @@ use crate::{
     native_delivery::NativeNotificationTarget, utils::error_reply::reply_text_with_prefix,
 };
 
-/// 匹配 `ww今汐评分`、`ww今汐4c`、`ww长离3c评分`、`ww暗主1C`（允许同条消息后附图片占位符）。
-const ECHO_OCR_SCORE_PATTERN: &str = r"^(?P<char>[^\s\[\]]+?)\s*(?:(?P<cost>[134])[cC](?:评分)?|评分)(?:\s*(?:\[[^\]]+\]|<[^>]+>))*\s*$";
+/// 匹配 `ww今汐评分`、`ww今汐6链评分`、`ww今汐4c`、`ww长离2链3c评分`、`ww暗主1C`（允许同条消息后附图片占位符）。
+const ECHO_OCR_SCORE_PATTERN: &str = r"^(?P<char>[^\s\[\]]+?)\s*(?:(?P<chain>[0-6])链\s*)?(?:(?P<cost>[134])[cC](?:评分)?|评分)(?:\s*(?:\[[^\]]+\]|<[^>]+>))*\s*$";
 
 struct EchoOcrScoreHandler {
     service: EchoOcrScoreServiceHandle,
@@ -28,6 +28,11 @@ impl CommandHandler for EchoOcrScoreHandler {
             .unwrap_or("")
             .trim()
             .to_owned();
+        let chain_hint = data
+            .regex_named_groups
+            .get("chain")
+            .and_then(|v| v.parse::<u8>().ok())
+            .filter(|c| *c <= 6);
         let cost_hint = data
             .regex_named_groups
             .get("cost")
@@ -46,7 +51,7 @@ impl CommandHandler for EchoOcrScoreHandler {
 
         let target = NativeNotificationTarget::from_event(event)?;
         match service
-            .score_from_event(bot, event, &char_query, cost_hint)
+            .score_from_event(bot, event, &char_query, chain_hint, cost_hint)
             .await
         {
             Ok(bytes) => {
@@ -92,18 +97,21 @@ mod tests {
         let cmds = commands(Arc::new(std::sync::Mutex::new(None)));
         let trigger = &cmds[0].to_triggers()[0];
 
-        for (input, expected_char, expected_cost) in [
-            ("今汐评分", "今汐", None),
-            ("今汐评分[图片]", "今汐", None),
-            ("今汐4c", "今汐", Some("4")),
-            ("长离3C[图片]", "长离", Some("3")),
-            ("暗主1c评分", "暗主", Some("1")),
-            ("卡卡罗 3c", "卡卡罗", Some("3")),
+        for (input, expected_char, expected_chain, expected_cost) in [
+            ("今汐评分", "今汐", None, None),
+            ("今汐评分[图片]", "今汐", None, None),
+            ("今汐6链评分", "今汐", Some("6"), None),
+            ("今汐4c", "今汐", None, Some("4")),
+            ("长离3C[图片]", "长离", None, Some("3")),
+            ("长离2链3c", "长离", Some("2"), Some("3")),
+            ("暗主1c评分", "暗主", None, Some("1")),
+            ("卡卡罗 3c", "卡卡罗", None, Some("3")),
         ] {
             let data = trigger
                 .matches(&nuono_plugin_test::private_message(123, input))
                 .unwrap_or_else(|| panic!("应命中声骸识图评分：{input}"));
             assert_eq!(data.named("char"), Some(expected_char));
+            assert_eq!(data.named("chain"), expected_chain);
             assert_eq!(data.named("cost"), expected_cost);
         }
 

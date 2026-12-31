@@ -58,10 +58,9 @@ fn character_support(support: &TeamCalculationSupport, id: u32) -> String {
         .unwrap_or_else(|| "仅收录原版资料，当前 Nuono 计算未开放此队友用途".into())
 }
 fn name(catalog: &Catalog, kind: CatalogKind, id: u32) -> String {
-    catalog.entry_for(kind, id).map_or_else(
-        || format!("未知名称（ID {id}）"),
-        |e| format!("{}（ID {id}）", e.name),
-    )
+    catalog
+        .entry_for(kind, id)
+        .map_or_else(|| "未知名称".into(), |e| e.name.clone())
 }
 fn equipment_text(equip: &SourceEquipment, catalog: &Catalog) -> String {
     format!(
@@ -125,10 +124,13 @@ pub fn overview(
             c.id,
         )
     });
-    doc.blocks.push(ReportBlock::Text(format!("完整保留 {} 个原版注册角色ID；同名男女主角分别保留ID和声明，角色名查询会展示其全部候选资料。",entries.len())));
+    doc.blocks.push(ReportBlock::Text(format!(
+        "共收录 {} 位已登记角色的队友配置资料；漂泊者不同元素形态会分别展示。",
+        entries.len()
+    )));
     doc.blocks.push(ReportBlock::Table {
         headers: vec![
-            "角色 / ID / 类型".into(),
+            "角色 / 类型".into(),
             "原版增益与缺省".into(),
             "当前 Nuono 用途".into(),
         ],
@@ -153,9 +155,8 @@ pub fn overview(
                     .join(" / ");
                 vec![
                     format!(
-                        "{} · ID {}\n{}星 · {} · {}",
+                        "{}\n{}星 · {} · {}",
                         c.name,
-                        c.id,
                         c.star_level
                             .map_or_else(|| "未提供".into(), |v| v.to_string()),
                         attribute(metadata(catalog, c.id, "attributeId")),
@@ -404,7 +405,7 @@ fn character_blocks(
     support: &TeamCalculationSupport,
 ) -> Vec<ReportBlock> {
     let mut blocks = vec![
-        ReportBlock::Heading(format!("{} · ID {}", c.name, c.id)),
+        ReportBlock::Heading(c.name.clone()),
         ReportBlock::Text(character_support(support, c.id)),
         ReportBlock::Heading("角色与延奏的源增益分支".into()),
     ];
@@ -530,12 +531,14 @@ pub fn character(
         "角色队友配置资料",
     );
     if ids.len() > 1 {
-        doc.blocks.push(ReportBlock::Text("该名称对应多个原角色ID，以下分别展示每个ID的公开资料，不自动选定性别或形态。计算时如支持范围不同，请使用明确角色ID。".into()));
+        doc.blocks.push(ReportBlock::Text(
+            "该名称对应多个角色形态，以下分别展示各形态的公开资料。".into(),
+        ));
     }
     for id in ids {
         let c = archive
             .character(*id)
-            .ok_or_else(|| super::TeamConfigUserError("此角色ID尚无原版注册队友配置资料".into()))?;
+            .ok_or_else(|| super::TeamConfigUserError("该角色尚无已登记的队友配置资料".into()))?;
         doc.blocks
             .extend(character_blocks(c, archive, catalog, support));
     }

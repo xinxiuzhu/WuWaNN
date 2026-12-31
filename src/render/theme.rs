@@ -328,8 +328,8 @@ fn expand_vertical_strip(row: &[u8], corner: u32, height: u32) -> Option<Image> 
 impl NineSliceShadow {
     fn bake(spec: ShadowSpec) -> Option<Self> {
         let pad = spec.pad_px.max(4);
-        let r = spec.radius_px.clamp(2, 64);
-        let corner = pad + r + 2;
+        let r = spec.radius_px.clamp(2, 96);
+        let corner = pad + r;
         let mid = 16_u32;
         let tw = corner * 2 + mid;
         let th = corner * 2 + mid;
@@ -427,14 +427,23 @@ impl NineSliceShadow {
         let sw = (rect.width.round().max(1.0) as u32).saturating_add(self.pad * 2);
         let sh = (rect.height.round().max(1.0) as u32).saturating_add(self.pad * 2);
 
-        if sw <= corner * 2 || sh <= corner * 2 {
-            let fallback_w = sw.max(2);
-            let fallback_h = sh.max(2);
-            if let Ok(full) = self
-                .tl
-                .resize_exact(fallback_w, fallback_h, ResizeFilter::Bilinear)
-            {
-                canvas.paste(&full, ox, oy);
+        if sw < corner * 2 || sh < corner * 2 {
+            // 极小矩形按四象限分别贴合四个圆角切片，避免单角拉伸产生直角硬切黑边。
+            let cw_left = (sw / 2).max(1);
+            let cw_right = sw.saturating_sub(cw_left).max(1);
+            let ch_top = (sh / 2).max(1);
+            let ch_bot = sh.saturating_sub(ch_top).max(1);
+            if let Ok(tl) = self.tl.resize_exact(cw_left, ch_top, ResizeFilter::Bilinear) {
+                canvas.paste(&tl, ox, oy);
+            }
+            if let Ok(tr) = self.tr.resize_exact(cw_right, ch_top, ResizeFilter::Bilinear) {
+                canvas.paste(&tr, ox + cw_left as i32, oy);
+            }
+            if let Ok(bl) = self.bl.resize_exact(cw_left, ch_bot, ResizeFilter::Bilinear) {
+                canvas.paste(&bl, ox, oy + ch_top as i32);
+            }
+            if let Ok(br) = self.br.resize_exact(cw_right, ch_bot, ResizeFilter::Bilinear) {
+                canvas.paste(&br, ox + cw_left as i32, oy + ch_top as i32);
             }
             return;
         }
@@ -445,26 +454,30 @@ impl NineSliceShadow {
         let right_x = ox + c + inner_w as i32;
         let bot_y = oy + c + inner_h as i32;
 
-        // 4 个预烘焙圆角投影切片直接零分配贴图
+        // 4 个预烘焙圆角投影切片直接零分配贴图（兼容标准胶囊 inner_w == 0 或 inner_h == 0）
         canvas.paste(&self.tl, ox, oy);
         canvas.paste(&self.tr, right_x, oy);
         canvas.paste(&self.bl, ox, bot_y);
         canvas.paste(&self.br, right_x, bot_y);
 
         // 4 条直线边缘按一维渐变快拷贝展开，彻底免去 2D 双线性滤波计算
-        if let Some(t) = expand_horizontal_strip(&self.top_col, inner_w) {
-            canvas.paste(&t, ox + c, oy);
+        if inner_w > 0 {
+            if let Some(t) = expand_horizontal_strip(&self.top_col, inner_w) {
+                canvas.paste(&t, ox + c, oy);
+            }
+            if let Some(b) = expand_horizontal_strip(&self.bottom_col, inner_w) {
+                canvas.paste(&b, ox + c, bot_y);
+            }
         }
-        if let Some(b) = expand_horizontal_strip(&self.bottom_col, inner_w) {
-            canvas.paste(&b, ox + c, bot_y);
+        if inner_h > 0 {
+            if let Some(l) = expand_vertical_strip(&self.left_row, corner, inner_h) {
+                canvas.paste(&l, ox, oy + c);
+            }
+            if let Some(r) = expand_vertical_strip(&self.right_row, corner, inner_h) {
+                canvas.paste(&r, right_x, oy + c);
+            }
         }
-        if let Some(l) = expand_vertical_strip(&self.left_row, corner, inner_h) {
-            canvas.paste(&l, ox, oy + c);
-        }
-        if let Some(r) = expand_vertical_strip(&self.right_row, corner, inner_h) {
-            canvas.paste(&r, right_x, oy + c);
-        }
-        if fill_center && self.center_color.a > 0 {
+        if fill_center && inner_w > 0 && inner_h > 0 && self.center_color.a > 0 {
             canvas.fill_rect(
                 Rect::new(
                     (ox + c) as f32,
@@ -609,6 +622,37 @@ impl ElementPalette {
         palette.text_secondary = Color::from_hex(0x544D46);
         palette.text_muted = Color::from_hex(0x847B72);
         palette
+    }
+
+    /// 暗透 Apple Liquid Glass 液态玻璃色板：保留属性丝绸暗纹底，把大面积白色块替换为高通透液态玻璃卡，
+    /// 彻底消除夜间刺眼感，同时让属性丝绸暗纹、镜面折射边与鎏金徽章自然透光呼应。
+    #[must_use]
+    pub(crate) fn for_character_panel_liquid_glass(attribute_id: u32) -> Self {
+        let mut palette = Self::for_character_panel(attribute_id);
+        let silk = element_silk_tone(attribute_id);
+        // 厚实高通透液态玻璃底膜（融入 26% 属性暗色，约 61% 不透明度呈现饱满玻璃体积感同时透出丝绸水波）
+        let glass_rgb = mix_rgb(Color::rgb(10, 14, 20), silk.trough, 0.26);
+        palette.card_bg = Color::rgba(glass_rgb.r, glass_rgb.g, glass_rgb.b, 156);
+        palette.card_inset_bg = Color::rgba(255, 255, 255, 18);
+        palette.medallion_bg = mix_rgb(Color::from_hex(0x13181F), silk.trough, 0.34);
+        palette.slot_dark_top = mix_rgb(Color::from_hex(0x242B35), silk.mid, 0.26);
+        palette.slot_dark_bottom = mix_rgb(Color::from_hex(0x10141A), silk.trough, 0.30);
+        palette.accent = mix_rgb(Color::from_hex(0x9BAAC0), silk.highlight, 0.36);
+        palette.accent_soft = Color::rgba(244, 210, 134, 34);
+        palette.gold = Color::from_hex(0xE8C272);
+        palette.gold_bright = Color::from_hex(0xFFE296);
+        palette.border_gold = Color::rgba(244, 210, 134, 152);
+        palette.border_subtle = Color::rgba(255, 255, 255, 62);
+        palette.text_primary = Color::from_hex(0xF8FAFF);
+        palette.text_secondary = Color::rgba(228, 235, 246, 230);
+        palette.text_muted = Color::rgba(186, 198, 214, 192);
+        palette
+    }
+
+    /// 当前色板是否为暗透液态玻璃/深色卡片模式。
+    #[must_use]
+    pub(crate) const fn is_dark(&self) -> bool {
+        self.card_bg.r < 96 && self.card_bg.g < 96 && self.card_bg.b < 96
     }
 }
 
@@ -809,14 +853,18 @@ pub(crate) fn element_silk_tone(attribute_id: u32) -> ElementSilkTone {
     }
 }
 
-/// 生成并硬盘缓存指定属性与尺寸的无接缝丝绸波纹底图（含顶底压暗与香槟金外框，零常驻内存）。
-fn cached_element_silk_background(width: u32, height: u32, attribute_id: u32) -> Option<Image> {
+/// 生成并硬盘缓存指定属性与尺寸的无外框暗调影棚丝绸波纹底图（零常驻内存）。
+fn cached_element_silk_background(
+    width: u32,
+    height: u32,
+    attribute_id: u32,
+) -> Option<Image> {
     if u64::from(width) * u64::from(height) > 6_000_000 {
         return None;
     }
     let tone = element_silk_tone(attribute_id);
     let key = format!(
-        "v1:{width}x{height}:attr{attribute_id}:{:02x}{:02x}{:02x}-{:02x}{:02x}{:02x}-{:02x}{:02x}{:02x}",
+        "v2dark:{width}x{height}:attr{attribute_id}:{:02x}{:02x}{:02x}-{:02x}{:02x}{:02x}-{:02x}{:02x}{:02x}",
         tone.trough.r,
         tone.trough.g,
         tone.trough.b,
@@ -907,45 +955,75 @@ fn bake_element_silk_background(
 
     let w = width as f32;
     let h = height as f32;
-    // 顶部与底部使用同色相极深影调轻微压边，衬托顶栏「鸣潮」标志与页脚 nuono 标识，绝不串红。
-    let shade = mix_rgb(Color::rgb(6, 7, 10), tone.trough, 0.35);
-    let top_vignette =
-        LinearGradient::vertical(0.0, 240.0, shade.with_alpha(62), shade.with_alpha(0));
-    canvas.fill_linear_gradient(Rect::new(0.0, 0.0, w, 240.0), Radius::ZERO, &top_vignette);
+    let shade = mix_rgb(Color::rgb(5, 7, 11), tone.trough, 0.30);
 
+    // 暗透液态玻璃无边框影棚暗角：压暗四周边缘与底端，突出中央立绘与厚切玻璃悬浮层次。
+    let top_vignette =
+        LinearGradient::vertical(0.0, 260.0, shade.with_alpha(118), shade.with_alpha(0));
+    canvas.fill_linear_gradient(Rect::new(0.0, 0.0, w, 260.0), Radius::ZERO, &top_vignette);
+
+    let bot_h = 460.0_f32.min(h * 0.35);
     let bot_vignette = LinearGradient::vertical(
-        (h - 220.0).max(0.0),
+        (h - bot_h).max(0.0),
         h,
         shade.with_alpha(0),
-        shade.with_alpha(70),
+        shade.with_alpha(148),
     );
     canvas.fill_linear_gradient(
-        Rect::new(0.0, (h - 220.0).max(0.0), w, 220.0),
+        Rect::new(0.0, (h - bot_h).max(0.0), w, bot_h),
         Radius::ZERO,
         &bot_vignette,
     );
 
-    // 外围香槟金细框线与四角小菱形，与整站卡片保持一致构图语言。
-    let inset = 14.0;
-    canvas.stroke_rounded_rect(
-        Rect::new(inset, inset, w - inset * 2.0, h - inset * 2.0),
-        Radius::uniform(20.0),
-        Stroke::new(1.2, Color::rgba(244, 212, 142, 134)),
+    let side_w = 180.0_f32.min(w * 0.2);
+    let left_v = LinearGradient::horizontal(0.0, side_w, shade.with_alpha(96), shade.with_alpha(0));
+    canvas.fill_linear_gradient(Rect::new(0.0, 0.0, side_w, h), Radius::ZERO, &left_v);
+    let right_v =
+        LinearGradient::horizontal(w - side_w, w, shade.with_alpha(0), shade.with_alpha(96));
+    canvas.fill_linear_gradient(
+        Rect::new(w - side_w, 0.0, side_w, h),
+        Radius::ZERO,
+        &right_v,
     );
-    for &(dx, dy) in &[
-        (inset + 12.0, inset + 12.0),
-        (w - inset - 12.0, inset + 12.0),
-        (inset + 12.0, h - inset - 12.0),
-        (w - inset - 12.0, h - inset - 12.0),
-    ] {
-        draw_diamond(&mut canvas, dx, dy, 4.0, Color::rgba(246, 218, 152, 222));
+
+    // 柔和属性中心聚光氛围，让丝绸暗纹在立绘与共鸣星环区呈现轻盈呼吸感。
+    let hi_hex = format!(
+        "#{:02X}{:02X}{:02X}",
+        tone.highlight.r, tone.highlight.g, tone.highlight.b
+    );
+    let studio_svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">
+  <defs>
+    <radialGradient id="s1" cx="32%" cy="16%" r="38%">
+      <stop offset="0%" stop-color="{hi_hex}" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="{hi_hex}" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="{hi_hex}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="s2" cx="76%" cy="32%" r="34%">
+      <stop offset="0%" stop-color="#FFE4A4" stop-opacity="0.10"/>
+      <stop offset="60%" stop-color="{hi_hex}" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="{hi_hex}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="s3" cx="50%" cy="66%" r="36%">
+      <stop offset="0%" stop-color="{hi_hex}" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="{hi_hex}" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="{hi_hex}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="{width}" height="{height}" fill="url(#s1)"/>
+  <rect width="{width}" height="{height}" fill="url(#s2)"/>
+  <rect width="{width}" height="{height}" fill="url(#s3)"/>
+</svg>"##
+    );
+    if let Ok(glow) = SvgIcon::from_viewbox_padded(studio_svg.as_bytes(), width, height, 0.0) {
+        canvas.paste_svg(&glow, 0, 0);
     }
 
     Ok(canvas.into_image())
 }
 
-/// 创建按角色属性图标取色着染的丝绸底纹画布（命中硬盘 `.rawimg` 底板缓存后零解码直出）。
-pub(crate) fn new_element_silk_canvas(
+/// 创建暗透液态玻璃专用无外框影棚光感属性丝绸画布（命中硬盘 `.rawimg` 底板缓存后零解码直出）。
+pub(crate) fn new_element_silk_canvas_dark(
     width: u32,
     height: u32,
     attribute_id: u32,
@@ -957,6 +1035,35 @@ pub(crate) fn new_element_silk_canvas(
     Ok(Canvas::from_image(bake_element_silk_background(
         width, height, tone,
     )?))
+}
+
+/// 在厚切液态玻璃卡片内部绘制微内陷暗蚀刻玻璃槽，形成「外凸厚玻璃 + 内凹数据槽」双层触觉层次。
+pub(crate) fn draw_recessed_glass_well(canvas: &mut Canvas, rect: Rect, radius: f32) {
+    let r = radius.min(rect.width * 0.5).min(rect.height * 0.5);
+    let fill = LinearGradient::vertical(
+        rect.y,
+        rect.y + rect.height,
+        Color::rgba(4, 8, 13, 108),
+        Color::rgba(8, 14, 21, 76),
+    );
+    canvas.fill_linear_gradient(rect, Radius::uniform(r), &fill);
+    canvas.stroke_rounded_rect(
+        rect,
+        Radius::uniform(r),
+        Stroke::new(1.0, Color::rgba(255, 255, 255, 28)),
+    );
+    // 顶部极细暗影边增强内凹景深
+    let top_inset = LinearGradient::vertical(
+        rect.y + 1.0,
+        rect.y + 9.0,
+        Color::rgba(0, 0, 0, 56),
+        Color::rgba(0, 0, 0, 0),
+    );
+    canvas.fill_linear_gradient(
+        Rect::new(rect.x + 1.0, rect.y + 1.0, (rect.width - 2.0).max(1.0), 8.0),
+        Radius::new(r.max(1.0) - 1.0, r.max(1.0) - 1.0, 0.0, 0.0),
+        &top_inset,
+    );
 }
 
 /// 顶栏极简胶囊玩家信息。
@@ -1170,10 +1277,26 @@ pub(crate) fn draw_glass_panel(
     let sx = ux * 7.5 * factor;
     let sy = uy * 7.5 * factor + 2.0;
 
+    let is_dark_glass = palette.is_dark();
     let is_pure_white_card =
         palette.card_bg.r == 255 && palette.card_bg.g == 255 && palette.card_bg.b == 255;
 
-    let spec = if !is_pure_white_card {
+    let spec = if is_dark_glass {
+        let shadow_r = radius
+            .min(rect.width * 0.5)
+            .min(rect.height * 0.5)
+            .round()
+            .clamp(4.0, 96.0) as u32;
+        ShadowSpec {
+            radius_px: shadow_r,
+            pad_px: 28,
+            umbra_blur: 22,
+            penumbra_blur: 7,
+            color: (3, 7, 11),
+            umbra_alpha: 106,
+            penumbra_alpha: 54,
+        }
+    } else if !is_pure_white_card {
         // 温润象牙卡片在彩色丝绸底上投射同色相极深阴影，避免冷色系底图串出红影。
         let shadow_rgb = mix_rgb(Color::rgb(8, 10, 14), palette.bg_bottom, 0.30);
         ShadowSpec {
@@ -1196,8 +1319,133 @@ pub(crate) fn draw_glass_panel(
             penumbra_alpha: 14,
         }
     };
+    // 暗透液态玻璃先采样纯净底图并生成折射玻璃面，再绘制底层投影，避免玻璃误把自身投影当作背景折射进来。
+    let dark_glass_cache = if is_dark_glass {
+        let r = if radius >= 24.0 {
+            radius
+        } else {
+            (radius + 6.0).min(24.0)
+        }
+        .min(rect.width * 0.5)
+        .min(rect.height * 0.5);
+        let top_fill = Color::rgba(
+            palette.card_bg.r.saturating_add(18),
+            palette.card_bg.g.saturating_add(20),
+            palette.card_bg.b.saturating_add(24),
+            palette.card_bg.a.saturating_sub(32),
+        );
+        let bot_fill = Color::rgba(
+            palette.card_bg.r.saturating_sub(2),
+            palette.card_bg.g.saturating_sub(2),
+            palette.card_bg.b.saturating_sub(1),
+            palette.card_bg.a.saturating_add(20),
+        );
+        let refracted = bake_liquid_glass_refraction(canvas, rect, r, top_fill, bot_fill);
+        Some((r, top_fill, bot_fill, refracted))
+    } else {
+        None
+    };
+
     if let Some(shadow) = cached_nine_slice_shadow(spec) {
-        shadow.draw_opaque_overlay(canvas, rect, sx, sy);
+        // 暗透玻璃统一配合顶部俯角主光源向下投射柔和阴影，避免顶部胶囊阴影反向朝上或侧溢撞到右侧标志
+        let (shadow_sx, shadow_sy) = if is_dark_glass {
+            (0.0, 7.0)
+        } else {
+            (sx, sy)
+        };
+        shadow.draw_opaque_overlay(canvas, rect, shadow_sx, shadow_sy);
+    }
+
+    if let Some((r, top_fill, bot_fill, refracted)) = dark_glass_cache {
+        // Apple iOS 26 Liquid Glass 厚实体积感五层光学折射：
+        // 1. 圆角矩形精确 SDF 宽倒角透镜折射（边缘 22–32px 曲率弯曲 + RGB 色散 + 边缘聚光）；
+        // 2. 饱满厚玻璃体渐变（上通透受光、下沉厚吸光）+ 悬浮深投影营造立体悬浮感；
+        // 3. 顶部斜切湿润高光与偏心球面反光斑 + 底部暗色厚壁内阴影；
+        // 4. 双层 3.4px 厚玻璃倒角描边（外沿高亮菲涅尔折射环 + 内缩厚壁倒角棱线）。
+        if let Some(refracted) = refracted {
+            canvas.paste_rounded(
+                &refracted,
+                rect.x.round() as i32,
+                rect.y.round() as i32,
+                Radius::uniform(r),
+            );
+        } else {
+            let fill = LinearGradient::vertical(rect.y, rect.y + rect.height, top_fill, bot_fill);
+            canvas.fill_linear_gradient(rect, Radius::uniform(r), &fill);
+        }
+
+        let w = rect.width.round().max(1.0) as u32;
+        let h = rect.height.round().max(1.0) as u32;
+        // 结合轻微俯角主光源与画布位置光向，保证每张卡片顶部与向心侧都有柔和折射高光
+        let lx = (ux * 0.65 - 0.35).clamp(-1.0, 1.0);
+        let ly = (uy * 0.45 - 0.72).clamp(-1.0, 1.0);
+        let len = lx.hypot(ly).max(1e-3);
+        let dx = lx / len;
+        let dy = ly / len;
+        let gx1 = (0.5 + dx * 0.5).clamp(0.0, 1.0);
+        let gy1 = (0.5 + dy * 0.5).clamp(0.0, 1.0);
+        let gx2 = (0.5 - dx * 0.5).clamp(0.0, 1.0);
+        let gy2 = (0.5 - dy * 0.5).clamp(0.0, 1.0);
+        let spec_cx = (50.0 + dx * 42.0).clamp(8.0, 92.0);
+        let spec_cy = (50.0 + dy * 42.0).clamp(8.0, 92.0);
+        let rim_color = if gold_border { "#FFF2D2" } else { "#FFFFFF" };
+        let rim_hi = if gold_border { 0.92_f32 } else { 0.86_f32 };
+        let rim_mid = if gold_border { 0.26_f32 } else { 0.20_f32 };
+        let rim_lo = if gold_border { 0.50_f32 } else { 0.42_f32 };
+        let caustic_hex = format!(
+            "#{:02X}{:02X}{:02X}",
+            palette.bg_top.r, palette.bg_top.g, palette.bg_top.b
+        );
+        let inner_r = (r - 3.6).max(1.0);
+        let glass_fx_svg = format!(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
+  <defs>
+    <linearGradient id="sheen" x1="{gx1:.2}" y1="{gy1:.2}" x2="{gx2:.2}" y2="{gy2:.2}">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26"/>
+      <stop offset="26%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="62%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="{caustic_hex}" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="depth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="16%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="78%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#040A10" stop-opacity="0.28"/>
+    </linearGradient>
+    <radialGradient id="spec" cx="{spec_cx:.1}%" cy="{spec_cy:.1}%" r="58%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="{gx1:.2}" y1="{gy1:.2}" x2="{gx2:.2}" y2="{gy2:.2}">
+      <stop offset="0%" stop-color="{rim_color}" stop-opacity="{rim_hi:.2}"/>
+      <stop offset="36%" stop-color="{rim_color}" stop-opacity="{rim_mid:.2}"/>
+      <stop offset="70%" stop-color="{rim_color}" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="{rim_color}" stop-opacity="{rim_lo:.2}"/>
+    </linearGradient>
+    <linearGradient id="inrim" x1="{gx1:.2}" y1="{gy1:.2}" x2="{gx2:.2}" y2="{gy2:.2}">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="34%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="74%" stop-color="#000000" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="{w}" height="{h}" rx="{r:.2}" ry="{r:.2}" fill="url(#sheen)"/>
+  <rect x="0" y="0" width="{w}" height="{h}" rx="{r:.2}" ry="{r:.2}" fill="url(#depth)"/>
+  <rect x="0" y="0" width="{w}" height="{h}" rx="{r:.2}" ry="{r:.2}" fill="url(#spec)"/>
+  <rect x="3.6" y="3.6" width="{iw:.2}" height="{ih:.2}" rx="{inner_r:.2}" ry="{inner_r:.2}" fill="none" stroke="url(#inrim)" stroke-width="1.5"/>
+  <rect x="1.0" y="1.0" width="{ow:.2}" height="{oh:.2}" rx="{or:.2}" ry="{or:.2}" fill="none" stroke="url(#rim)" stroke-width="2.0"/>
+</svg>"##,
+            iw = (rect.width - 7.2).max(1.0),
+            ih = (rect.height - 7.2).max(1.0),
+            ow = (rect.width - 2.0).max(1.0),
+            oh = (rect.height - 2.0).max(1.0),
+            or = (r - 1.0).max(1.0),
+        );
+        if let Ok(fx) = SvgIcon::from_viewbox_padded(glass_fx_svg.as_bytes(), w, h, 0.0) {
+            canvas.paste_svg(&fx, rect.x.round() as i32, rect.y.round() as i32);
+        }
+        return;
     }
 
     let top_fill = if is_pure_white_card {
@@ -1223,6 +1471,133 @@ pub(crate) fn draw_glass_panel(
         Radius::uniform(radius),
         Stroke::new(1.3, border_color),
     );
+}
+
+/// 基于圆角矩形解析 SDF 为液态玻璃区域生成真实边缘透镜折射扭曲、微弱色散与柔和透光底膜。
+fn bake_liquid_glass_refraction(
+    canvas: &Canvas,
+    rect: Rect,
+    radius: f32,
+    top_fill: Color,
+    bot_fill: Color,
+) -> Option<Image> {
+    let cw = canvas.width() as i32;
+    let ch = canvas.height() as i32;
+    let w = rect.width.round().max(1.0) as u32;
+    let h = rect.height.round().max(1.0) as u32;
+    let x0 = rect.x.round() as i32;
+    let y0 = rect.y.round() as i32;
+    let src = canvas.as_premultiplied_rgba8();
+    if cw <= 0 || ch <= 0 || src.len() < (cw as usize) * (ch as usize) * 4 {
+        return None;
+    }
+
+    let sample_bilinear = |fx: f32, fy: f32| -> [f32; 3] {
+        let sx = fx.clamp(0.0, (cw - 1) as f32);
+        let sy = fy.clamp(0.0, (ch - 1) as f32);
+        let ix0 = sx.floor() as i32;
+        let iy0 = sy.floor() as i32;
+        let ix1 = (ix0 + 1).min(cw - 1);
+        let iy1 = (iy0 + 1).min(ch - 1);
+        let tx = sx - ix0 as f32;
+        let ty = sy - iy0 as f32;
+        let i00 = ((iy0 * cw + ix0) * 4) as usize;
+        let i10 = ((iy0 * cw + ix1) * 4) as usize;
+        let i01 = ((iy1 * cw + ix0) * 4) as usize;
+        let i11 = ((iy1 * cw + ix1) * 4) as usize;
+        let w00 = (1.0 - tx) * (1.0 - ty);
+        let w10 = tx * (1.0 - ty);
+        let w01 = (1.0 - tx) * ty;
+        let w11 = tx * ty;
+        [
+            f32::from(src[i00]) * w00
+                + f32::from(src[i10]) * w10
+                + f32::from(src[i01]) * w01
+                + f32::from(src[i11]) * w11,
+            f32::from(src[i00 + 1]) * w00
+                + f32::from(src[i10 + 1]) * w10
+                + f32::from(src[i01 + 1]) * w01
+                + f32::from(src[i11 + 1]) * w11,
+            f32::from(src[i00 + 2]) * w00
+                + f32::from(src[i10 + 2]) * w10
+                + f32::from(src[i01 + 2]) * w01
+                + f32::from(src[i11 + 2]) * w11,
+        ]
+    };
+
+    let wf = w as f32;
+    let hf = h as f32;
+    let half_w = wf * 0.5;
+    let half_h = hf * 0.5;
+    let r = radius.min(half_w).min(half_h);
+    let inner_w = (half_w - r).max(0.0);
+    let inner_h = (half_h - r).max(0.0);
+    // 边缘宽厚弯曲折射带（约 22–32px），呈现厚玻璃弧面透镜感
+    let bevel = (r * 1.15).clamp(22.0, 32.0);
+    let max_disp = 24.0_f32;
+    let denom_h = (hf - 1.0).max(1.0);
+
+    let mut dst = vec![0u8; (w as usize) * (h as usize) * 4];
+    for py in 0..h {
+        let vt = py as f32 / denom_h;
+        let tint_r = f32::from(top_fill.r) * (1.0 - vt) + f32::from(bot_fill.r) * vt;
+        let tint_g = f32::from(top_fill.g) * (1.0 - vt) + f32::from(bot_fill.g) * vt;
+        let tint_b = f32::from(top_fill.b) * (1.0 - vt) + f32::from(bot_fill.b) * vt;
+        let tint_a = (f32::from(top_fill.a) * (1.0 - vt) + f32::from(bot_fill.a) * vt) / 255.0;
+
+        let ly = py as f32 + 0.5 - half_h;
+        let ay = ly.abs();
+        let qy = ay - inner_h;
+        let oy = qy.max(0.0);
+        let sy_base = (y0 + py as i32) as f32;
+        let row_off = (py as usize) * (w as usize) * 4;
+
+        for px in 0..w {
+            let lx = px as f32 + 0.5 - half_w;
+            let ax = lx.abs();
+            let qx = ax - inner_w;
+            let ox = qx.max(0.0);
+            let d = ox.hypot(oy) + qx.max(qy).min(0.0) - r;
+            let edge_dist = (-d).max(0.0);
+            let sx_base = (x0 + px as i32) as f32;
+
+            let (bg_r, bg_g, bg_b, edge_lift) = if edge_dist < bevel {
+                // 解析法线指向玻璃外沿，用 C2 三次曲线平滑过渡折射曲率（内沿一二阶导均为 0，绝不产生内矩形接缝）
+                let (nx, ny) = if qx > 0.0 && qy > 0.0 {
+                    let len = ox.hypot(oy).max(1e-4);
+                    (ox.copysign(lx) / len, oy.copysign(ly) / len)
+                } else if qx > qy {
+                    (if lx >= 0.0 { 1.0 } else { -1.0 }, 0.0)
+                } else {
+                    (0.0, if ly >= 0.0 { 1.0 } else { -1.0 })
+                };
+                let u = (1.0 - edge_dist / bevel).clamp(0.0, 1.0);
+                let u2 = u * u;
+                let bend = u2 * u;
+                let disp = max_disp * bend;
+                let pr = sample_bilinear(sx_base - nx * (disp * 1.14), sy_base - ny * (disp * 1.14));
+                let pg = sample_bilinear(sx_base - nx * disp, sy_base - ny * disp);
+                let pb = sample_bilinear(sx_base - nx * (disp * 0.86), sy_base - ny * (disp * 0.86));
+                // 仅在紧贴外沿的极窄弧面微弱聚光提亮（u^4），彻底消除内侧宽亮带轮廓
+                (pr[0], pg[1], pb[2], 1.0 + 0.18 * u2 * u2)
+            } else {
+                let c0 = sample_bilinear(sx_base, sy_base);
+                (c0[0], c0[1], c0[2], 1.0)
+            };
+
+            let inv_a = 1.0 - tint_a;
+            let out_r = (bg_r * edge_lift * inv_a + tint_r * tint_a).clamp(0.0, 255.0) as u8;
+            let out_g = (bg_g * edge_lift * inv_a + tint_g * tint_a).clamp(0.0, 255.0) as u8;
+            let out_b = (bg_b * edge_lift * inv_a + tint_b * tint_a).clamp(0.0, 255.0) as u8;
+            let idx = row_off + (px as usize) * 4;
+            dst[idx] = out_r;
+            dst[idx + 1] = out_g;
+            dst[idx + 2] = out_b;
+            dst[idx + 3] = 255;
+        }
+    }
+
+    Image::from_premultiplied_rgba8(w, h, dst).ok()
 }
 
 /// 绘制顶栏：左侧纯白极简圆角胶囊玩家信息（纯净圆头像，无齿轮框）+ 右侧深墨鎏金「鸣潮」标题。
@@ -1325,7 +1700,7 @@ pub(crate) fn draw_player_capsule_header_on_warm_backdrop(
         margin_x,
         top_y,
         content_width,
-        true,
+        !palette.is_dark(),
         BackdropChrome::WarmDark,
     )
 }
@@ -1355,6 +1730,9 @@ fn draw_player_capsule_header_impl(
     let capsule_w = if has_levels {
         if compact {
             (content_width - 184.0).clamp(720.0, 848.0)
+        } else if palette.is_dark() && content_width <= 1160.0 {
+            // 1200px 宽面板上为右侧「鸣潮」标志留出宽裕呼吸间距，避免玻璃胶囊阴影与标志相撞
+            882.0
         } else {
             928.0
         }
@@ -1380,23 +1758,27 @@ fn draw_player_capsule_header_impl(
         Color::WHITE
     };
 
-    // 轻柔投影 + 圆角胶囊底框。
-    canvas.fill_rounded_rect(
-        Rect::new(
-            capsule_rect.x + 1.0,
-            capsule_rect.y + 4.0,
-            capsule_rect.width,
-            capsule_rect.height,
-        ),
-        Radius::uniform(capsule_h / 2.0),
-        capsule_shadow,
-    );
-    canvas.fill_rounded_rect(capsule_rect, Radius::uniform(capsule_h / 2.0), capsule_fill);
-    canvas.stroke_rounded_rect(
-        capsule_rect,
-        Radius::uniform(capsule_h / 2.0),
-        Stroke::new(1.4, palette.border_gold),
-    );
+    // 轻柔投影 + 圆角胶囊底框（暗透液态玻璃模式下复用统一光学折射玻璃层）。
+    if palette.is_dark() {
+        draw_glass_panel(canvas, capsule_rect, capsule_h / 2.0, palette, true);
+    } else {
+        canvas.fill_rounded_rect(
+            Rect::new(
+                capsule_rect.x + 1.0,
+                capsule_rect.y + 4.0,
+                capsule_rect.width,
+                capsule_rect.height,
+            ),
+            Radius::uniform(capsule_h / 2.0),
+            capsule_shadow,
+        );
+        canvas.fill_rounded_rect(capsule_rect, Radius::uniform(capsule_h / 2.0), capsule_fill);
+        canvas.stroke_rounded_rect(
+            capsule_rect,
+            Radius::uniform(capsule_h / 2.0),
+            Stroke::new(1.4, palette.border_gold),
+        );
+    }
 
     // 纯净圆形头像（细金描边，彻底去除齿轮外框）。
     let avatar_d = if compact { 76u32 } else { 98u32 };
@@ -1513,19 +1895,35 @@ fn draw_player_capsule_header_impl(
 
     // 胶囊右侧并排显示联觉等级与世界等级。
     if has_levels {
+        let col_span = if compact {
+            154.0
+        } else if capsule_w < 900.0 {
+            174.0
+        } else {
+            190.0
+        };
         let div_x = if compact {
             capsule_rect.x + capsule_w - 308.0
+        } else if capsule_w < 900.0 {
+            capsule_rect.x + capsule_w - col_span * 2.0 - 16.0
         } else {
             capsule_rect.x + 544.0
         };
-        let col_span = if compact { 154.0 } else { 190.0 };
         let label_size = if compact { 17.5 } else { 21.0 };
         let lv_font_size = if compact { 34.0 } else { 42.0 };
         let label_y = capsule_rect.y + if compact { 18.0 } else { 24.0 };
         let lv_y = capsule_rect.y + if compact { 46.5 } else { 60.0 };
         let div_pad = if compact { 22.0 } else { 28.0 };
-        let capsule_div = Color::rgba(24, 28, 33, 24);
-        let capsule_div_soft = Color::rgba(24, 28, 33, 18);
+        let capsule_div = if palette.is_dark() {
+            Color::rgba(255, 255, 255, 42)
+        } else {
+            Color::rgba(24, 28, 33, 24)
+        };
+        let capsule_div_soft = if palette.is_dark() {
+            Color::rgba(255, 255, 255, 30)
+        } else {
+            Color::rgba(24, 28, 33, 18)
+        };
         canvas.stroke_line(
             Point::new(div_x, capsule_rect.y + div_pad),
             Point::new(div_x, capsule_rect.y + capsule_h - div_pad),
@@ -1585,7 +1983,13 @@ fn draw_player_capsule_header_impl(
 
     // 顶栏右侧：官方「鸣潮 / WUTHERING WAVES」标志（浅底用深墨，深底按风格切换星辉或象牙暖白）。
     let right_edge = margin_x + content_width;
-    let (logo_w, logo_h) = if compact { (156, 86) } else { (196, 108) };
+    let (logo_w, logo_h) = if compact {
+        (156, 86)
+    } else if capsule_w < 900.0 {
+        (186, 102)
+    } else {
+        (196, 108)
+    };
     let logo_tint = match chrome {
         BackdropChrome::Light => palette.text_primary,
         BackdropChrome::StarlightDark => Color::rgba(246, 248, 255, 242),
@@ -1702,6 +2106,95 @@ fn draw_section_header_impl(
     right_icon_needs_backing: bool,
     on_warm_dark_backdrop: bool,
 ) -> f32 {
+    if palette.is_dark() && on_warm_dark_backdrop {
+        // 暗透液态玻璃版采用极简无横线编排：柔和鎏金渐变竖标 + 亮白标题 + 右侧暗透毛玻璃胶囊标签。
+        let bar_grad = LinearGradient::vertical(
+            y + 5.0,
+            y + 40.0,
+            Color::from_hex(0xFFF0BE),
+            Color::from_hex(0xD69F42),
+        );
+        canvas.fill_linear_gradient(
+            Rect::new(x, y + 5.0, 5.5, 35.0),
+            Radius::uniform(2.75),
+            &bar_grad,
+        );
+        draw_text_with(
+            canvas,
+            fonts,
+            title,
+            x + 19.0,
+            y,
+            &TextStyle::new(38.0, Color::from_hex(0xFAFBFD)).weight(FontWeight::Bold),
+        );
+
+        if let Some(note) = right_note.filter(|s| !s.is_empty()) {
+            let note_style = TextStyle::new(22.0, Color::from_hex(0xF3E9D8))
+                .weight(FontWeight::SemiBold)
+                .anchor(TextAnchor::RightCenter);
+            let text_w = measure_text_with(fonts, note, &note_style).width;
+            let icon_slot = if right_icon.is_some() { 38.0 } else { 0.0 };
+            let pill_h = 40.0;
+            let pill_w = text_w + icon_slot + 34.0;
+            let pill_rect = Rect::new(x + width - pill_w, y + 3.0, pill_w, pill_h);
+            let pill_cy = pill_rect.y + pill_h / 2.0;
+
+            let pill_fill = LinearGradient::vertical(
+                pill_rect.y,
+                pill_rect.y + pill_h,
+                Color::rgba(14, 22, 28, 142),
+                Color::rgba(8, 14, 19, 174),
+            );
+            canvas.fill_linear_gradient(pill_rect, Radius::uniform(pill_h / 2.0), &pill_fill);
+            canvas.stroke_rounded_rect(
+                pill_rect,
+                Radius::uniform(pill_h / 2.0),
+                Stroke::new(1.1, Color::rgba(255, 255, 255, 72)),
+            );
+
+            draw_text_with(
+                canvas,
+                fonts,
+                note,
+                pill_rect.x + pill_w - 17.0,
+                pill_cy,
+                &note_style,
+            );
+
+            if let Some(icon) = right_icon {
+                let badge_cx = pill_rect.x + 22.0;
+                if right_icon_needs_backing {
+                    canvas.fill_circle(badge_cx, pill_cy, 14.0, palette.medallion_bg);
+                    canvas.stroke_circle(
+                        badge_cx,
+                        pill_cy,
+                        14.0,
+                        Stroke::new(1.0, palette.gold.with_alpha(150)),
+                    );
+                    if let Ok(resized) =
+                        icon.resize_fit(20, 20, FitMode::Contain, ResizeFilter::Lanczos3)
+                    {
+                        canvas.paste(
+                            &resized,
+                            (badge_cx - resized.width() as f32 / 2.0).round() as i32,
+                            (pill_cy - resized.height() as f32 / 2.0).round() as i32,
+                        );
+                    }
+                } else if let Ok(resized) =
+                    icon.resize_fit(26, 26, FitMode::Contain, ResizeFilter::Lanczos3)
+                {
+                    canvas.paste(
+                        &resized,
+                        (badge_cx - resized.width() as f32 / 2.0).round() as i32,
+                        (pill_cy - resized.height() as f32 / 2.0).round() as i32,
+                    );
+                }
+            }
+        }
+
+        return y + 60.0;
+    }
+
     let bar_color = if on_warm_dark_backdrop {
         Color::from_hex(0xF3CE82)
     } else {
@@ -2199,7 +2692,7 @@ pub(crate) fn draw_grade_medallion(
     grade: &str,
 ) {
     let size = (radius * 2.54).round() as u32;
-    if let Some(resized) = cached_grade_emblem(grade, size) {
+    if let Some(resized) = cached_grade_emblem(grade, size, palette.is_dark()) {
         let px = (cx - resized.width() as f32 / 2.0).round() as i32;
         let py = (cy - resized.height() as f32 / 2.0).round() as i32;
         canvas.paste(&resized, px, py);
@@ -2220,10 +2713,51 @@ pub(crate) fn draw_grade_medallion(
     );
 }
 
-fn cached_grade_emblem(grade: &str, size: u32) -> Option<Image> {
-    static CACHE: LazyLock<Mutex<HashMap<(String, u32), Image>>> =
+/// 在暗透液态玻璃上柔和压暗评级徽章最外圈的浅色波纹，保留中心金属环、棱镜与破框字母的饱满光泽。
+fn soften_grade_ripples_on_dark(image: &Image) -> Option<Image> {
+    let w = image.width();
+    let h = image.height();
+    let half = (w.max(h) as f32 * 0.5).max(1.0);
+    let cx = w as f32 * 0.5;
+    let cy = h as f32 * 0.5;
+    let src = image.as_premultiplied_rgba8();
+    let mut dst = Vec::with_capacity(src.len());
+    for (idx, &[r_p, g_p, b_p, a]) in src.as_chunks::<4>().0.iter().enumerate() {
+        if a == 0 {
+            dst.extend_from_slice(&[0, 0, 0, 0]);
+            continue;
+        }
+        let x = (idx as u32 % w) as f32 + 0.5;
+        let y = (idx as u32 / w) as f32 + 0.5;
+        let dx = x - cx;
+        let dy = y - cy;
+        let r_norm = dx.hypot(dy) / half;
+        if r_norm <= 0.56 {
+            dst.extend_from_slice(&[r_p, g_p, b_p, a]);
+            continue;
+        }
+        // 纯色度平滑过渡：保护高饱和金属字母（SSS / ACE 等），柔和压淡外圈浅白波纹且不产生硬切毛边
+        let af = f32::from(a);
+        let ur = (f32::from(r_p) * 255.0 / af).min(255.0);
+        let ug = (f32::from(g_p) * 255.0 / af).min(255.0);
+        let ub = (f32::from(b_p) * 255.0 / af).min(255.0);
+        let chroma = ur.max(ug).max(ub) - ur.min(ug).min(ub);
+        let keep = ((chroma - 38.0) / 36.0).clamp(0.0, 1.0);
+        let t = ((r_norm - 0.56) / 0.34).clamp(0.0, 1.0);
+        let ripple_alpha = 0.32 * (1.0 - t) + 0.05 * t;
+        let factor = ripple_alpha + (1.0 - ripple_alpha) * keep;
+        dst.push((f32::from(r_p) * factor).round() as u8);
+        dst.push((f32::from(g_p) * factor).round() as u8);
+        dst.push((f32::from(b_p) * factor).round() as u8);
+        dst.push((af * factor).round() as u8);
+    }
+    Image::from_premultiplied_rgba8(w, h, dst).ok()
+}
+
+fn cached_grade_emblem(grade: &str, size: u32, dark: bool) -> Option<Image> {
+    static CACHE: LazyLock<Mutex<HashMap<(String, u32, bool), Image>>> =
         LazyLock::new(|| Mutex::new(HashMap::new()));
-    let key = (grade.to_owned(), size);
+    let key = (grade.to_owned(), size, dark);
     if let Some(hit) = CACHE
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -2236,11 +2770,16 @@ fn cached_grade_emblem(grade: &str, size: u32) -> Option<Image> {
     let resized = emblem
         .resize_fit(size, size, FitMode::Contain, ResizeFilter::Lanczos3)
         .ok()?;
+    let final_img = if dark {
+        soften_grade_ripples_on_dark(&resized).unwrap_or(resized)
+    } else {
+        resized
+    };
     let mut guard = CACHE.lock().unwrap_or_else(|p| p.into_inner());
-    if guard.len() < 64 {
-        guard.insert(key, resized.clone());
+    if guard.len() < 128 {
+        guard.insert(key, final_img.clone());
     }
-    Some(resized)
+    Some(final_img)
 }
 
 /// 按评级返回（外环色、辉光色、白底胶囊与分数前景色）。
@@ -2252,6 +2791,17 @@ pub(crate) fn grade_palette(
     grade: &str,
     palette: &ElementPalette,
 ) -> (&'static str, &'static str, Color) {
+    if palette.is_dark() {
+        return match grade {
+            "SSS" | "ACE" => ("#FF7A6E", "#FF6B5E", Color::from_hex(0xFF8378)),
+            "SS" => ("#FFD872", "#F4C252", Color::from_hex(0xFFE082)),
+            "S" => ("#F0C868", "#E6B84C", Color::from_hex(0xF5D278)),
+            "A" => ("#C996FF", "#B67DF5", Color::from_hex(0xD2A0FF)),
+            "B" => ("#6CE4F0", "#4CC8D8", Color::from_hex(0x76E8F4)),
+            "C" => ("#6AE4A8", "#4CD090", Color::from_hex(0x76E8B0)),
+            _ => ("#A8B4C4", "#8C98A8", palette.text_muted),
+        };
+    }
     match grade {
         "SSS" | "ACE" => ("#C94A3E", "#DF6B5E", Color::from_hex(0xB8392E)),
         "SS" => ("#C4902C", "#D6A649", Color::from_hex(0xA67212)),
@@ -2320,7 +2870,7 @@ pub(crate) fn draw_diamond(canvas: &mut Canvas, cx: f32, cy: f32, half: f32, col
     );
 }
 
-/// 绘制一行紧凑四角星标（用于角色/武器/声骸星级）。
+/// 绘制一行鸣潮原版斜向微弧四芒星（带柔光晕与立体明暗倒角，用于角色/武器/声骸星级）。
 pub(crate) fn draw_star_row(
     canvas: &mut Canvas,
     left_x: f32,
@@ -2328,18 +2878,61 @@ pub(crate) fn draw_star_row(
     count: u32,
     size: u32,
     gap: f32,
-    color: Color,
+    _color: Color,
 ) {
-    let Some(icon) = render_star_svg(size) else {
+    let Some(icon) = render_wuwa_luminous_star_svg(size) else {
         return;
     };
-    let tinted = icon.tinted(color);
     let step = size as f32 + gap;
     for idx in 0..count.min(5) {
         let x = (left_x + idx as f32 * step).round() as i32;
         let y = (cy - size as f32 / 2.0).round() as i32;
-        canvas.paste(&tinted, x, y);
+        canvas.paste_svg(&icon, x, y);
     }
+}
+
+/// 缓存鸣潮风格斜向微弧四芒星（逆时针微倾 -18°，锐利弧腰 + 奶金立体高光与暗部倒角 + 柔和星芒外晕）。
+fn render_wuwa_luminous_star_svg(size: u32) -> Option<SvgIcon> {
+    static CACHE: LazyLock<Mutex<HashMap<u32, SvgIcon>>> =
+        LazyLock::new(|| Mutex::new(HashMap::new()));
+    if let Some(hit) = CACHE
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(&size)
+        .cloned()
+    {
+        return Some(hit);
+    }
+    let svg = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <defs>
+    <radialGradient id="sg" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#FFF7D0" stop-opacity="0.58"/>
+      <stop offset="48%" stop-color="#F6D886" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#F6D886" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sf" x1="0.18" y1="0.10" x2="0.82" y2="0.92">
+      <stop offset="0%" stop-color="#FFFDF2"/>
+      <stop offset="46%" stop-color="#FCEBB2"/>
+      <stop offset="100%" stop-color="#DFB85E"/>
+    </linearGradient>
+    <linearGradient id="sb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D2AE5C" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#8F6E2A" stop-opacity="0.62"/>
+    </linearGradient>
+  </defs>
+  <circle cx="18" cy="18" r="16.5" fill="url(#sg)"/>
+  <g transform="rotate(-19 18 18)">
+    <path d="M18.6 3.2 Q20.4 15.8 32.8 18.6 Q20.4 21.4 18.6 34.0 Q16.8 21.4 4.4 18.6 Q16.8 15.8 18.6 3.2 Z" fill="url(#sb)"/>
+    <path d="M18.0 2.0 Q19.9 15.2 32.6 18.0 Q19.9 20.8 18.0 34.0 Q16.1 20.8 3.4 18.0 Q16.1 15.2 18.0 2.0 Z" fill="url(#sf)"/>
+    <path d="M18.0 5.4 Q19.1 15.8 29.2 18.0 Q19.1 20.2 18.0 30.6 Q16.9 20.2 6.8 18.0 Q16.9 15.8 18.0 5.4 Z" fill="#FFFFFF" fill-opacity="0.46"/>
+  </g>
+</svg>"##;
+    let icon = SvgIcon::from_viewbox_padded(svg, size, size, 0.0).ok()?;
+    let mut guard = CACHE.lock().unwrap_or_else(|p| p.into_inner());
+    if guard.len() < 32 {
+        guard.insert(size, icon.clone());
+    }
+    Some(icon)
 }
 
 /// 按官方属性图标类型绘制单色高精小图标（统一服务角色面板、权重与声骸评分卡）。

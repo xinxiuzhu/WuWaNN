@@ -123,11 +123,11 @@ impl TravelerBackground {
             .filter(|role| role.level > 0 && candidates.contains(&role.role_id))
             .map(|role| role.role_id);
         let id = owned.next().ok_or_else(|| {
-            anyhow!("当前 UID 未拥有所选漂泊者形态，原背景保留；可指定元素或明确角色 ID")
+            anyhow!("当前账号未拥有所选漂泊者形态，原背景保留；请指定具体元素（如光主、暗主、风主、雷主）")
         })?;
         ensure!(
             owned.next().is_none(),
-            "当前 UID 拥有多个候选漂泊者形态，原背景保留；请指定元素或明确角色 ID"
+            "当前账号拥有多个候选漂泊者形态，原背景保留；请指定具体元素（如光主、暗主、风主、雷主）"
         );
         self.repository
             .set_traveler_background(owner, &bound, presentation_revision, id, chrono::Utc::now())
