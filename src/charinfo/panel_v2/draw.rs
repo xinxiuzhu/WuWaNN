@@ -998,18 +998,18 @@ fn draw_featured_echo_card(
             .anchor(TextAnchor::RightTop),
     );
 
-    // 纯无框大幅悬浮展示（去掉圆环与刻度，仅保留柔和评级氛围光 + 透明边缘羽化，与右侧四副声骸浑然一体）
+    // 纯无框大幅悬浮展示（声骸无星级，去掉星标后把立绘在顶栏与信息行之间居中放大，更舒展大气）
     let cx = rect.x + rect.width / 2.0;
-    let icon_cy = rect.y + 184.0;
-    if let Some(aura) = cached_floating_aura(268, frame_glow, 0.44) {
+    let icon_cy = rect.y + 198.0;
+    if let Some(aura) = cached_floating_aura(280, frame_glow, 0.44) {
         canvas.paste_svg(
             &aura,
-            (cx - 134.0).round() as i32,
-            (icon_cy - 134.0).round() as i32,
+            (cx - 140.0).round() as i32,
+            (icon_cy - 140.0).round() as i32,
         );
     }
     if let Some(icon) = &echo.icon
-        && let Ok(resized) = icon.resize_fit(224, 224, FitMode::Contain, ResizeFilter::Lanczos3)
+        && let Ok(resized) = icon.resize_fit(242, 242, FitMode::Contain, ResizeFilter::Lanczos3)
     {
         let feathered = feather_rect_sprite(&resized, 0.08, 0.14, 0.08);
         canvas.paste(
@@ -1018,21 +1018,6 @@ fn draw_featured_echo_card(
             (icon_cy - feathered.height() as f32 / 2.0).round() as i32,
         );
     }
-
-    // 鸣潮斜向五星 + 同步右侧卡片的「首位 · Lv.25 / C4」信息行
-    let star_size = 21_u32;
-    let star_gap = 1.5_f32;
-    let stars_count = echo.stars.min(5) as f32;
-    let stars_w = stars_count * (star_size as f32 + star_gap) - star_gap;
-    draw_star_row(
-        canvas,
-        cx - stars_w / 2.0,
-        rect.y + 318.0,
-        echo.stars,
-        star_size,
-        star_gap,
-        palette.gold,
-    );
 
     let meta_y = rect.y + 344.0;
     let primary_pill = Rect::new(rect.x + pad, meta_y, 50.0, 24.0);

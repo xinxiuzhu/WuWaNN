@@ -195,7 +195,6 @@ fn sample_panel_v2_data() -> CharacterPanelData {
         name: name.to_owned(),
         cost,
         level: 25,
-        stars: 5,
         score,
         grade: grade.to_owned(),
         main_stats: vec![

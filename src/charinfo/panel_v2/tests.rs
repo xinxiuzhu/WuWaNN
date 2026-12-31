@@ -207,7 +207,6 @@ fn render_cartethyia_v2_preview() -> Result<()> {
                 name: "芙露德莉斯".to_owned(),
                 cost: 4,
                 level: 25,
-                stars: 5,
                 score: 39.79,
                 grade: "SS".to_owned(),
                 main_stats: vec![
@@ -263,7 +262,6 @@ fn render_cartethyia_v2_preview() -> Result<()> {
                 name: "梦魇·凯尔匹".to_owned(),
                 cost: 4,
                 level: 25,
-                stars: 5,
                 score: 34.37,
                 grade: "A".to_owned(),
                 main_stats: vec![
@@ -319,7 +317,6 @@ fn render_cartethyia_v2_preview() -> Result<()> {
                 name: "慈悲节使".to_owned(),
                 cost: 1,
                 level: 25,
-                stars: 5,
                 score: 33.23,
                 grade: "A".to_owned(),
                 main_stats: vec![
@@ -375,7 +372,6 @@ fn render_cartethyia_v2_preview() -> Result<()> {
                 name: "小翼龙·冷凝".to_owned(),
                 cost: 1,
                 level: 25,
-                stars: 5,
                 score: 38.65,
                 grade: "S".to_owned(),
                 main_stats: vec![
@@ -431,7 +427,6 @@ fn render_cartethyia_v2_preview() -> Result<()> {
                 name: "苦信者的作俑".to_owned(),
                 cost: 1,
                 level: 25,
-                stars: 5,
                 score: 33.23,
                 grade: "A".to_owned(),
                 main_stats: vec![
@@ -1011,7 +1006,6 @@ fn render_element_silk_panel_previews() -> Result<()> {
                 name: "梦魇·燎照之骑".to_owned(),
                 cost: 4,
                 level: 25,
-                stars: 5,
                 score: 43.18,
                 grade: "SSS".to_owned(),
                 main_stats: vec![
@@ -1067,7 +1061,6 @@ fn render_element_silk_panel_previews() -> Result<()> {
                 name: "暗鬃狼".to_owned(),
                 cost: 3,
                 level: 25,
-                stars: 5,
                 score: 39.64,
                 grade: "SS".to_owned(),
                 main_stats: vec![
@@ -1123,7 +1116,6 @@ fn render_element_silk_panel_previews() -> Result<()> {
                 name: "绿熔蜥".to_owned(),
                 cost: 3,
                 level: 25,
-                stars: 5,
                 score: 37.82,
                 grade: "S".to_owned(),
                 main_stats: vec![
@@ -1179,7 +1171,6 @@ fn render_element_silk_panel_previews() -> Result<()> {
                 name: "火鬃狼".to_owned(),
                 cost: 1,
                 level: 25,
-                stars: 5,
                 score: 36.42,
                 grade: "S".to_owned(),
                 main_stats: vec![
@@ -1235,7 +1226,6 @@ fn render_element_silk_panel_previews() -> Result<()> {
                 name: "热熔棱镜".to_owned(),
                 cost: 1,
                 level: 25,
-                stars: 5,
                 score: 35.40,
                 grade: "A".to_owned(),
                 main_stats: vec![

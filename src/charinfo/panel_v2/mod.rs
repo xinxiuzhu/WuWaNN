@@ -77,7 +77,6 @@ pub(crate) struct EchoCardData {
     pub name: String,
     pub cost: u32,
     pub level: u32,
-    pub stars: u32,
     pub score: f64,
     pub grade: String,
     pub main_stats: Vec<EchoStatItem>,

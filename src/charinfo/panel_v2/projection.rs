@@ -423,7 +423,6 @@ impl CharacterPanelData {
                 name: echo.phantom_prop.name.clone(),
                 cost: echo.cost,
                 level: echo.level,
-                stars: echo.quality.clamp(1, 5),
                 score: score_val,
                 grade: grade_label,
                 main_stats,
