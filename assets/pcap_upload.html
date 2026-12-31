@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>国际服抓包面板导入 · Nuono</title>
+  <style>{{UPLOAD_CSS}}</style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card">
+      <div class="brand-row">
+        <div class="brand-logo">{{NUONO_BRAND_WORDMARK_SVG}}</div>
+        <span class="badge">国际服全角色面板导入</span>
+      </div>
+
+      <h1 class="title">上传抓包文件</h1>
+      <p class="subtitle">
+        上传包含鸣潮完整登录过程的标准 <code>.pcap</code> 文件（不支持 <code>.pcapng</code>），解析完成后将直接写入你的鸣潮角色面板数据。
+      </p>
+
+      <div class="field">
+        <label for="serverSelect">目标大区</label>
+        <select id="serverSelect" class="select">
+          <option value="auto">自动识别（按已绑定账号或 UID 首位）</option>
+          <option value="asia">亚服（asia）</option>
+          <option value="america">美服（america）</option>
+          <option value="europe">欧服（europe）</option>
+          <option value="hmt">港澳台服（hmt）</option>
+          <option value="sea">东南亚服（sea）</option>
+        </select>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <input id="fileInput" type="file" accept=".pcap" />
+        <div class="drop-title">点击选择或拖拽 .pcap 抓包文件到此处</div>
+        <div class="drop-hint">仅支持标准 .pcap 文件（不支持 .pcapng），单文件不超过 20 MB</div>
+        <div id="filePill" class="file-pill" style="display:none;"></div>
+      </div>
+
+      <div class="actions">
+        <button id="submitBtn" class="btn" type="button" disabled>开始解析并导入</button>
+      </div>
+
+      <div id="statusBox" class="status"></div>
+
+      <div class="note-box">
+        <strong>使用提示：</strong><br />
+        1. 本链接仅限本次使用且 10 分钟内有效，上传后的文件仅在内存中转发解析，不在本机落盘留存。<br />
+        2. 导入成功后，可直接在聊天中使用 <code>ww&lt;角色&gt;面板</code>、<code>ww面板列表</code>、<code>ww练度</code>、<code>ww&lt;角色&gt;伤害</code> 查看。
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const ticket = "{{TICKET}}";
+      const submitUrl = "{{UPLOAD_SUBMIT_URL}}";
+      const preselected = "{{PRESELECTED_SERVER}}";
+      const serverSelect = document.getElementById("serverSelect");
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("fileInput");
+      const filePill = document.getElementById("filePill");
+      const submitBtn = document.getElementById("submitBtn");
+      const statusBox = document.getElementById("statusBox");
+      let selectedFile = null;
+
+      if (preselected && serverSelect.querySelector(`option[value="${preselected}"]`)) {
+        serverSelect.value = preselected;
+      }
+
+      function showError(msg) {
+        statusBox.className = "status show error";
+        statusBox.textContent = msg;
+      }
+
+      function showSuccess(data) {
+        statusBox.className = "status show ok";
+        const chips = (data.sample_characters || [])
+          .map((c) => `<span class="chip">${escapeHtml(c)}</span>`)
+          .join("");
+        statusBox.innerHTML = `
+          <div><strong>导入成功</strong> · ${escapeHtml(data.account_name)}（${escapeHtml(data.server_label)} · UID ${escapeHtml(data.uid)}）</div>
+          <div class="result-grid">
+            <div class="metric"><div class="metric-val">${data.total_characters}</div><div class="metric-label">识别角色</div></div>
+            <div class="metric"><div class="metric-val">${data.updated_characters}</div><div class="metric-label">新增/更新</div></div>
+            <div class="metric"><div class="metric-val">${data.equipped_echo_roles}</div><div class="metric-label">已配装声骸</div></div>
+          </div>
+          ${chips ? `<div class="chips">${chips}</div>` : ""}
+          <div style="margin-top:12px;">现在可以关闭此页面，回到聊天发送 <code>ww面板列表</code> 或 <code>ww&lt;角色&gt;面板</code> 查看。</div>
+        `;
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        }[ch]));
+      }
+
+      function selectFile(file) {
+        if (!file) return;
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith(".pcapng")) {
+          showError("暂不支持 .pcapng 格式，请在抓包工具中另存为标准 .pcap 格式后再上传");
+          return;
+        }
+        if (!lower.endsWith(".pcap")) {
+          showError("仅支持标准 .pcap 抓包文件");
+          return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+          showError("文件过大，请选择不超过 20 MB 的抓包文件");
+          return;
+        }
+        selectedFile = file;
+        const kb = (file.size / 1024).toFixed(1);
+        filePill.textContent = `${file.name} (${kb} KB)`;
+        filePill.style.display = "inline-flex";
+        submitBtn.disabled = false;
+        statusBox.className = "status";
+      }
+
+      fileInput.addEventListener("change", () => selectFile(fileInput.files[0]));
+      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+          selectFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      submitBtn.addEventListener("click", async () => {
+        if (!selectedFile) return;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "正在上传并解析，请稍候…";
+        statusBox.className = "status";
+        try {
+          const params = new URLSearchParams({
+            ticket,
+            filename: selectedFile.name,
+            server: serverSelect.value
+          });
+          const res = await fetch(`${submitUrl}?${params.toString()}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/octet-stream" },
+            body: selectedFile
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.success) {
+            showError((data && data.message) || `上传失败（HTTP ${res.status}）`);
+            submitBtn.disabled = false;
+            submitBtn.textContent = "重新解析并导入";
+            return;
+          }
+          showSuccess(data.data);
+          submitBtn.textContent = "导入已完成";
+        } catch (err) {
+          showError("网络请求异常，请检查网络连接后重试");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "重新解析并导入";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

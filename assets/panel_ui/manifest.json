@@ -1,0 +1,1635 @@
+{
+  "format_version": 1,
+  "source_revision": "ff7ce3dd5f2600865ee35e2a10f1a1088045ac3f",
+  "catalog_sha256": "6f72ba0a7af522782bedf562b0c4e8d1126c42fbebd7ede1a04d88656a423063",
+  "file_count": 107,
+  "counts": {
+    "texture": 56,
+    "element": 7,
+    "weapon_type": 5,
+    "sonata": 39
+  },
+  "bytes": 3763257,
+  "files": [
+    {
+      "path": "symbols/element/0.png",
+      "kind": "element",
+      "identity": "0",
+      "source_path": "utils/texture2d/attribute/attr_simple_物理.png",
+      "sha256": "a6cee8f274e7dcfdeb539a4938da1ab36fd7fbc6e5e4dd1d6ef61a5e601d0f3c",
+      "bytes": 7090,
+      "width": 128,
+      "height": 128,
+      "image_format": "png"
+    },
+    {
+      "path": "symbols/element/1.png",
+      "kind": "element",
+      "identity": "1",
+      "source_path": "utils/texture2d/attribute/attr_simple_冷凝.png",
+      "sha256": "4bb4ded938e3e43e77117af35d7d53a5f86462b34805a1fd26d0a4aacc4ecacb",
+      "bytes": 10088,
+      "width": 128,
+      "height": 128,
+      "image_format": "png"
+    },
+    {
+      "path": "symbols/element/2.png",
+      "kind": "element",
+      "identity": "2",
+      "source_path": "utils/texture2d/attribute/attr_simple_热熔.png",
+      "sha256": "e262ae7486f6eea087ef2dcfa688e6754b7c6eba4ae04b427d5187e41b6152b6",
+      "bytes": 7158,
+      "width": 128,
+      "height": 128,
+      "image_format": "png"
+    },
+    {
+      "path": "symbols/element/3.png",
+      "kind": "element",
+      "identity": "3",
+      "source_path": "utils/texture2d/attribute/attr_simple_导电.png",
+      "sha256": "63e729de92c7b7754227cc9ba504ffb698fc09171b6933f1ed771798d7dcf08d",
+      "bytes": 8144,
+      "width": 128,
+      "height": 128,
+      "image_format": "png"
+    },
+    {
+      "path": "symbols/element/4.png",
+      "kind": "element",
+      "identity": "4",
+      "source_path": "utils/texture2d/attribute/attr_simple_气动.png",
+      "sha256": "c503905b1c4c883b32be9577428bb5b05e6c3a378b3d3ac27f1219022bf9d740",
+      "bytes": 8424,
+      "width": 128,
+      "height": 128,
+      "image_format": "png"
+    },
+    {
+      "path": "symbols/element/5.png",
+      "kind": "element",
+      "identity": "5",
+      "source_path": "utils/texture2d/attribute/attr_simple_衍射.png",
+      "sha256": "5e2106b96eca5c919c3a72e9a427074430ce555605fa95a8208f545d88ea72c1",
+      "bytes": 7642,
+      "width": 128,
+      "height": 128,
+      "image_format": "png"
+    },
+    {
+      "path": "symbols/element/6.png",
+      "kind": "element",
+      "identity": "6",
+      "source_path": "utils/texture2d/attribute/attr_simple_湮灭.png",
+      "sha256": "efd4217f1bd83dc5d6d404222fa475ad93a6ac88f93f79a7bd85192a6d242326",
+      "bytes": 9054,
+      "width": 128,
+      "height": 128,
+      "image_format": "png"
+    },
+    {
+      "path": "symbols/sonata/不绝余音.png",
+      "kind": "sonata",
+      "identity": "不绝余音",
+      "source_path": "utils/texture2d/attribute_effect/attr_不绝余音.png",
+      "sha256": "b2ce6ec73edbc7b0d9d37fd8c6e322fc717ac1c3e3a4837057a01213885ec654",
+      "bytes": 2068,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/冥途夜行之灯.png",
+      "kind": "sonata",
+      "identity": "冥途夜行之灯",
+      "source_path": "utils/texture2d/attribute_effect/attr_冥途夜行之灯.png",
+      "sha256": "aaad69d2642f95cd48a3734e4d1690c61f052b829a84ea8682056a615ddf3b73",
+      "bytes": 2304,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/凌冽决断之心.png",
+      "kind": "sonata",
+      "identity": "凌冽决断之心",
+      "source_path": "utils/texture2d/attribute_effect/attr_凌冽决断之心.png",
+      "sha256": "67fa7e44d4272bf797f152486f2a56c4f07495d200e18e203a6b641f9761e6d8",
+      "bytes": 2190,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/凝夜白霜.png",
+      "kind": "sonata",
+      "identity": "凝夜白霜",
+      "source_path": "utils/texture2d/attribute_effect/attr_凝夜白霜.png",
+      "sha256": "e8172ba64902d9283ef278e9ad149863019e7a48f8ecb6b08fb3ad2a3736606e",
+      "bytes": 2438,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/剪心辑梦之影.png",
+      "kind": "sonata",
+      "identity": "剪心辑梦之影",
+      "source_path": "utils/texture2d/attribute_effect/attr_剪心辑梦之影.png",
+      "sha256": "779b42f20b18568225cb0a269a167fba97f3a611b16d822eed3181b3248d0135",
+      "bytes": 2176,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/听唤语义之愿.png",
+      "kind": "sonata",
+      "identity": "听唤语义之愿",
+      "source_path": "utils/texture2d/attribute_effect/attr_听唤语义之愿.png",
+      "sha256": "4e0290caa3b5be81538f04d7fb904eb1703447d516f3148392c2ef6e8d6428a8",
+      "bytes": 2392,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/命理崩毁之弦.png",
+      "kind": "sonata",
+      "identity": "命理崩毁之弦",
+      "source_path": "utils/texture2d/attribute_effect/attr_命理崩毁之弦.png",
+      "sha256": "43ac7a414fe9737b7880b92f5039c8aac5c5ec0431857b3ab746ca33036a08cd",
+      "bytes": 2176,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/啸谷长风.png",
+      "kind": "sonata",
+      "identity": "啸谷长风",
+      "source_path": "utils/texture2d/attribute_effect/attr_啸谷长风.png",
+      "sha256": "469a8a1dabad30c51df62170199f5762377df80200d44222216ca553b8f61170",
+      "bytes": 1894,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/失序彼岸之梦.png",
+      "kind": "sonata",
+      "identity": "失序彼岸之梦",
+      "source_path": "utils/texture2d/attribute_effect/attr_失序彼岸之梦.png",
+      "sha256": "a1d20960233222ffa8ccc514ad08bed6de650263f45a9a1871399026aa776936",
+      "bytes": 2170,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/奔狼燎原之焰.png",
+      "kind": "sonata",
+      "identity": "奔狼燎原之焰",
+      "source_path": "utils/texture2d/attribute_effect/attr_奔狼燎原之焰.png",
+      "sha256": "be8c4de4c3737bf400b6efcc6654e7a99d8848183ee4851e1f3d87ad373d6a4b",
+      "bytes": 2016,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/幽夜隐匿之帷.png",
+      "kind": "sonata",
+      "identity": "幽夜隐匿之帷",
+      "source_path": "utils/texture2d/attribute_effect/attr_幽夜隐匿之帷.png",
+      "sha256": "28984359bb628eaaaef2c8f9f350256cba9662c12a842dcba0428cb40e5d9501",
+      "bytes": 1452,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/彻空冥雷.png",
+      "kind": "sonata",
+      "identity": "彻空冥雷",
+      "source_path": "utils/texture2d/attribute_effect/attr_彻空冥雷.png",
+      "sha256": "5b0cd0340e76ce341fa526ba379eff03de067e0fc1d22bcb84e2e7d0f769e943",
+      "bytes": 2026,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/心怀明日之誓.png",
+      "kind": "sonata",
+      "identity": "心怀明日之誓",
+      "source_path": "utils/texture2d/attribute_effect/attr_心怀明日之誓.png",
+      "sha256": "c9736b1c4ca3f1cce07be4063c3aafa05c237ef4ddda8f80e29c11611a6e3612",
+      "bytes": 2016,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/息界同调之律.png",
+      "kind": "sonata",
+      "identity": "息界同调之律",
+      "source_path": "utils/texture2d/attribute_effect/attr_息界同调之律.png",
+      "sha256": "3589ed4fa59ade6031d513756440e27c4ea8169e818ea3aedf97bdbaf0786611",
+      "bytes": 2070,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/愿戴荣光之旅.png",
+      "kind": "sonata",
+      "identity": "愿戴荣光之旅",
+      "source_path": "utils/texture2d/attribute_effect/attr_愿戴荣光之旅.png",
+      "sha256": "4abda3270f398defc58e59280a0b37a0a97e0f0e519086dca5345fb90c840b91",
+      "bytes": 1984,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/斑驳粉饰之沫.png",
+      "kind": "sonata",
+      "identity": "斑驳粉饰之沫",
+      "source_path": "utils/texture2d/attribute_effect/attr_斑驳粉饰之沫.png",
+      "sha256": "cd861888c09822977c5f3f0dfb77c0271a098db41ce7c10b15f6a07be5e27688",
+      "bytes": 2410,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/无惧浪涛之勇.png",
+      "kind": "sonata",
+      "identity": "无惧浪涛之勇",
+      "source_path": "utils/texture2d/attribute_effect/attr_无惧浪涛之勇.png",
+      "sha256": "644bec2c14b23a05f4bb31b6c06f4829eeb8185e5e71dd3c019bf5d1d7737844",
+      "bytes": 2102,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/星构寻辉之环.png",
+      "kind": "sonata",
+      "identity": "星构寻辉之环",
+      "source_path": "utils/texture2d/attribute_effect/attr_星构寻辉之环.png",
+      "sha256": "e97a4e44d62d6f380f0d6288737c7eda6c25cd7ae1cbf7e27d9f82dc801b8061",
+      "bytes": 2034,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/此间永驻之光.png",
+      "kind": "sonata",
+      "identity": "此间永驻之光",
+      "source_path": "utils/texture2d/attribute_effect/attr_此间永驻之光.png",
+      "sha256": "1d43e09cd0287ff33c54876efa33820edc30ba7d0697b54668bf37993a103ade",
+      "bytes": 1680,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/沉日劫明.png",
+      "kind": "sonata",
+      "identity": "沉日劫明",
+      "source_path": "utils/texture2d/attribute_effect/attr_沉日劫明.png",
+      "sha256": "a7b34ecbf776f651cb4c6493d098ece9c8efd227b86d8019f29cb7c254e9dace",
+      "bytes": 2080,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/流云逝尽之空.png",
+      "kind": "sonata",
+      "identity": "流云逝尽之空",
+      "source_path": "utils/texture2d/attribute_effect/attr_流云逝尽之空.png",
+      "sha256": "4f1c9f718de9b107b5e1e2349512690a3f9dbcdc3b8c09485f2c668dc68300e1",
+      "bytes": 1704,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/流金溯真之式.png",
+      "kind": "sonata",
+      "identity": "流金溯真之式",
+      "source_path": "utils/texture2d/attribute_effect/attr_流金溯真之式.png",
+      "sha256": "d9ef53c6f3ef842a341ef4738aedcb00d24ce3858d0cb3b201fb3e06a1b41fbd",
+      "bytes": 1948,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/浮星祛暗.png",
+      "kind": "sonata",
+      "identity": "浮星祛暗",
+      "source_path": "utils/texture2d/attribute_effect/attr_浮星祛暗.png",
+      "sha256": "ccf4b28552c9184458e070040a0692703e2d0647515c6e8c2120e66b4aa3d54f",
+      "bytes": 2250,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/清邪荡煞之心.png",
+      "kind": "sonata",
+      "identity": "清邪荡煞之心",
+      "source_path": "utils/texture2d/attribute_effect/attr_清邪荡煞之心.png",
+      "sha256": "5cd5597b5887574c1da885d65a0190b571d1c7fcdf9ad52449cc997a39bf4c1e",
+      "bytes": 2098,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/焚羽猎魔之影.png",
+      "kind": "sonata",
+      "identity": "焚羽猎魔之影",
+      "source_path": "utils/texture2d/attribute_effect/attr_焚羽猎魔之影.png",
+      "sha256": "02fd521bb40efc106da5dda36e029ddf1fc63692bbe2db22c8f30d814a14f1b4",
+      "bytes": 2200,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/熔山裂谷.png",
+      "kind": "sonata",
+      "identity": "熔山裂谷",
+      "source_path": "utils/texture2d/attribute_effect/attr_熔山裂谷.png",
+      "sha256": "5441ef51588b22411cf5b7a945f7e23e7bd1ba7b992808ffb7fd6da1d200ec1e",
+      "bytes": 1874,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/碎梦亡鬼之魇.png",
+      "kind": "sonata",
+      "identity": "碎梦亡鬼之魇",
+      "source_path": "utils/texture2d/attribute_effect/attr_碎梦亡鬼之魇.png",
+      "sha256": "5ea6a59e0a3a38bc3017182ed69dbbd5c6b11ccad57b1120bcdbdafcd9071d5b",
+      "bytes": 1936,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/羽落空尘之歌.png",
+      "kind": "sonata",
+      "identity": "羽落空尘之歌",
+      "source_path": "utils/texture2d/attribute_effect/attr_羽落空尘之歌.png",
+      "sha256": "233ec1cf93299a1370bbe98baa2011886b9d162d90f7f99eef54c4335915a5c6",
+      "bytes": 1846,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/茜染怀想之花.png",
+      "kind": "sonata",
+      "identity": "茜染怀想之花",
+      "source_path": "utils/texture2d/attribute_effect/attr_茜染怀想之花.png",
+      "sha256": "e71a49b6b6900b386ad33d8fe0fc8972273bbae123e68d4d17314fb7360acf99",
+      "bytes": 2094,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/荣斗铸锋之冠.png",
+      "kind": "sonata",
+      "identity": "荣斗铸锋之冠",
+      "source_path": "utils/texture2d/attribute_effect/attr_荣斗铸锋之冠.png",
+      "sha256": "28e5c527c3ecc72ec50cbf853dd4ad50bc90cb247be0b671d89adfcf64dd0e64",
+      "bytes": 2530,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/血棘权欲之路.png",
+      "kind": "sonata",
+      "identity": "血棘权欲之路",
+      "source_path": "utils/texture2d/attribute_effect/attr_血棘权欲之路.png",
+      "sha256": "08163f73674e174150e4834d0afd2e6142c3166004d6c12280f5777cb81d1209",
+      "bytes": 2258,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/衔梦照世之心.png",
+      "kind": "sonata",
+      "identity": "衔梦照世之心",
+      "source_path": "utils/texture2d/attribute_effect/attr_衔梦照世之心.png",
+      "sha256": "44789c7a27dab10b7d84784eae10685e6f3d833cb01bc5849006c63d408fe640",
+      "bytes": 2228,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/轻云出月.png",
+      "kind": "sonata",
+      "identity": "轻云出月",
+      "source_path": "utils/texture2d/attribute_effect/attr_轻云出月.png",
+      "sha256": "502b6570f03b89752fc1132c8d939e63b51bf7eacd5c5dbeaeff80f225b03945",
+      "bytes": 1506,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/逆光跃彩之约.png",
+      "kind": "sonata",
+      "identity": "逆光跃彩之约",
+      "source_path": "utils/texture2d/attribute_effect/attr_逆光跃彩之约.png",
+      "sha256": "f9391e60c5345c68e4f3e6d4d61e991b72a7a312ba1d7e27f658385b07c7e32e",
+      "bytes": 2116,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/镜影流电之瞬.png",
+      "kind": "sonata",
+      "identity": "镜影流电之瞬",
+      "source_path": "utils/texture2d/attribute_effect/attr_镜影流电之瞬.png",
+      "sha256": "3cf677f69c7f06cd2ca10fab93d69ce43450a8dd136a08ff0d0f89985bb17be9",
+      "bytes": 1926,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/长路启航之星.png",
+      "kind": "sonata",
+      "identity": "长路启航之星",
+      "source_path": "utils/texture2d/attribute_effect/attr_长路启航之星.png",
+      "sha256": "20cee09c2f65ce5bbb9e563d4156f2520d3443048a2b6fb90467ab3457dbe31f",
+      "bytes": 2466,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/隐世回光.png",
+      "kind": "sonata",
+      "identity": "隐世回光",
+      "source_path": "utils/texture2d/attribute_effect/attr_隐世回光.png",
+      "sha256": "d41b9c1878908fd4e194cdce1695063b0d1bcce65ff9afc30c6cfdb883d9445d",
+      "bytes": 1690,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/雪落无声之愿.png",
+      "kind": "sonata",
+      "identity": "雪落无声之愿",
+      "source_path": "utils/texture2d/attribute_effect/attr_雪落无声之愿.png",
+      "sha256": "888680614efbe959d7bf903bcf4438c65f38023135cba478fab256adf157cdc8",
+      "bytes": 2092,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/sonata/高天共奏之曲.png",
+      "kind": "sonata",
+      "identity": "高天共奏之曲",
+      "source_path": "utils/texture2d/attribute_effect/attr_高天共奏之曲.png",
+      "sha256": "0d2c2616ea9da822889464ed109bc002dc07b9b6bafb390ed1992218d02b4903",
+      "bytes": 2042,
+      "width": 76,
+      "height": 76,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/weapon_type/1.png",
+      "kind": "weapon_type",
+      "identity": "1",
+      "source_path": "utils/texture2d/weapon_type/weapon_type_长刃.png",
+      "sha256": "20f91ce9dd95df2174806efc3ebba82b52bc3e91557ab9dd4f9f2fc8f06c6af4",
+      "bytes": 1952,
+      "width": 128,
+      "height": 128,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/weapon_type/2.png",
+      "kind": "weapon_type",
+      "identity": "2",
+      "source_path": "utils/texture2d/weapon_type/weapon_type_迅刀.png",
+      "sha256": "6d5a7b84c227002a87b52de7076245aa10639bc89252ac2c19d88060bde6a9ad",
+      "bytes": 1870,
+      "width": 128,
+      "height": 128,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/weapon_type/3.png",
+      "kind": "weapon_type",
+      "identity": "3",
+      "source_path": "utils/texture2d/weapon_type/weapon_type_佩枪.png",
+      "sha256": "c222110e4a3bb4087c2a72c4253e7009e4577f5ee43676bf1f19e4edbc0896ab",
+      "bytes": 1282,
+      "width": 128,
+      "height": 128,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/weapon_type/4.png",
+      "kind": "weapon_type",
+      "identity": "4",
+      "source_path": "utils/texture2d/weapon_type/weapon_type_臂铠.png",
+      "sha256": "519add0244580b7ede2fed4fa3e7598406c389def0edb3fb14e854102177ae8a",
+      "bytes": 2104,
+      "width": 128,
+      "height": 128,
+      "image_format": "webp"
+    },
+    {
+      "path": "symbols/weapon_type/5.png",
+      "kind": "weapon_type",
+      "identity": "5",
+      "source_path": "utils/texture2d/weapon_type/weapon_type_音感仪.png",
+      "sha256": "1067a0c42586ef0f8856bbf0dfe533b2da627f04835e9a0b6c16cd5ad2e46c8a",
+      "bytes": 2134,
+      "width": 128,
+      "height": 128,
+      "image_format": "webp"
+    },
+    {
+      "path": "textures/abs.png",
+      "kind": "texture",
+      "identity": "abs",
+      "source_path": "wutheringwaves_charinfo/texture2d/abs.png",
+      "sha256": "7446f769ae990cd24a898b999549135989645164fc0a3de976729bc404a078e2",
+      "bytes": 218900,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/avatar_mask.png",
+      "kind": "texture",
+      "identity": "avatar_mask",
+      "source_path": "wutheringwaves_charinfo/texture2d/avatar_mask.png",
+      "sha256": "44d63b210f7c54188ddffa10fe382f9b9d715e6c48495ab5a142153b640bb0a0",
+      "bytes": 2579,
+      "width": 166,
+      "height": 166,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/avatar_ring.png",
+      "kind": "texture",
+      "identity": "avatar_ring",
+      "source_path": "wutheringwaves_charinfo/texture2d/avatar_ring.png",
+      "sha256": "f3ffa553666cd0d03536cbaf1ec03040131b625bc980e3b2ffe72445694f892d",
+      "bytes": 6837,
+      "width": 200,
+      "height": 200,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/banner1.png",
+      "kind": "texture",
+      "identity": "banner1",
+      "source_path": "wutheringwaves_charinfo/texture2d/banner1.png",
+      "sha256": "b6762ed32ea2c73f508f661736498dc7b0f92329913c947b6a7c61cbcbbe7f9e",
+      "bytes": 4924,
+      "width": 600,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/banner2.png",
+      "kind": "texture",
+      "identity": "banner2",
+      "source_path": "wutheringwaves_charinfo/texture2d/banner2.png",
+      "sha256": "ffaf35837841858770c61917895db6eeb9f0fa3f92ca6b1883260c1c54050488",
+      "bytes": 7251,
+      "width": 600,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/banner3.png",
+      "kind": "texture",
+      "identity": "banner3",
+      "source_path": "wutheringwaves_charinfo/texture2d/banner3.png",
+      "sha256": "4420e8910575ae188501f5219723ffc8ba480b109a8ad52852860ea037881ded",
+      "bytes": 7844,
+      "width": 1200,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/banner4.png",
+      "kind": "texture",
+      "identity": "banner4",
+      "source_path": "wutheringwaves_charinfo/texture2d/banner4.png",
+      "sha256": "5bebb18e5d529cc32b18e79f25badffba7ba8c4de8958643cc15822f39dffdb1",
+      "bytes": 5216,
+      "width": 600,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/base_info_bg.png",
+      "kind": "texture",
+      "identity": "base_info_bg",
+      "source_path": "wutheringwaves_charinfo/texture2d/base_info_bg.png",
+      "sha256": "829c0d68e116a9f2f6ee496a46744ea3a30ed9cff435a3237ec4b97c0e9f20c3",
+      "bytes": 24435,
+      "width": 600,
+      "height": 300,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/char.png",
+      "kind": "texture",
+      "identity": "char",
+      "source_path": "wutheringwaves_charinfo/texture2d/char.png",
+      "sha256": "5c8de5206f062b4425c758ce1dd05e09030199c769874ca139c4a73f59941c89",
+      "bytes": 12759,
+      "width": 70,
+      "height": 1000,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/char_fg.png",
+      "kind": "texture",
+      "identity": "char_fg",
+      "source_path": "wutheringwaves_charinfo/texture2d/char_fg.png",
+      "sha256": "d868ddb0edecd87d24176e7da306b161821b16c5c89a6659480415b3a0960a5b",
+      "bytes": 202980,
+      "width": 560,
+      "height": 1000,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/char_mask.png",
+      "kind": "texture",
+      "identity": "char_mask",
+      "source_path": "wutheringwaves_charinfo/texture2d/char_mask.png",
+      "sha256": "e00a80fcf3c62a2f272508f4937f37e1540fe75dc5c6d798df8f182a02737de0",
+      "bytes": 4145,
+      "width": 560,
+      "height": 1000,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/damage_bar1.png",
+      "kind": "texture",
+      "identity": "damage_bar1",
+      "source_path": "wutheringwaves_charinfo/texture2d/damage_bar1.png",
+      "sha256": "b124adb3db3a85b8507741eac4aaac3263e75c43bdd2f97e89a509387f3b4ffe",
+      "bytes": 6111,
+      "width": 1200,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/damage_bar2.png",
+      "kind": "texture",
+      "identity": "damage_bar2",
+      "source_path": "wutheringwaves_charinfo/texture2d/damage_bar2.png",
+      "sha256": "990144e8d05cba465fb43cda1d452c3f9bec4c72558b6ccb9798d20d529c6e46",
+      "bytes": 2729,
+      "width": 1200,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/mz_bg.png",
+      "kind": "texture",
+      "identity": "mz_bg",
+      "source_path": "wutheringwaves_charinfo/texture2d/mz_bg.png",
+      "sha256": "6b9192d433d4708cca56fcf1623da878d59f55470133e03dfd23c8b6b48c3177",
+      "bytes": 22140,
+      "width": 300,
+      "height": 300,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/ph_0.png",
+      "kind": "texture",
+      "identity": "ph_0",
+      "source_path": "wutheringwaves_charinfo/texture2d/ph_0.png",
+      "sha256": "57f323d5086f80204d11817a4d566be76df93ae2e4702345c1912b9f8b8346f6",
+      "bytes": 2944,
+      "width": 400,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/ph_1.png",
+      "kind": "texture",
+      "identity": "ph_1",
+      "source_path": "wutheringwaves_charinfo/texture2d/ph_1.png",
+      "sha256": "f04dce4f40bcdae8a72e5f256174bb64c831636c313a7d4fe5cd25f937d3d4bc",
+      "bytes": 3113,
+      "width": 400,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/promote_icon.png",
+      "kind": "texture",
+      "identity": "promote_icon",
+      "source_path": "wutheringwaves_charinfo/texture2d/promote_icon.png",
+      "sha256": "5c74edef46f4a92bc0c4c8944e5ef4d072205cf3326938110eda89739d5f99d2",
+      "bytes": 437,
+      "width": 40,
+      "height": 40,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/prop_bar.png",
+      "kind": "texture",
+      "identity": "prop_bar",
+      "source_path": "wutheringwaves_charinfo/texture2d/prop_bar.png",
+      "sha256": "6ead8b4feff613f2f02152115bc4d62be973dd7e8e92029999a510f4d5c70b80",
+      "bytes": 103407,
+      "width": 600,
+      "height": 600,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/prop_bg.png",
+      "kind": "texture",
+      "identity": "prop_bg",
+      "source_path": "wutheringwaves_charinfo/texture2d/prop_bg.png",
+      "sha256": "a342c926a2e9c8ac57802f3e7e7a99a08d958d64909fe7a3efae1212938701f9",
+      "bytes": 45636,
+      "width": 600,
+      "height": 561,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_a.png",
+      "kind": "texture",
+      "identity": "refresh_a",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_a.png",
+      "sha256": "d1654e7d6414d009a4095623585456d3dca6bdf19a96c7d916bbbc42f216ba70",
+      "bytes": 2466,
+      "width": 50,
+      "height": 50,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_b.png",
+      "kind": "texture",
+      "identity": "refresh_b",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_b.png",
+      "sha256": "e0514e2bb8561b46d97284db5a2445b3ab192ee596180c2d8100f290351d208a",
+      "bytes": 2393,
+      "width": 50,
+      "height": 50,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_bar.png",
+      "kind": "texture",
+      "identity": "refresh_bar",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_bar.png",
+      "sha256": "5b9a1a65285a00a6ff4aaeccc8e5427193e96cd090434ea1a445977ae4785df5",
+      "bytes": 8448,
+      "width": 2000,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_c.png",
+      "kind": "texture",
+      "identity": "refresh_c",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_c.png",
+      "sha256": "bf37e49b8cd65b9b48aa991a2f4343d1dfaf3434e81d94fa9bf81fdeea000948",
+      "bytes": 1431,
+      "width": 50,
+      "height": 50,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_char_bg.png",
+      "kind": "texture",
+      "identity": "refresh_char_bg",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_char_bg.png",
+      "sha256": "74f3894a6572e778d993ce5de19fc583b8a006e4b8dcb1e823b8dd31c5ce3b3a",
+      "bytes": 1109,
+      "width": 300,
+      "height": 330,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_no.png",
+      "kind": "texture",
+      "identity": "refresh_no",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_no.png",
+      "sha256": "14020bbe905dab8ac7f290876eabcde54a53a42f2c01873c54cf4739d36ceaa5",
+      "bytes": 13957,
+      "width": 100,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_s.png",
+      "kind": "texture",
+      "identity": "refresh_s",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_s.png",
+      "sha256": "9c6627ec6322653a7c1d700c7aa0d2496b6ca40a2a65f36cb5bec3499693fb5e",
+      "bytes": 2240,
+      "width": 50,
+      "height": 50,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_ss.png",
+      "kind": "texture",
+      "identity": "refresh_ss",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_ss.png",
+      "sha256": "9f51904538f7477798f4e729621de21a037d2688637e9e92e5a84dca83894667",
+      "bytes": 3607,
+      "width": 50,
+      "height": 50,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_sss.png",
+      "kind": "texture",
+      "identity": "refresh_sss",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_sss.png",
+      "sha256": "d0b417fe92e6ed980c65b5cf95e35c8f4f9f8893735085f72a787ebbb7eb96d0",
+      "bytes": 4415,
+      "width": 50,
+      "height": 50,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/refresh_yes.png",
+      "kind": "texture",
+      "identity": "refresh_yes",
+      "source_path": "wutheringwaves_charinfo/texture2d/refresh_yes.png",
+      "sha256": "ec1277ce6a8cd152002e7db2339dd818d38fea5804f94ed6ce55a2bb0e58f06d",
+      "bytes": 15487,
+      "width": 100,
+      "height": 100,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_bg.png",
+      "kind": "texture",
+      "identity": "sh_bg",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_bg.png",
+      "sha256": "3546684feb2f17e02b0cf4f43d63da499a19d7d114372ead0eee0c019e4d610a",
+      "bytes": 20939,
+      "width": 350,
+      "height": 550,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_a.png",
+      "kind": "texture",
+      "identity": "sh_score_a",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_a.png",
+      "sha256": "e2a196d6e946c0e1314f4b3ba9f083624ad34c1a5c44d772f57fad7d935cdf2d",
+      "bytes": 75022,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_b.png",
+      "kind": "texture",
+      "identity": "sh_score_b",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_b.png",
+      "sha256": "9403b59b5806eb722a4ec94764eb1ab00da5f95e371affc0f02de070bc68f98f",
+      "bytes": 77454,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_bg_a.png",
+      "kind": "texture",
+      "identity": "sh_score_bg_a",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_bg_a.png",
+      "sha256": "90661ddf4bc33b504467debd3259ffbbbbc2921bc19d4cf0bf2a2f88ec6a5fa1",
+      "bytes": 344669,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_bg_b.png",
+      "kind": "texture",
+      "identity": "sh_score_bg_b",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_bg_b.png",
+      "sha256": "c9d084bbc7ffa68bcdba456cf26e9b6301154aa5d32762ff33ebcb4c79bdf8ba",
+      "bytes": 326569,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_bg_c.png",
+      "kind": "texture",
+      "identity": "sh_score_bg_c",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_bg_c.png",
+      "sha256": "05be7ff48f7158d55848cce23612d315b62815e8f03b79f32775f5b8035b62c6",
+      "bytes": 346479,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_bg_s.png",
+      "kind": "texture",
+      "identity": "sh_score_bg_s",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_bg_s.png",
+      "sha256": "4b9822b0f33a880fdac42de420bd4d343a48113f0c9ed521d156c365b5cdedc7",
+      "bytes": 338043,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_bg_ss.png",
+      "kind": "texture",
+      "identity": "sh_score_bg_ss",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_bg_ss.png",
+      "sha256": "4b9822b0f33a880fdac42de420bd4d343a48113f0c9ed521d156c365b5cdedc7",
+      "bytes": 338043,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_bg_sss.png",
+      "kind": "texture",
+      "identity": "sh_score_bg_sss",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_bg_sss.png",
+      "sha256": "7e330098ef08da2e4da667ae35a0ae1b6bce9a8e3ae68bb50867c908919279a5",
+      "bytes": 344943,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_c.png",
+      "kind": "texture",
+      "identity": "sh_score_c",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_c.png",
+      "sha256": "a4214a134e9c7dd63c84e8bd8e9f0eddf3717c493cf5ca916575d76a3d3c8b12",
+      "bytes": 69229,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_s.png",
+      "kind": "texture",
+      "identity": "sh_score_s",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_s.png",
+      "sha256": "683943b6138742547e1bafdcd0654fb28cd926d0efd499785cada7a29d24dc88",
+      "bytes": 78010,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_ss.png",
+      "kind": "texture",
+      "identity": "sh_score_ss",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_ss.png",
+      "sha256": "cff9d2de47831af0af5e44f312787ad2c46d412eab74bb74046e027e0713dbfd",
+      "bytes": 73844,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_score_sss.png",
+      "kind": "texture",
+      "identity": "sh_score_sss",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_score_sss.png",
+      "sha256": "96dfec0f0a34c125435d1b269d4ee8c426eaf9d2a7cb72f445b160f03f0bd04b",
+      "bytes": 85886,
+      "width": 350,
+      "height": 500,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_title_a.png",
+      "kind": "texture",
+      "identity": "sh_title_a",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_title_a.png",
+      "sha256": "55e7d4a44d016038e4880202bddcf34fd7c6fa1d21adcaa1279a22a06ae021cb",
+      "bytes": 43700,
+      "width": 350,
+      "height": 150,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_title_b.png",
+      "kind": "texture",
+      "identity": "sh_title_b",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_title_b.png",
+      "sha256": "dc77549880ca78d301d6aabcc433ed3ae9b82fa8e05ea2124ae1b6226c9bdfcb",
+      "bytes": 42812,
+      "width": 350,
+      "height": 150,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_title_c.png",
+      "kind": "texture",
+      "identity": "sh_title_c",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_title_c.png",
+      "sha256": "d84494369b6020751aaebd311172c2a547cd8c5d09290c5cc777931151aff988",
+      "bytes": 43878,
+      "width": 350,
+      "height": 150,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_title_s.png",
+      "kind": "texture",
+      "identity": "sh_title_s",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_title_s.png",
+      "sha256": "93da65b136d2110179950bb81f95a0912ddd7425a6bf8a7c9e964fda059d08fe",
+      "bytes": 45121,
+      "width": 350,
+      "height": 150,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_title_ss.png",
+      "kind": "texture",
+      "identity": "sh_title_ss",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_title_ss.png",
+      "sha256": "93da65b136d2110179950bb81f95a0912ddd7425a6bf8a7c9e964fda059d08fe",
+      "bytes": 45121,
+      "width": 350,
+      "height": 150,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/sh_title_sss.png",
+      "kind": "texture",
+      "identity": "sh_title_sss",
+      "source_path": "wutheringwaves_charinfo/texture2d/sh_title_sss.png",
+      "sha256": "893066aa3ac260a0f067b87b78567b57489174289728f0b79ead0aaf4ae8f347",
+      "bytes": 44350,
+      "width": 350,
+      "height": 150,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/skill_bar.png",
+      "kind": "texture",
+      "identity": "skill_bar",
+      "source_path": "wutheringwaves_charinfo/texture2d/skill_bar.png",
+      "sha256": "dafee09653eeed9b460dfe7e64cf3c0bce57ce83c0199fceb10e46543acb5fb6",
+      "bytes": 2692,
+      "width": 1200,
+      "height": 150,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/skill_bg.png",
+      "kind": "texture",
+      "identity": "skill_bg",
+      "source_path": "wutheringwaves_charinfo/texture2d/skill_bg.png",
+      "sha256": "9518b699507ade33c11b1d0710be778288ae80904062d7aad08cd9fd8bc900eb",
+      "bytes": 11840,
+      "width": 400,
+      "height": 200,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/title_bar.png",
+      "kind": "texture",
+      "identity": "title_bar",
+      "source_path": "wutheringwaves_charinfo/texture2d/title_bar.png",
+      "sha256": "7d83abf537c66357d7763ad188bd83ecb2e0ea1059b21cf5188e2ea5e0d0f532",
+      "bytes": 12844,
+      "width": 1000,
+      "height": 200,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/weapon_bg.png",
+      "kind": "texture",
+      "identity": "weapon_bg",
+      "source_path": "wutheringwaves_charinfo/texture2d/weapon_bg.png",
+      "sha256": "746a6e75da8dba202f6b666a5f01d0620c984acac291826608153fb4dddcfc15",
+      "bytes": 9525,
+      "width": 600,
+      "height": 300,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/weapon_icon_bg_3.png",
+      "kind": "texture",
+      "identity": "weapon_icon_bg_3",
+      "source_path": "wutheringwaves_charinfo/texture2d/weapon_icon_bg_3.png",
+      "sha256": "70dc714a7e1918d894a81342ce463cc09f4669672a7c0170bbcf09d939495889",
+      "bytes": 12614,
+      "width": 140,
+      "height": 140,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/weapon_icon_bg_4.png",
+      "kind": "texture",
+      "identity": "weapon_icon_bg_4",
+      "source_path": "wutheringwaves_charinfo/texture2d/weapon_icon_bg_4.png",
+      "sha256": "a051bc49e8624487f6153effd76d0108f381c49dbef8f91e3515ebd665669dc3",
+      "bytes": 12599,
+      "width": 140,
+      "height": 140,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/weapon_icon_bg_5.png",
+      "kind": "texture",
+      "identity": "weapon_icon_bg_5",
+      "source_path": "wutheringwaves_charinfo/texture2d/weapon_icon_bg_5.png",
+      "sha256": "4875e90b22836a8dbdd6e10d896d63a10b87c121ea0abe483f8832dcc51c1e8b",
+      "bytes": 12780,
+      "width": 140,
+      "height": 140,
+      "image_format": "png"
+    },
+    {
+      "path": "textures/xingxing.png",
+      "kind": "texture",
+      "identity": "xingxing",
+      "source_path": "wutheringwaves_charinfo/texture2d/xingxing.png",
+      "sha256": "129044ea6f96ad799ecc38d5aea80f91f3c8e7b4943a5735bf7b4955e0c7dab5",
+      "bytes": 16887,
+      "width": 134,
+      "height": 146,
+      "image_format": "png"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "utils/image.py",
+      "sha256": "4a4df5121f2ba61189a48e972c1a2b6ffa3a314c88914c0240d024aed17b9b48"
+    },
+    {
+      "path": "utils/texture2d/attribute/attr_simple_冷凝.png",
+      "sha256": "4bb4ded938e3e43e77117af35d7d53a5f86462b34805a1fd26d0a4aacc4ecacb"
+    },
+    {
+      "path": "utils/texture2d/attribute/attr_simple_导电.png",
+      "sha256": "63e729de92c7b7754227cc9ba504ffb698fc09171b6933f1ed771798d7dcf08d"
+    },
+    {
+      "path": "utils/texture2d/attribute/attr_simple_气动.png",
+      "sha256": "c503905b1c4c883b32be9577428bb5b05e6c3a378b3d3ac27f1219022bf9d740"
+    },
+    {
+      "path": "utils/texture2d/attribute/attr_simple_湮灭.png",
+      "sha256": "efd4217f1bd83dc5d6d404222fa475ad93a6ac88f93f79a7bd85192a6d242326"
+    },
+    {
+      "path": "utils/texture2d/attribute/attr_simple_热熔.png",
+      "sha256": "e262ae7486f6eea087ef2dcfa688e6754b7c6eba4ae04b427d5187e41b6152b6"
+    },
+    {
+      "path": "utils/texture2d/attribute/attr_simple_物理.png",
+      "sha256": "a6cee8f274e7dcfdeb539a4938da1ab36fd7fbc6e5e4dd1d6ef61a5e601d0f3c"
+    },
+    {
+      "path": "utils/texture2d/attribute/attr_simple_衍射.png",
+      "sha256": "5e2106b96eca5c919c3a72e9a427074430ce555605fa95a8208f545d88ea72c1"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_不绝余音.png",
+      "sha256": "b2ce6ec73edbc7b0d9d37fd8c6e322fc717ac1c3e3a4837057a01213885ec654"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_冥途夜行之灯.png",
+      "sha256": "aaad69d2642f95cd48a3734e4d1690c61f052b829a84ea8682056a615ddf3b73"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_凌冽决断之心.png",
+      "sha256": "67fa7e44d4272bf797f152486f2a56c4f07495d200e18e203a6b641f9761e6d8"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_凝夜白霜.png",
+      "sha256": "e8172ba64902d9283ef278e9ad149863019e7a48f8ecb6b08fb3ad2a3736606e"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_剪心辑梦之影.png",
+      "sha256": "779b42f20b18568225cb0a269a167fba97f3a611b16d822eed3181b3248d0135"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_听唤语义之愿.png",
+      "sha256": "4e0290caa3b5be81538f04d7fb904eb1703447d516f3148392c2ef6e8d6428a8"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_命理崩毁之弦.png",
+      "sha256": "43ac7a414fe9737b7880b92f5039c8aac5c5ec0431857b3ab746ca33036a08cd"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_啸谷长风.png",
+      "sha256": "469a8a1dabad30c51df62170199f5762377df80200d44222216ca553b8f61170"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_失序彼岸之梦.png",
+      "sha256": "a1d20960233222ffa8ccc514ad08bed6de650263f45a9a1871399026aa776936"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_奔狼燎原之焰.png",
+      "sha256": "be8c4de4c3737bf400b6efcc6654e7a99d8848183ee4851e1f3d87ad373d6a4b"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_幽夜隐匿之帷.png",
+      "sha256": "28984359bb628eaaaef2c8f9f350256cba9662c12a842dcba0428cb40e5d9501"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_彻空冥雷.png",
+      "sha256": "5b0cd0340e76ce341fa526ba379eff03de067e0fc1d22bcb84e2e7d0f769e943"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_心怀明日之誓.png",
+      "sha256": "c9736b1c4ca3f1cce07be4063c3aafa05c237ef4ddda8f80e29c11611a6e3612"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_息界同调之律.png",
+      "sha256": "3589ed4fa59ade6031d513756440e27c4ea8169e818ea3aedf97bdbaf0786611"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_愿戴荣光之旅.png",
+      "sha256": "4abda3270f398defc58e59280a0b37a0a97e0f0e519086dca5345fb90c840b91"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_斑驳粉饰之沫.png",
+      "sha256": "cd861888c09822977c5f3f0dfb77c0271a098db41ce7c10b15f6a07be5e27688"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_无惧浪涛之勇.png",
+      "sha256": "644bec2c14b23a05f4bb31b6c06f4829eeb8185e5e71dd3c019bf5d1d7737844"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_星构寻辉之环.png",
+      "sha256": "e97a4e44d62d6f380f0d6288737c7eda6c25cd7ae1cbf7e27d9f82dc801b8061"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_此间永驻之光.png",
+      "sha256": "1d43e09cd0287ff33c54876efa33820edc30ba7d0697b54668bf37993a103ade"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_沉日劫明.png",
+      "sha256": "a7b34ecbf776f651cb4c6493d098ece9c8efd227b86d8019f29cb7c254e9dace"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_流云逝尽之空.png",
+      "sha256": "4f1c9f718de9b107b5e1e2349512690a3f9dbcdc3b8c09485f2c668dc68300e1"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_流金溯真之式.png",
+      "sha256": "d9ef53c6f3ef842a341ef4738aedcb00d24ce3858d0cb3b201fb3e06a1b41fbd"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_浮星祛暗.png",
+      "sha256": "ccf4b28552c9184458e070040a0692703e2d0647515c6e8c2120e66b4aa3d54f"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_清邪荡煞之心.png",
+      "sha256": "5cd5597b5887574c1da885d65a0190b571d1c7fcdf9ad52449cc997a39bf4c1e"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_焚羽猎魔之影.png",
+      "sha256": "02fd521bb40efc106da5dda36e029ddf1fc63692bbe2db22c8f30d814a14f1b4"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_熔山裂谷.png",
+      "sha256": "5441ef51588b22411cf5b7a945f7e23e7bd1ba7b992808ffb7fd6da1d200ec1e"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_碎梦亡鬼之魇.png",
+      "sha256": "5ea6a59e0a3a38bc3017182ed69dbbd5c6b11ccad57b1120bcdbdafcd9071d5b"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_羽落空尘之歌.png",
+      "sha256": "233ec1cf93299a1370bbe98baa2011886b9d162d90f7f99eef54c4335915a5c6"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_茜染怀想之花.png",
+      "sha256": "e71a49b6b6900b386ad33d8fe0fc8972273bbae123e68d4d17314fb7360acf99"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_荣斗铸锋之冠.png",
+      "sha256": "28e5c527c3ecc72ec50cbf853dd4ad50bc90cb247be0b671d89adfcf64dd0e64"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_血棘权欲之路.png",
+      "sha256": "08163f73674e174150e4834d0afd2e6142c3166004d6c12280f5777cb81d1209"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_衔梦照世之心.png",
+      "sha256": "44789c7a27dab10b7d84784eae10685e6f3d833cb01bc5849006c63d408fe640"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_轻云出月.png",
+      "sha256": "502b6570f03b89752fc1132c8d939e63b51bf7eacd5c5dbeaeff80f225b03945"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_逆光跃彩之约.png",
+      "sha256": "f9391e60c5345c68e4f3e6d4d61e991b72a7a312ba1d7e27f658385b07c7e32e"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_镜影流电之瞬.png",
+      "sha256": "3cf677f69c7f06cd2ca10fab93d69ce43450a8dd136a08ff0d0f89985bb17be9"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_长路启航之星.png",
+      "sha256": "20cee09c2f65ce5bbb9e563d4156f2520d3443048a2b6fb90467ab3457dbe31f"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_隐世回光.png",
+      "sha256": "d41b9c1878908fd4e194cdce1695063b0d1bcce65ff9afc30c6cfdb883d9445d"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_雪落无声之愿.png",
+      "sha256": "888680614efbe959d7bf903bcf4438c65f38023135cba478fab256adf157cdc8"
+    },
+    {
+      "path": "utils/texture2d/attribute_effect/attr_高天共奏之曲.png",
+      "sha256": "0d2c2616ea9da822889464ed109bc002dc07b9b6bafb390ed1992218d02b4903"
+    },
+    {
+      "path": "utils/texture2d/weapon_type/weapon_type_佩枪.png",
+      "sha256": "c222110e4a3bb4087c2a72c4253e7009e4577f5ee43676bf1f19e4edbc0896ab"
+    },
+    {
+      "path": "utils/texture2d/weapon_type/weapon_type_臂铠.png",
+      "sha256": "519add0244580b7ede2fed4fa3e7598406c389def0edb3fb14e854102177ae8a"
+    },
+    {
+      "path": "utils/texture2d/weapon_type/weapon_type_迅刀.png",
+      "sha256": "6d5a7b84c227002a87b52de7076245aa10639bc89252ac2c19d88060bde6a9ad"
+    },
+    {
+      "path": "utils/texture2d/weapon_type/weapon_type_长刃.png",
+      "sha256": "20f91ce9dd95df2174806efc3ebba82b52bc3e91557ab9dd4f9f2fc8f06c6af4"
+    },
+    {
+      "path": "utils/texture2d/weapon_type/weapon_type_音感仪.png",
+      "sha256": "1067a0c42586ef0f8856bbf0dfe533b2da627f04835e9a0b6c16cd5ad2e46c8a"
+    },
+    {
+      "path": "wutheringwaves_charinfo/char_detail_renderer.py",
+      "sha256": "0870d9bdebf7213c4e6274dd56baa13b2b0be8b4b31981a4217ff2e43609cfd7"
+    },
+    {
+      "path": "wutheringwaves_charinfo/draw_char_card.py",
+      "sha256": "2c0916e7e966914145a3444e488958b4f2e55f17341f17cae7f7794dd3e7682a"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/abs.png",
+      "sha256": "7446f769ae990cd24a898b999549135989645164fc0a3de976729bc404a078e2"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/avatar_mask.png",
+      "sha256": "44d63b210f7c54188ddffa10fe382f9b9d715e6c48495ab5a142153b640bb0a0"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/avatar_ring.png",
+      "sha256": "f3ffa553666cd0d03536cbaf1ec03040131b625bc980e3b2ffe72445694f892d"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/banner1.png",
+      "sha256": "b6762ed32ea2c73f508f661736498dc7b0f92329913c947b6a7c61cbcbbe7f9e"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/banner2.png",
+      "sha256": "ffaf35837841858770c61917895db6eeb9f0fa3f92ca6b1883260c1c54050488"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/banner3.png",
+      "sha256": "4420e8910575ae188501f5219723ffc8ba480b109a8ad52852860ea037881ded"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/banner4.png",
+      "sha256": "5bebb18e5d529cc32b18e79f25badffba7ba8c4de8958643cc15822f39dffdb1"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/base_info_bg.png",
+      "sha256": "829c0d68e116a9f2f6ee496a46744ea3a30ed9cff435a3237ec4b97c0e9f20c3"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/char.png",
+      "sha256": "5c8de5206f062b4425c758ce1dd05e09030199c769874ca139c4a73f59941c89"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/char_fg.png",
+      "sha256": "d868ddb0edecd87d24176e7da306b161821b16c5c89a6659480415b3a0960a5b"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/char_mask.png",
+      "sha256": "e00a80fcf3c62a2f272508f4937f37e1540fe75dc5c6d798df8f182a02737de0"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/damage_bar1.png",
+      "sha256": "b124adb3db3a85b8507741eac4aaac3263e75c43bdd2f97e89a509387f3b4ffe"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/damage_bar2.png",
+      "sha256": "990144e8d05cba465fb43cda1d452c3f9bec4c72558b6ccb9798d20d529c6e46"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/mz_bg.png",
+      "sha256": "6b9192d433d4708cca56fcf1623da878d59f55470133e03dfd23c8b6b48c3177"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/ph_0.png",
+      "sha256": "57f323d5086f80204d11817a4d566be76df93ae2e4702345c1912b9f8b8346f6"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/ph_1.png",
+      "sha256": "f04dce4f40bcdae8a72e5f256174bb64c831636c313a7d4fe5cd25f937d3d4bc"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/promote_icon.png",
+      "sha256": "5c74edef46f4a92bc0c4c8944e5ef4d072205cf3326938110eda89739d5f99d2"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/prop_bar.png",
+      "sha256": "6ead8b4feff613f2f02152115bc4d62be973dd7e8e92029999a510f4d5c70b80"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/prop_bg.png",
+      "sha256": "a342c926a2e9c8ac57802f3e7e7a99a08d958d64909fe7a3efae1212938701f9"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_a.png",
+      "sha256": "d1654e7d6414d009a4095623585456d3dca6bdf19a96c7d916bbbc42f216ba70"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_b.png",
+      "sha256": "e0514e2bb8561b46d97284db5a2445b3ab192ee596180c2d8100f290351d208a"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_bar.png",
+      "sha256": "5b9a1a65285a00a6ff4aaeccc8e5427193e96cd090434ea1a445977ae4785df5"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_c.png",
+      "sha256": "bf37e49b8cd65b9b48aa991a2f4343d1dfaf3434e81d94fa9bf81fdeea000948"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_char_bg.png",
+      "sha256": "74f3894a6572e778d993ce5de19fc583b8a006e4b8dcb1e823b8dd31c5ce3b3a"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_no.png",
+      "sha256": "14020bbe905dab8ac7f290876eabcde54a53a42f2c01873c54cf4739d36ceaa5"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_s.png",
+      "sha256": "9c6627ec6322653a7c1d700c7aa0d2496b6ca40a2a65f36cb5bec3499693fb5e"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_ss.png",
+      "sha256": "9f51904538f7477798f4e729621de21a037d2688637e9e92e5a84dca83894667"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_sss.png",
+      "sha256": "d0b417fe92e6ed980c65b5cf95e35c8f4f9f8893735085f72a787ebbb7eb96d0"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/refresh_yes.png",
+      "sha256": "ec1277ce6a8cd152002e7db2339dd818d38fea5804f94ed6ce55a2bb0e58f06d"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_bg.png",
+      "sha256": "3546684feb2f17e02b0cf4f43d63da499a19d7d114372ead0eee0c019e4d610a"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_a.png",
+      "sha256": "e2a196d6e946c0e1314f4b3ba9f083624ad34c1a5c44d772f57fad7d935cdf2d"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_b.png",
+      "sha256": "9403b59b5806eb722a4ec94764eb1ab00da5f95e371affc0f02de070bc68f98f"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_bg_a.png",
+      "sha256": "90661ddf4bc33b504467debd3259ffbbbbc2921bc19d4cf0bf2a2f88ec6a5fa1"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_bg_b.png",
+      "sha256": "c9d084bbc7ffa68bcdba456cf26e9b6301154aa5d32762ff33ebcb4c79bdf8ba"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_bg_c.png",
+      "sha256": "05be7ff48f7158d55848cce23612d315b62815e8f03b79f32775f5b8035b62c6"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_bg_s.png",
+      "sha256": "4b9822b0f33a880fdac42de420bd4d343a48113f0c9ed521d156c365b5cdedc7"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_bg_ss.png",
+      "sha256": "4b9822b0f33a880fdac42de420bd4d343a48113f0c9ed521d156c365b5cdedc7"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_bg_sss.png",
+      "sha256": "7e330098ef08da2e4da667ae35a0ae1b6bce9a8e3ae68bb50867c908919279a5"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_c.png",
+      "sha256": "a4214a134e9c7dd63c84e8bd8e9f0eddf3717c493cf5ca916575d76a3d3c8b12"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_s.png",
+      "sha256": "683943b6138742547e1bafdcd0654fb28cd926d0efd499785cada7a29d24dc88"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_ss.png",
+      "sha256": "cff9d2de47831af0af5e44f312787ad2c46d412eab74bb74046e027e0713dbfd"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_score_sss.png",
+      "sha256": "96dfec0f0a34c125435d1b269d4ee8c426eaf9d2a7cb72f445b160f03f0bd04b"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_title_a.png",
+      "sha256": "55e7d4a44d016038e4880202bddcf34fd7c6fa1d21adcaa1279a22a06ae021cb"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_title_b.png",
+      "sha256": "dc77549880ca78d301d6aabcc433ed3ae9b82fa8e05ea2124ae1b6226c9bdfcb"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_title_c.png",
+      "sha256": "d84494369b6020751aaebd311172c2a547cd8c5d09290c5cc777931151aff988"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_title_s.png",
+      "sha256": "93da65b136d2110179950bb81f95a0912ddd7425a6bf8a7c9e964fda059d08fe"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_title_ss.png",
+      "sha256": "93da65b136d2110179950bb81f95a0912ddd7425a6bf8a7c9e964fda059d08fe"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/sh_title_sss.png",
+      "sha256": "893066aa3ac260a0f067b87b78567b57489174289728f0b79ead0aaf4ae8f347"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/skill_bar.png",
+      "sha256": "dafee09653eeed9b460dfe7e64cf3c0bce57ce83c0199fceb10e46543acb5fb6"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/skill_bg.png",
+      "sha256": "9518b699507ade33c11b1d0710be778288ae80904062d7aad08cd9fd8bc900eb"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/title_bar.png",
+      "sha256": "7d83abf537c66357d7763ad188bd83ecb2e0ea1059b21cf5188e2ea5e0d0f532"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/weapon_bg.png",
+      "sha256": "746a6e75da8dba202f6b666a5f01d0620c984acac291826608153fb4dddcfc15"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/weapon_icon_bg_3.png",
+      "sha256": "70dc714a7e1918d894a81342ce463cc09f4669672a7c0170bbcf09d939495889"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/weapon_icon_bg_4.png",
+      "sha256": "a051bc49e8624487f6153effd76d0108f381c49dbef8f91e3515ebd665669dc3"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/weapon_icon_bg_5.png",
+      "sha256": "4875e90b22836a8dbdd6e10d896d63a10b87c121ea0abe483f8832dcc51c1e8b"
+    },
+    {
+      "path": "wutheringwaves_charinfo/texture2d/xingxing.png",
+      "sha256": "129044ea6f96ad799ecc38d5aea80f91f3c8e7b4943a5735bf7b4955e0c7dab5"
+    }
+  ],
+  "source_digest_sha256": "ee5af397afa84e4c88b34b372dbb747abaf78508fcc0b858fc6e20bd68c69b35"
+}

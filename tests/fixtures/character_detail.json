@@ -1,0 +1,28 @@
+{
+  "role": {"roleId":1304,"level":90,"roleName":"今汐","starLevel":5,"attributeId":5,"attributeName":"衍射","weaponTypeId":1,"weaponTypeName":"长刃","breach":6,"chainUnlockNum":0,"futureField":{"keep":true}},
+  "level":90,
+  "chainList":[
+    {"order":1,"unlocked":false,"name":"浮光","description":null},
+    {"order":2,"unlocked":false,"name":"凝辉"},
+    {"order":3,"unlocked":false,"name":"临霄"},
+    {"order":4,"unlocked":false,"name":"惊龙"},
+    {"order":5,"unlocked":false,"name":"归川"},
+    {"order":6,"unlocked":false,"name":"乘岁"}
+  ],
+  "weaponData":{"weapon":{"weaponId":21010026,"weaponName":"时和岁稔","weaponType":1,"weaponStarLevel":5,"weaponEffectName":"天恩如雨","effectDescription":"保留接口扩展字段"},"level":90,"breach":6,"resonLevel":1},
+  "phantomData":{"cost":4,"equipPhantomList":[{
+    "phantomProp":{"phantomPropId":6000005,"phantomId":1000005,"name":"角","quality":5,"cost":4,"skillDescription":null},
+    "cost":4,"quality":5,"level":25,
+    "fetterDetail":{"groupId":5,"name":"浮星祛暗","num":5},
+    "mainProps":[{"attributeName":"暴击","attributeValue":"22%"},{"attributeName":"攻击","attributeValue":"150"}],
+    "subProps":[{"attributeName":"暴击伤害","attributeValue":"21%"},{"attributeName":"共鸣效率","attributeValue":"11.6%"}]
+  },null]},
+  "skillList":[
+    {"skill":{"id":130401,"type":"常态攻击","name":"浮光霁寒","description":""},"level":10},
+    {"skill":{"id":130402,"type":"共鸣技能","name":"流光夕影","description":""},"level":10},
+    {"skill":{"id":130403,"type":"共鸣回路","name":"万物一心","description":""},"level":10},
+    {"skill":{"id":130404,"type":"共鸣解放","name":"移岁诛邪","description":""},"level":10},
+    {"skill":{"id":130405,"type":"变奏技能","name":"蟠龙清辉","description":""},"level":10}
+  ],
+  "futureTopLevel":{"keep":"yes"}
+}

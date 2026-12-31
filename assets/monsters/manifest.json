@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "source_revision": "ff7ce3dd5f2600865ee35e2a10f1a1088045ac3f",
+  "source_relative_path": "utils/map/detail_json/monster_dict.json",
+  "source_sha256": "de964758ab021a53ba9a54040f351503de5bc30db2bb823b194d4fa472b3f678",
+  "sha256": "de964758ab021a53ba9a54040f351503de5bc30db2bb823b194d4fa472b3f678",
+  "bytes": 47011,
+  "count": 221,
+  "attribute_memberships": 232,
+  "echo_catalog_sha256": "6f72ba0a7af522782bedf562b0c4e8d1126c42fbebd7ede1a04d88656a423063",
+  "rarity_counts": {
+    "1": 104,
+    "2": 76,
+    "3": 27,
+    "4": 14
+  },
+  "attribute_counts": {
+    "0": 26,
+    "1": 27,
+    "2": 36,
+    "3": 29,
+    "4": 37,
+    "5": 36,
+    "6": 41
+  },
+  "echo_counts": {
+    "mapped": 177,
+    "none": 44
+  }
+}

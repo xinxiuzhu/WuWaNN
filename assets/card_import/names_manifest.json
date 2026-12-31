@@ -1,0 +1,888 @@
+{
+  "copyright": "Game names/text copyright Kuro Games; only names for the existing local catalog are included.",
+  "echo_join": "Existing local catalog Chinese names transformed with ICU Hans-Hant solely as lookup candidates; accepted only exact official zh-Hant MonsterInfo Name matches with consistent en/ja/ko labels. Missing or ambiguous labels remain absent.",
+  "format_version": 1,
+  "sha256": "2ad3672c2cc1cf79e8b013f124e790f77665c02adaf986345cd0d9c83ac9b9b8",
+  "source": "https://github.com/Arikatsu/WutheringWaves_Data",
+  "source_keys": {
+    "characters": {
+      "1102": "RoleInfo_1102_Name",
+      "1103": "RoleInfo_1103_Name",
+      "1104": "RoleInfo_1104_Name",
+      "1105": "RoleInfo_1105_Name",
+      "1106": "RoleInfo_1106_Name",
+      "1107": "RoleInfo_1107_Name",
+      "1108": "RoleInfo_1108_Name",
+      "1109": "RoleInfo_1109_Name",
+      "1110": "RoleInfo_1110_Name",
+      "1202": "RoleInfo_1202_Name",
+      "1203": "RoleInfo_1203_Name",
+      "1204": "RoleInfo_1204_Name",
+      "1205": "RoleInfo_1205_Name",
+      "1206": "RoleInfo_1206_Name",
+      "1207": "RoleInfo_1207_Name",
+      "1208": "RoleInfo_1208_Name",
+      "1209": "RoleInfo_1209_Name",
+      "1210": "RoleInfo_1210_Name",
+      "1211": "RoleInfo_1211_Name",
+      "1212": "RoleInfo_1212_Name",
+      "1213": "RoleInfo_1213_Name",
+      "1301": "RoleInfo_1301_Name",
+      "1302": "RoleInfo_1302_Name",
+      "1303": "RoleInfo_1303_Name",
+      "1304": "RoleInfo_1304_Name",
+      "1305": "RoleInfo_1305_Name",
+      "1306": "RoleInfo_1306_Name",
+      "1307": "RoleInfo_1307_Name",
+      "1308": "RoleInfo_1308_Name",
+      "1309": "RoleInfo_1309_Name",
+      "1310": "RoleInfo_1310_Name",
+      "1311": "RoleInfo_1311_Name",
+      "1312": "RoleInfo_1312_Name",
+      "1402": "RoleInfo_1402_Name",
+      "1403": "RoleInfo_1403_Name",
+      "1404": "RoleInfo_1404_Name",
+      "1405": "RoleInfo_1405_Name",
+      "1406": "RoleInfo_1406_Name",
+      "1407": "RoleInfo_1407_Name",
+      "1408": "RoleInfo_1408_Name",
+      "1409": "RoleInfo_1409_Name",
+      "1410": "RoleInfo_1410_Name",
+      "1411": "RoleInfo_1411_Name",
+      "1412": "RoleInfo_1412_Name",
+      "1413": "RoleInfo_1413_Name",
+      "1501": "RoleInfo_1501_Name",
+      "1502": "RoleInfo_1502_Name",
+      "1503": "RoleInfo_1503_Name",
+      "1504": "RoleInfo_1504_Name",
+      "1505": "RoleInfo_1505_Name",
+      "1506": "RoleInfo_1506_Name",
+      "1507": "RoleInfo_1507_Name",
+      "1508": "RoleInfo_1508_Name",
+      "1509": "RoleInfo_1509_Name",
+      "1510": "RoleInfo_1510_Name",
+      "1511": "RoleInfo_1511_Name",
+      "1512": "RoleInfo_1512_Name",
+      "1513": "RoleInfo_1513_Name",
+      "1601": "RoleInfo_1601_Name",
+      "1602": "RoleInfo_1602_Name",
+      "1603": "RoleInfo_1603_Name",
+      "1604": "RoleInfo_1604_Name",
+      "1605": "RoleInfo_1605_Name",
+      "1606": "RoleInfo_1606_Name",
+      "1607": "RoleInfo_1607_Name",
+      "1608": "RoleInfo_1608_Name",
+      "1610": "RoleInfo_1610_Name"
+    },
+    "echoes": {
+      "390070051": [
+        "MonsterInfo_310000010_Name"
+      ],
+      "390070052": [
+        "MonsterInfo_310000020_Name"
+      ],
+      "390070053": [
+        "MonsterInfo_310000030_Name"
+      ],
+      "390070064": [
+        "MonsterInfo_310000060_Name"
+      ],
+      "390070065": [
+        "MonsterInfo_310000070_Name"
+      ],
+      "390070066": [
+        "MonsterInfo_310000080_Name"
+      ],
+      "390070067": [
+        "MonsterInfo_310000090_Name"
+      ],
+      "390070068": [
+        "MonsterInfo_310000100_Name"
+      ],
+      "390070069": [
+        "MonsterInfo_310000110_Name"
+      ],
+      "390070070": [
+        "MonsterInfo_310000040_Name"
+      ],
+      "390070071": [
+        "MonsterInfo_310000050_Name"
+      ],
+      "390070074": [
+        "MonsterInfo_310000180_Name"
+      ],
+      "390070075": [
+        "MonsterInfo_310000190_Name"
+      ],
+      "390070076": [
+        "MonsterInfo_310000120_Name"
+      ],
+      "390070077": [
+        "MonsterInfo_310000200_Name"
+      ],
+      "390070078": [
+        "MonsterInfo_310000210_Name"
+      ],
+      "390070079": [
+        "MonsterInfo_310000220_Name"
+      ],
+      "390070100": [
+        "MonsterInfo_310000280_Name"
+      ],
+      "390070105": [
+        "MonsterInfo_310000270_Name"
+      ],
+      "390077004": [
+        "MonsterInfo_320000020_Name"
+      ],
+      "390077005": [
+        "MonsterInfo_320000030_Name"
+      ],
+      "390077012": [
+        "MonsterInfo_310000150_Name"
+      ],
+      "390077013": [
+        "MonsterInfo_310000140_Name"
+      ],
+      "390077016": [
+        "MonsterInfo_310000160_Name"
+      ],
+      "390077017": [
+        "MonsterInfo_310000170_Name"
+      ],
+      "390077021": [
+        "MonsterInfo_320000010_Name"
+      ],
+      "390077022": [
+        "MonsterInfo_320000040_Name"
+      ],
+      "390077023": [
+        "MonsterInfo_320000050_Name"
+      ],
+      "390077024": [
+        "MonsterInfo_320000060_Name"
+      ],
+      "390077025": [
+        "MonsterInfo_320000070_Name"
+      ],
+      "390077028": [
+        "MonsterInfo_320000080_Name"
+      ],
+      "390077029": [
+        "MonsterInfo_320000090_Name"
+      ],
+      "390077033": [
+        "MonsterInfo_320000100_Name"
+      ],
+      "390077038": [
+        "MonsterInfo_320000120_Name"
+      ],
+      "390080003": [
+        "MonsterInfo_340000080_Name"
+      ],
+      "390080005": [
+        "MonsterInfo_340000020_Name"
+      ],
+      "390080007": [
+        "MonsterInfo_330000020_Name"
+      ],
+      "6000038": [
+        "MonsterInfo_310000251_Name"
+      ],
+      "6000039": [
+        "MonsterInfo_330000010_Name"
+      ],
+      "6000040": [
+        "MonsterInfo_320000111_Name"
+      ],
+      "6000041": [
+        "MonsterInfo_310000260_Name"
+      ],
+      "6000042": [
+        "MonsterInfo_340000010_Name"
+      ],
+      "6000043": [
+        "MonsterInfo_330000050_Name"
+      ],
+      "6000044": [
+        "MonsterInfo_330000040_Name"
+      ],
+      "6000045": [
+        "MonsterInfo_330000060_Name"
+      ],
+      "6000046": [
+        "MonsterInfo_320000130_Name"
+      ],
+      "6000047": [
+        "MonsterInfo_310000130_Name"
+      ],
+      "6000048": [
+        "MonsterInfo_340000060_Name"
+      ],
+      "6000049": [
+        "MonsterInfo_320000180_Name"
+      ],
+      "6000050": [
+        "MonsterInfo_310000330_Name"
+      ],
+      "6000051": [
+        "MonsterInfo_310000340_Name"
+      ],
+      "6000052": [
+        "MonsterInfo_330000030_Name"
+      ],
+      "6000053": [
+        "MonsterInfo_340000070_Name"
+      ],
+      "6000054": [
+        "MonsterInfo_310000350_Name"
+      ],
+      "6000055": [
+        "MonsterInfo_310000360_Name"
+      ],
+      "6000056": [
+        "MonsterInfo_320000190_Name"
+      ],
+      "6000057": [
+        "MonsterInfo_320000200_Name"
+      ],
+      "6000058": [
+        "MonsterInfo_320000210_Name"
+      ],
+      "6000059": [
+        "MonsterInfo_340000090_Name"
+      ],
+      "6000060": [
+        "MonsterInfo_330000070_Name"
+      ],
+      "6000061": [
+        "MonsterInfo_310000370_Name"
+      ],
+      "6000062": [
+        "MonsterInfo_310000380_Name"
+      ],
+      "6000063": [
+        "MonsterInfo_310000390_Name"
+      ],
+      "6000064": [
+        "MonsterInfo_310000400_Name"
+      ],
+      "6000065": [
+        "MonsterInfo_310000410_Name"
+      ],
+      "6000066": [
+        "MonsterInfo_310000420_Name"
+      ],
+      "6000067": [
+        "MonsterInfo_310000430_Name"
+      ],
+      "6000068": [
+        "MonsterInfo_310000440_Name"
+      ],
+      "6000069": [
+        "MonsterInfo_310000450_Name"
+      ],
+      "6000070": [
+        "MonsterInfo_310000460_Name"
+      ],
+      "6000071": [
+        "MonsterInfo_310000470_Name"
+      ],
+      "6000072": [
+        "MonsterInfo_310000480_Name"
+      ],
+      "6000073": [
+        "MonsterInfo_320000220_Name"
+      ],
+      "6000074": [
+        "MonsterInfo_320000230_Name"
+      ],
+      "6000075": [
+        "MonsterInfo_320000240_Name"
+      ],
+      "6000076": [
+        "MonsterInfo_320000250_Name"
+      ],
+      "6000077": [
+        "MonsterInfo_320000260_Name"
+      ],
+      "6000078": [
+        "MonsterInfo_320000270_Name"
+      ],
+      "6000079": [
+        "MonsterInfo_320000280_Name"
+      ],
+      "6000080": [
+        "MonsterInfo_320000291_Name"
+      ],
+      "6000081": [
+        "MonsterInfo_320000300_Name"
+      ],
+      "6000082": [
+        "MonsterInfo_330000110_Name"
+      ],
+      "6000083": [
+        "MonsterInfo_330000120_Name"
+      ],
+      "6000084": [
+        "MonsterInfo_330000130_Name"
+      ],
+      "6000085": [
+        "MonsterInfo_340000100_Name",
+        "MonsterInfo_340000190_Name"
+      ],
+      "6000086": [
+        "MonsterInfo_330000140_Name"
+      ],
+      "6000087": [
+        "MonsterInfo_330000150_Name"
+      ],
+      "6000088": [
+        "MonsterInfo_330000160_Name"
+      ],
+      "6000089": [
+        "MonsterInfo_330000170_Name"
+      ],
+      "6000090": [
+        "MonsterInfo_330000180_Name"
+      ],
+      "6000091": [
+        "MonsterInfo_330000190_Name"
+      ],
+      "6000092": [
+        "MonsterInfo_330000200_Name"
+      ],
+      "6000093": [
+        "MonsterInfo_310000490_Name"
+      ],
+      "6000094": [
+        "MonsterInfo_310000500_Name"
+      ],
+      "6000095": [
+        "MonsterInfo_310000510_Name"
+      ],
+      "6000096": [
+        "MonsterInfo_320000310_Name"
+      ],
+      "6000097": [
+        "MonsterInfo_320000320_Name"
+      ],
+      "6000098": [
+        "MonsterInfo_310000520_Name"
+      ],
+      "6000099": [
+        "MonsterInfo_310000530_Name"
+      ],
+      "6000100": [
+        "MonsterInfo_310000540_Name"
+      ],
+      "6000101": [
+        "MonsterInfo_310000550_Name"
+      ],
+      "6000102": [
+        "MonsterInfo_310000560_Name"
+      ],
+      "6000103": [
+        "MonsterInfo_310000570_Name"
+      ],
+      "6000104": [
+        "MonsterInfo_320000330_Name"
+      ],
+      "6000105": [
+        "MonsterInfo_340000130_Name"
+      ],
+      "6000107": [
+        "MonsterInfo_310000580_Name"
+      ],
+      "6000108": [
+        "MonsterInfo_310000590_Name"
+      ],
+      "6000109": [
+        "MonsterInfo_310000600_Name"
+      ],
+      "6000110": [
+        "MonsterInfo_310000610_Name"
+      ],
+      "6000111": [
+        "MonsterInfo_320000350_Name"
+      ],
+      "6000112": [
+        "MonsterInfo_320000340_Name"
+      ],
+      "6000113": [
+        "MonsterInfo_340000110_Name"
+      ],
+      "6000114": [
+        "MonsterInfo_340000140_Name"
+      ],
+      "6000115": [
+        "MonsterInfo_340000160_Name"
+      ],
+      "6000117": [
+        "MonsterInfo_310000630_Name"
+      ],
+      "6000118": [
+        "MonsterInfo_310000640_Name"
+      ],
+      "6000119": [
+        "MonsterInfo_320000430_Name"
+      ],
+      "6000120": [
+        "MonsterInfo_320000440_Name"
+      ],
+      "6000121": [
+        "MonsterInfo_340000170_Name"
+      ],
+      "6000160": [
+        "MonsterInfo_340000180_Name"
+      ],
+      "6000161": [
+        "MonsterInfo_320000450_Name"
+      ],
+      "6000162": [
+        "MonsterInfo_320000460_Name"
+      ],
+      "6000163": [
+        "MonsterInfo_310000650_Name"
+      ],
+      "6000164": [
+        "MonsterInfo_310000660_Name"
+      ],
+      "6000165": [
+        "MonsterInfo_310000670_Name"
+      ],
+      "6000166": [
+        "MonsterInfo_310000680_Name"
+      ],
+      "6000168": [
+        "MonsterInfo_320000470_Name"
+      ],
+      "6000169": [
+        "MonsterInfo_310000720_Name"
+      ],
+      "6000170": [
+        "MonsterInfo_310000730_Name"
+      ],
+      "6000171": [
+        "MonsterInfo_310000750_Name"
+      ],
+      "6000172": [
+        "MonsterInfo_310000760_Name"
+      ],
+      "6000173": [
+        "MonsterInfo_320000480_Name"
+      ],
+      "6000174": [
+        "MonsterInfo_310000740_Name"
+      ],
+      "6000175": [
+        "MonsterInfo_310000770_Name"
+      ],
+      "6000176": [
+        "MonsterInfo_310000780_Name"
+      ],
+      "6000177": [
+        "MonsterInfo_310000790_Name"
+      ],
+      "6000178": [
+        "MonsterInfo_310000820_Name"
+      ],
+      "6000179": [
+        "MonsterInfo_320000490_Name"
+      ],
+      "6000180": [
+        "MonsterInfo_320000500_Name"
+      ],
+      "6000181": [
+        "MonsterInfo_320000510_Name"
+      ],
+      "6000182": [
+        "MonsterInfo_320000520_Name"
+      ],
+      "6000183": [
+        "MonsterInfo_320000530_Name"
+      ],
+      "6000184": [
+        "MonsterInfo_320000540_Name"
+      ],
+      "6000185": [
+        "MonsterInfo_320000550_Name"
+      ],
+      "6000186": [
+        "MonsterInfo_320000560_Name"
+      ],
+      "6000187": [
+        "MonsterInfo_320000570_Name"
+      ],
+      "6000188": [
+        "MonsterInfo_320000580_Name"
+      ],
+      "6000189": [
+        "MonsterInfo_340000210_Name"
+      ],
+      "6000190": [
+        "MonsterInfo_340000220_Name"
+      ],
+      "6000191": [
+        "MonsterInfo_340000250_Name"
+      ],
+      "6000192": [
+        "MonsterInfo_340000260_Name"
+      ],
+      "6000193": [
+        "MonsterInfo_320000590_Name"
+      ],
+      "6000194": [
+        "MonsterInfo_320000600_Name"
+      ],
+      "6000195": [
+        "MonsterInfo_320000610_Name"
+      ],
+      "6000196": [
+        "MonsterInfo_310000830_Name"
+      ],
+      "6000197": [
+        "MonsterInfo_310000840_Name"
+      ],
+      "6000198": [
+        "MonsterInfo_320000660_Name"
+      ],
+      "6000199": [
+        "MonsterInfo_340000270_Name"
+      ],
+      "6000200": [
+        "MonsterInfo_340000280_Name"
+      ],
+      "6000202": [
+        "MonsterInfo_310000900_Name"
+      ],
+      "6000203": [
+        "MonsterInfo_310000910_Name"
+      ],
+      "6000204": [
+        "MonsterInfo_310000920_Name"
+      ],
+      "6000205": [
+        "MonsterInfo_310000930_Name"
+      ],
+      "6000206": [
+        "MonsterInfo_310000940_Name"
+      ],
+      "6000207": [
+        "MonsterInfo_310000950_Name"
+      ],
+      "6000208": [
+        "MonsterInfo_310000960_Name"
+      ],
+      "6000209": [
+        "MonsterInfo_310000970_Name"
+      ],
+      "6000210": [
+        "MonsterInfo_310000980_Name"
+      ],
+      "6000211": [
+        "MonsterInfo_310000990_Name"
+      ],
+      "6000212": [
+        "MonsterInfo_310001000_Name"
+      ],
+      "6000213": [
+        "MonsterInfo_310001010_Name"
+      ],
+      "6000214": [
+        "MonsterInfo_310001020_Name"
+      ],
+      "6000215": [
+        "MonsterInfo_320000670_Name"
+      ],
+      "6000216": [
+        "MonsterInfo_320000680_Name"
+      ],
+      "6000217": [
+        "MonsterInfo_340000300_Name"
+      ],
+      "6000218": [
+        "MonsterInfo_340000310_Name"
+      ],
+      "6000219": [
+        "MonsterInfo_310001030_Name"
+      ],
+      "6000220": [
+        "MonsterInfo_320000690_Name"
+      ],
+      "6000221": [
+        "MonsterInfo_340000320_Name"
+      ],
+      "6000222": [
+        "MonsterInfo_310001040_Name"
+      ],
+      "6000223": [
+        "MonsterInfo_320000700_Name"
+      ],
+      "6000224": [
+        "MonsterInfo_320000710_Name"
+      ],
+      "6000226": [
+        "MonsterInfo_310001060_Name"
+      ],
+      "6000227": [
+        "MonsterInfo_310001070_Name"
+      ],
+      "6000228": [
+        "MonsterInfo_310001080_Name"
+      ],
+      "6000229": [
+        "MonsterInfo_310001090_Name"
+      ],
+      "6000230": [
+        "MonsterInfo_310001100_Name"
+      ],
+      "6000231": [
+        "MonsterInfo_310001110_Name"
+      ],
+      "6000232": [
+        "MonsterInfo_310001120_Name"
+      ],
+      "6000233": [
+        "MonsterInfo_310001130_Name"
+      ],
+      "6000234": [
+        "MonsterInfo_320000720_Name"
+      ],
+      "6000235": [
+        "MonsterInfo_320000730_Name"
+      ],
+      "6000236": [
+        "MonsterInfo_320000740_Name"
+      ],
+      "6000237": [
+        "MonsterInfo_320000750_Name"
+      ],
+      "6000238": [
+        "MonsterInfo_320000760_Name"
+      ],
+      "6000239": [
+        "MonsterInfo_320000770_Name"
+      ],
+      "6000240": [
+        "MonsterInfo_320000780_Name"
+      ],
+      "6000241": [
+        "MonsterInfo_320000790_Name"
+      ],
+      "6000242": [
+        "MonsterInfo_320000800_Name"
+      ],
+      "6000243": [
+        "MonsterInfo_340000340_Name"
+      ],
+      "6000244": [
+        "MonsterInfo_340000350_Name"
+      ],
+      "6000246": [
+        "MonsterInfo_310001140_Name"
+      ],
+      "6000252": [
+        "MonsterInfo_320000810_Name"
+      ]
+    },
+    "sonatas": {
+      "1": "PhantomFetter_1_Name",
+      "10": "PhantomFetter_10_Name",
+      "11": "PhantomFetter_11_Name",
+      "12": "PhantomFetter_12_Name",
+      "13": "PhantomFetter_13_Name",
+      "14": "PhantomFetter_14_Name",
+      "16": "PhantomFetter_16_Name",
+      "17": "PhantomFetter_17_Name",
+      "18": "PhantomFetter_18_Name",
+      "19": "PhantomFetter_19_Name",
+      "2": "PhantomFetter_2_Name",
+      "20": "PhantomFetter_20_Name",
+      "21": "PhantomFetter_21_Name",
+      "22": "PhantomFetter_22_Name",
+      "23": "PhantomFetter_23_Name",
+      "24": "PhantomFetter_24_Name",
+      "25": "PhantomFetter_25_Name",
+      "26": "PhantomFetter_26_Name",
+      "27": "PhantomFetter_27_Name",
+      "28": "PhantomFetter_28_Name",
+      "29": "PhantomFetter_29_Name",
+      "3": "PhantomFetter_3_Name",
+      "30": "PhantomFetter_30_Name",
+      "31": "PhantomFetter_31_Name",
+      "32": "PhantomFetter_32_Name",
+      "33": "PhantomFetter_33_Name",
+      "34": "PhantomFetter_34_Name",
+      "35": "PhantomFetter_35_Name",
+      "36": "PhantomFetter_36_Name",
+      "37": "PhantomFetter_37_Name",
+      "38": "PhantomFetter_38_Name",
+      "39": "PhantomFetter_39_Name",
+      "4": "PhantomFetter_4_Name",
+      "40": "PhantomFetter_40_Name",
+      "5": "PhantomFetter_5_Name",
+      "6": "PhantomFetter_6_Name",
+      "7": "PhantomFetter_7_Name",
+      "8": "PhantomFetter_8_Name",
+      "9": "PhantomFetter_9_Name"
+    },
+    "weapons": {
+      "21010011": "WeaponConf_21010011_WeaponName",
+      "21010012": "WeaponConf_21010012_WeaponName",
+      "21010013": "WeaponConf_21010013_WeaponName",
+      "21010015": "WeaponConf_21010015_WeaponName",
+      "21010016": "WeaponConf_21010016_WeaponName",
+      "21010023": "WeaponConf_21010023_WeaponName",
+      "21010024": "WeaponConf_21010024_WeaponName",
+      "21010026": "WeaponConf_21010026_WeaponName",
+      "21010034": "WeaponConf_21010034_WeaponName",
+      "21010036": "WeaponConf_21010036_WeaponName",
+      "21010043": "WeaponConf_21010043_WeaponName",
+      "21010044": "WeaponConf_21010044_WeaponName",
+      "21010045": "WeaponConf_21010045_WeaponName",
+      "21010046": "WeaponConf_21010046_WeaponName",
+      "21010053": "WeaponConf_21010053_WeaponName",
+      "21010056": "WeaponConf_21010056_WeaponName",
+      "21010063": "WeaponConf_21010063_WeaponName",
+      "21010064": "WeaponConf_21010064_WeaponName",
+      "21010066": "WeaponConf_21010066_WeaponName",
+      "21010074": "WeaponConf_21010074_WeaponName",
+      "21010076": "WeaponConf_21010076_WeaponName",
+      "21010084": "WeaponConf_21010084_WeaponName",
+      "21010094": "WeaponConf_21010094_WeaponName",
+      "21010104": "WeaponConf_21010104_WeaponName",
+      "21010114": "WeaponConf_21010114_WeaponName",
+      "21020011": "WeaponConf_21020011_WeaponName",
+      "21020012": "WeaponConf_21020012_WeaponName",
+      "21020013": "WeaponConf_21020013_WeaponName",
+      "21020015": "WeaponConf_21020015_WeaponName",
+      "21020016": "WeaponConf_21020016_WeaponName",
+      "21020017": "WeaponConf_21020017_WeaponName",
+      "21020023": "WeaponConf_21020023_WeaponName",
+      "21020024": "WeaponConf_21020024_WeaponName",
+      "21020026": "WeaponConf_21020026_WeaponName",
+      "21020034": "WeaponConf_21020034_WeaponName",
+      "21020036": "WeaponConf_21020036_WeaponName",
+      "21020043": "WeaponConf_21020043_WeaponName",
+      "21020044": "WeaponConf_21020044_WeaponName",
+      "21020045": "WeaponConf_21020045_WeaponName",
+      "21020046": "WeaponConf_21020046_WeaponName",
+      "21020053": "WeaponConf_21020053_WeaponName",
+      "21020056": "WeaponConf_21020056_WeaponName",
+      "21020064": "WeaponConf_21020064_WeaponName",
+      "21020066": "WeaponConf_21020066_WeaponName",
+      "21020074": "WeaponConf_21020074_WeaponName",
+      "21020076": "WeaponConf_21020076_WeaponName",
+      "21020084": "WeaponConf_21020084_WeaponName",
+      "21020086": "WeaponConf_21020086_WeaponName",
+      "21020094": "WeaponConf_21020094_WeaponName",
+      "21020096": "WeaponConf_21020096_WeaponName",
+      "21020104": "WeaponConf_21020104_WeaponName",
+      "21020106": "WeaponConf_21020106_WeaponName",
+      "21020107": "WeaponConf_21020107_WeaponName",
+      "21030011": "WeaponConf_21030011_WeaponName",
+      "21030012": "WeaponConf_21030012_WeaponName",
+      "21030013": "WeaponConf_21030013_WeaponName",
+      "21030015": "WeaponConf_21030015_WeaponName",
+      "21030016": "WeaponConf_21030016_WeaponName",
+      "21030023": "WeaponConf_21030023_WeaponName",
+      "21030024": "WeaponConf_21030024_WeaponName",
+      "21030026": "WeaponConf_21030026_WeaponName",
+      "21030034": "WeaponConf_21030034_WeaponName",
+      "21030036": "WeaponConf_21030036_WeaponName",
+      "21030043": "WeaponConf_21030043_WeaponName",
+      "21030044": "WeaponConf_21030044_WeaponName",
+      "21030045": "WeaponConf_21030045_WeaponName",
+      "21030046": "WeaponConf_21030046_WeaponName",
+      "21030053": "WeaponConf_21030053_WeaponName",
+      "21030056": "WeaponConf_21030056_WeaponName",
+      "21030064": "WeaponConf_21030064_WeaponName",
+      "21030066": "WeaponConf_21030066_WeaponName",
+      "21030074": "WeaponConf_21030074_WeaponName",
+      "21030076": "WeaponConf_21030076_WeaponName",
+      "21030084": "WeaponConf_21030084_WeaponName",
+      "21030086": "WeaponConf_21030086_WeaponName",
+      "21030094": "WeaponConf_21030094_WeaponName",
+      "21030104": "WeaponConf_21030104_WeaponName",
+      "21040011": "WeaponConf_21040011_WeaponName",
+      "21040012": "WeaponConf_21040012_WeaponName",
+      "21040013": "WeaponConf_21040013_WeaponName",
+      "21040015": "WeaponConf_21040015_WeaponName",
+      "21040016": "WeaponConf_21040016_WeaponName",
+      "21040023": "WeaponConf_21040023_WeaponName",
+      "21040024": "WeaponConf_21040024_WeaponName",
+      "21040026": "WeaponConf_21040026_WeaponName",
+      "21040034": "WeaponConf_21040034_WeaponName",
+      "21040036": "WeaponConf_21040036_WeaponName",
+      "21040043": "WeaponConf_21040043_WeaponName",
+      "21040044": "WeaponConf_21040044_WeaponName",
+      "21040045": "WeaponConf_21040045_WeaponName",
+      "21040046": "WeaponConf_21040046_WeaponName",
+      "21040053": "WeaponConf_21040053_WeaponName",
+      "21040056": "WeaponConf_21040056_WeaponName",
+      "21040064": "WeaponConf_21040064_WeaponName",
+      "21040066": "WeaponConf_21040066_WeaponName",
+      "21040074": "WeaponConf_21040074_WeaponName",
+      "21040084": "WeaponConf_21040084_WeaponName",
+      "21040094": "WeaponConf_21040094_WeaponName",
+      "21040104": "WeaponConf_21040104_WeaponName",
+      "21050011": "WeaponConf_21050011_WeaponName",
+      "21050012": "WeaponConf_21050012_WeaponName",
+      "21050013": "WeaponConf_21050013_WeaponName",
+      "21050015": "WeaponConf_21050015_WeaponName",
+      "21050016": "WeaponConf_21050016_WeaponName",
+      "21050017": "WeaponConf_21050017_WeaponName",
+      "21050023": "WeaponConf_21050023_WeaponName",
+      "21050024": "WeaponConf_21050024_WeaponName",
+      "21050026": "WeaponConf_21050026_WeaponName",
+      "21050027": "WeaponConf_21050027_WeaponName",
+      "21050034": "WeaponConf_21050034_WeaponName",
+      "21050036": "WeaponConf_21050036_WeaponName",
+      "21050043": "WeaponConf_21050043_WeaponName",
+      "21050044": "WeaponConf_21050044_WeaponName",
+      "21050045": "WeaponConf_21050045_WeaponName",
+      "21050046": "WeaponConf_21050046_WeaponName",
+      "21050053": "WeaponConf_21050053_WeaponName",
+      "21050056": "WeaponConf_21050056_WeaponName",
+      "21050064": "WeaponConf_21050064_WeaponName",
+      "21050066": "WeaponConf_21050066_WeaponName",
+      "21050074": "WeaponConf_21050074_WeaponName",
+      "21050076": "WeaponConf_21050076_WeaponName",
+      "21050084": "WeaponConf_21050084_WeaponName",
+      "21050086": "WeaponConf_21050086_WeaponName",
+      "21050094": "WeaponConf_21050094_WeaponName",
+      "21050096": "WeaponConf_21050096_WeaponName",
+      "21050104": "WeaponConf_21050104_WeaponName",
+      "21050116": "WeaponConf_21050116_WeaponName",
+      "21050126": "WeaponConf_21050126_WeaponName"
+    }
+  },
+  "source_paths": {
+    "en": "Textmaps/en/multi_text/MultiText.json",
+    "ja": "Textmaps/ja/multi_text/MultiText.json",
+    "ko": "Textmaps/ko/multi_text/MultiText.json",
+    "zh-Hant": "Textmaps/zh-Hant/multi_text/MultiText.json"
+  },
+  "source_revision": "fb2fb23e26d5b6ccbae1c5a871e5262ce4704344",
+  "stat_source_keys": {
+    "AeroDamage": "PropertyIndex_10025_Name",
+    "Atk": "PropertyIndex_10007_Name",
+    "BasicDamage": "PropertyIndex_10017_Name",
+    "CritDamage": "PropertyIndex_10009_Name",
+    "CritRate": "PropertyIndex_10008_Name",
+    "Def": "PropertyIndex_10010_Name",
+    "ElectroDamage": "PropertyIndex_10024_Name",
+    "EnergyRegen": "PropertyIndex_10011_Name",
+    "FusionDamage": "PropertyIndex_10023_Name",
+    "GlacioDamage": "PropertyIndex_10022_Name",
+    "HavocDamage": "PropertyIndex_10027_Name",
+    "Healing": "PropertyIndex_10035_Name",
+    "HeavyDamage": "PropertyIndex_10018_Name",
+    "Hp": "PropertyIndex_10002_Name",
+    "LiberationDamage": "PropertyIndex_10019_Name",
+    "PhysicalDamage": "PropertyIndex_10021_Name",
+    "SkillDamage": "PropertyIndex_10014_Name",
+    "SpectroDamage": "PropertyIndex_10026_Name"
+  }
+}

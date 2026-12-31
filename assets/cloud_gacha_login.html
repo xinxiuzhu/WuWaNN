@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>云·鸣潮抽卡登录 - Nuono</title>
+  <script src="https://static.geetest.com/v4/gt4.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --glass-bg: rgba(255, 250, 253, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --glass-shadow: 0 24px 64px rgba(42, 22, 54, 0.22), 0 2px 10px rgba(42, 22, 54, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      --ink: #24192b;
+      --ink-sub: #5f4e68;
+      --ink-muted: #86768f;
+      --input-bg: rgba(255, 255, 255, 0.88);
+      --input-border: rgba(44, 24, 54, 0.14);
+      --input-focus: #c95484;
+      --input-ring: rgba(201, 84, 132, 0.18);
+      --primary-bg: linear-gradient(135deg, #c44e7e 0%, #df77a1 100%);
+      --primary-shadow: 0 8px 22px rgba(196, 78, 126, 0.30);
+      --secondary-bg: rgba(201, 84, 132, 0.10);
+      --secondary-ink: #9d3763;
+      --secondary-border: rgba(201, 84, 132, 0.24);
+      --pill-bg: rgba(142, 118, 200, 0.14);
+      --pill-ink: #644ea3;
+      --pill-border: rgba(142, 118, 200, 0.30);
+      --divider: rgba(44, 24, 54, 0.09);
+      --scrim-desktop: radial-gradient(circle at 50% 50%, rgba(28, 18, 38, 0.28) 0%, rgba(28, 18, 38, 0.16) 55%, rgba(28, 18, 38, 0.36) 100%);
+      --scrim-mobile: linear-gradient(180deg, rgba(28, 18, 38, 0.10) 0%, rgba(28, 18, 38, 0.04) 55%, rgba(248, 243, 247, 0.96) 100%);
+      --mobile-base: #f8f3f7;
+      --ok-ink: #15803d;
+      --err-ink: #c24136;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --glass-bg: rgba(22, 16, 30, 0.78);
+        --glass-border: rgba(247, 208, 228, 0.22);
+        --glass-shadow: 0 28px 72px rgba(8, 4, 14, 0.56), inset 0 1px 0 rgba(255, 232, 244, 0.14);
+        --ink: #faf4f8;
+        --ink-sub: #cdb9d3;
+        --ink-muted: #9885a2;
+        --input-bg: rgba(14, 10, 22, 0.62);
+        --input-border: rgba(247, 208, 228, 0.20);
+        --input-focus: #f095b8;
+        --input-ring: rgba(240, 149, 184, 0.22);
+        --primary-bg: linear-gradient(135deg, #cf5c8b 0%, #eb8cb2 100%);
+        --primary-shadow: 0 8px 24px rgba(207, 92, 139, 0.36);
+        --secondary-bg: rgba(240, 149, 184, 0.14);
+        --secondary-ink: #f7b3ce;
+        --secondary-border: rgba(240, 149, 184, 0.28);
+        --pill-bg: rgba(190, 166, 242, 0.16);
+        --pill-ink: #d9c7ff;
+        --pill-border: rgba(190, 166, 242, 0.30);
+        --divider: rgba(247, 208, 228, 0.12);
+        --scrim-desktop: radial-gradient(circle at 50% 50%, rgba(16, 10, 24, 0.46) 0%, rgba(16, 10, 24, 0.30) 55%, rgba(16, 10, 24, 0.54) 100%);
+        --scrim-mobile: linear-gradient(180deg, rgba(16, 10, 24, 0.14) 0%, rgba(16, 10, 24, 0.06) 55%, rgba(18, 16, 26, 0.98) 100%);
+        --mobile-base: #12101a;
+        --ok-ink: #6ee7b7;
+        --err-ink: #f87171;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #24192b;
+      background-image: url('./gacha/cloud_login_bg.webp');
+      background-size: cover;
+      background-position: center 38%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+    }
+
+    .page::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--scrim-desktop);
+      pointer-events: none;
+    }
+
+    .mobile-hero { display: none; }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 540px);
+      border-radius: 28px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      padding: 38px 40px 30px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--pill-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    h1 {
+      margin: 16px 0 8px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-sub);
+    }
+
+    .status {
+      min-height: 0;
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--err-ink);
+    }
+
+    .status:empty { display: none; }
+    .status.ok { color: var(--ok-ink); }
+
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      margin: 0 0 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-sub);
+    }
+
+    input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 13px;
+      padding: 13px 15px;
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    input::placeholder { color: var(--ink-muted); }
+
+    input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 3px var(--input-ring);
+    }
+
+    .code-row {
+      display: grid;
+      grid-template-columns: 1fr 128px;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--secondary-border);
+      background: var(--secondary-bg);
+      color: var(--secondary-ink);
+      border-radius: 13px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 140ms ease;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      margin-top: 6px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--primary-bg);
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 650;
+      box-shadow: var(--primary-shadow);
+      cursor: pointer;
+      transition: filter 140ms ease, transform 120ms ease, opacity 140ms ease;
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary:disabled {
+      opacity: 0.48;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      margin: 12px 0 0;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      color: var(--ink);
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+
+    .wordmark svg { height: 14px; width: auto; display: block; }
+
+    @media (max-width: 720px) {
+      .page {
+        background-image: none;
+        background-color: var(--mobile-base);
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: 0 0 24px;
+      }
+      .page::before { display: none; }
+      .mobile-hero {
+        display: block;
+        position: relative;
+        height: 224px;
+        flex-shrink: 0;
+        background-color: #24192b;
+        background-image: url('./gacha/cloud_login_bg.webp');
+        background-size: cover;
+        background-position: 72% 32%;
+      }
+      .mobile-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--scrim-mobile);
+      }
+      .card {
+        width: auto;
+        margin: -36px 14px 0;
+        border-radius: 22px;
+        padding: 24px 20px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="mobile-hero" aria-hidden="true"></div>
+    <main class="card">
+      <span class="pill"><span class="pill-dot"></span>链接 10 分钟内有效 · 仅支持国服云·鸣潮</span>
+      <h1>云·鸣潮抽卡登录</h1>
+      <p class="subtitle">使用库洛手机号验证码登录后，自动保存抽卡同步凭据并立即拉取最新调谐记录。后续在群里直接发送 <strong>ww更新抽卡</strong> 即可一键更新。</p>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <form id="login-form" autocomplete="on">
+        <div class="field">
+          <label for="mobile">手机号</label>
+          <input id="mobile" name="mobile" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="请输入 11 位库洛账号手机号" required>
+        </div>
+        <div class="field">
+          <label for="code">短信验证码</label>
+          <div class="code-row">
+            <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="请输入验证码" required>
+            <button id="sms-btn" class="btn-secondary" type="button" disabled>获取验证码</button>
+          </div>
+        </div>
+        <button id="submit-btn" class="btn-primary" type="submit" disabled>登录并同步抽卡记录</button>
+        <p class="hint">登录凭据仅保存在当前机器人本地数据库、按您的聊天账号严格隔离，仅用于获取和更新抽卡记录。</p>
+      </form>
+
+      <footer class="footer">
+        <span>云·鸣潮抽卡凭据授权</span>
+        <span class="wordmark" aria-label="Nuono">{{WORDMARK}}</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const ticket = '{{TICKET}}';
+    const CAPTCHA_ID = '{{CAPTCHA_ID}}';
+
+    const statusEl = document.querySelector('#status');
+    const mobile = document.querySelector('#mobile');
+    const code = document.querySelector('#code');
+    const smsBtn = document.querySelector('#sms-btn');
+    const submitBtn = document.querySelector('#submit-btn');
+    const loginForm = document.querySelector('#login-form');
+
+    let captcha = null;
+    let captchaFailed = false;
+    let countdown = 0;
+    let smsBusy = false;
+    let submitBusy = false;
+
+    const say = (text, ok = false) => {
+      statusEl.textContent = text;
+      statusEl.classList.toggle('ok', ok);
+    };
+
+    const validMobile = () => /^1\d{10}$/.test(mobile.value.trim());
+    const validCode = () => /^\d{4,8}$/.test(code.value.trim());
+
+    const refresh = () => {
+      smsBtn.disabled = !validMobile() || countdown > 0 || smsBusy || submitBusy;
+      submitBtn.disabled = !validMobile() || !validCode() || submitBusy;
+    };
+
+    [mobile, code].forEach((el) => el.addEventListener('input', refresh));
+
+    function startCountdown() {
+      countdown = 60;
+      const tick = () => {
+        smsBtn.textContent = countdown > 0 ? `${countdown}s 后重试` : '重新获取';
+        refresh();
+        if (countdown > 0) {
+          countdown -= 1;
+          setTimeout(tick, 1000);
+        }
+      };
+      tick();
+    }
+
+    async function sendSms() {
+      const validate = captcha && captcha.getValidate();
+      if (!validate) {
+        say('请先完成人机验证');
+        return;
+      }
+      smsBusy = true;
+      smsBtn.textContent = '发送中…';
+      say('');
+      refresh();
+      try {
+        const body = new URLSearchParams({
+          ticket,
+          mobile: mobile.value.trim(),
+          lot_number: validate.lot_number || '',
+          captcha_output: validate.captcha_output || '',
+          pass_token: validate.pass_token || '',
+          gen_time: String(validate.gen_time || ''),
+        });
+        const resp = await fetch('/i/g/sms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body,
+        });
+        if (!resp.ok) {
+          throw new Error((await resp.text()) || '验证码发送失败');
+        }
+        say('短信验证码已发送，请查收手机短信', true);
+        startCountdown();
+      } catch (err) {
+        smsBtn.textContent = '获取验证码';
+        say(err && err.message ? err.message : '验证码发送失败，请稍后重试');
+      } finally {
+        smsBusy = false;
+        refresh();
+      }
+    }
+
+    function initCaptcha() {
+      if (typeof initGeetest4 !== 'function') {
+        captchaFailed = true;
+        return;
+      }
+      initGeetest4(
+        { captchaId: CAPTCHA_ID, product: 'bind' },
+        (instance) => {
+          captcha = instance;
+          instance.onSuccess(() => sendSms());
+          instance.onError(() => {
+            captchaFailed = true;
+            say('人机验证加载失败，请刷新页面重试');
+          });
+        }
+      );
+    }
+
+    window.addEventListener('load', initCaptcha);
+
+    smsBtn.onclick = () => {
+      if (!validMobile() || countdown > 0 || smsBusy) return;
+      if (captcha) {
+        say('');
+        captcha.showBox();
+      } else if (captchaFailed) {
+        say('人机验证加载失败，请刷新页面重试');
+      } else {
+        say('人机验证组件加载中，请稍等片刻再点');
+        initCaptcha();
+      }
+    };
+
+    loginForm.onsubmit = async (ev) => {
+      ev.preventDefault();
+      if (!validMobile() || !validCode() || submitBusy) return;
+      submitBusy = true;
+      submitBtn.textContent = '正在登录并同步抽卡记录…';
+      say('');
+      refresh();
+      try {
+        const body = new URLSearchParams({
+          ticket,
+          mobile: mobile.value.trim(),
+          code: code.value.trim(),
+        });
+        const resp = await fetch('/i/g/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body,
+        });
+        if (!resp.ok) {
+          say((await resp.text()) || '登录失败，请检查验证码后重试');
+          return;
+        }
+        document.open();
+        document.write(await resp.text());
+        document.close();
+      } catch (_) {
+        say('网络连接异常，请稍后重试');
+      } finally {
+        submitBusy = false;
+        submitBtn.textContent = '登录并同步抽卡记录';
+        refresh();
+      }
+    };
+
+    refresh();
+  </script>
+</body>
+</html>

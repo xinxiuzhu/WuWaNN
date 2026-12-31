@@ -1,0 +1,4583 @@
+{
+  "format_version": 1,
+  "source_revision": "617a28a513ab172a4d7641bfe39675b981d77105",
+  "characters": [
+    {
+      "id": 1102,
+      "name": "散华",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "散华-六链",
+          "description": "队伍中的角色攻击提升20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "队友共鸣链 ≥ 6"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 41
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "散华-延奏技能",
+          "description": "下一位登场角色普攻伤害加深38%",
+          "value": "0.38",
+          "conditions": [
+            "普攻伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 54
+        }
+      ],
+      "source_line": 20
+    },
+    {
+      "id": 1103,
+      "name": "白芷",
+      "star_level": 4,
+      "states": [
+        {
+          "key": "天籁",
+          "type": "bool",
+          "default": true,
+          "desc": "主C拾取天籁，攻击加成15%，持续20秒"
+        },
+        {
+          "key": "天籁拾取",
+          "type": "bool",
+          "default": true,
+          "desc": "队伍至少一人拾取天籁，六链冷凝加成生效"
+        },
+        {
+          "key": "延奏治疗",
+          "type": "bool",
+          "default": true,
+          "desc": "下一位受到延奏治疗后的6秒窗口"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "白芷-天籁",
+          "description": "拾取天籁,攻击提升15%,20秒",
+          "value": "0.15",
+          "conditions": [
+            "状态「天籁」（缺省开） 且 主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 79
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "白芷-六链",
+          "description": "队伍拾取天籁,冷凝加成12%,20秒",
+          "value": "0.12",
+          "conditions": [
+            "队友共鸣链 ≥ 6 且 主角色属性 ＝ 冷凝",
+            "状态「天籁」（缺省开） 或 状态「天籁拾取」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 82
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "白芷-延奏技能",
+          "description": "下一位受到治疗,全伤加深15%,6秒",
+          "value": "0.15",
+          "conditions": [
+            "状态「延奏治疗」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 93
+        }
+      ],
+      "source_line": 57
+    },
+    {
+      "id": 1104,
+      "name": "凌阳",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "凌阳-四链",
+          "description": "延奏后冷凝加成20%,30秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色属性 ＝ 冷凝"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 111
+        }
+      ],
+      "source_line": 96
+    },
+    {
+      "id": 1105,
+      "name": "折枝",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "折枝-四链",
+          "description": "折枝施放共鸣解放虚实境趣时，队伍中角色攻击提升20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 135
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加成",
+          "title": "折枝-延奏技能",
+          "description": "下一位登场角色冷凝伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色属性 ＝ 冷凝"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 148
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "折枝-延奏技能",
+          "description": "下一位登场角色共鸣技能伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "共鸣技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 153
+        }
+      ],
+      "source_line": 114
+    },
+    {
+      "id": 1106,
+      "name": "釉瑚",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": false,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "釉瑚-延奏技能",
+          "description": "下一位协同攻击加深100%,28秒",
+          "value": "1.0",
+          "conditions": [
+            "协同攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 170
+        }
+      ],
+      "source_line": 156
+    },
+    {
+      "id": 1107,
+      "name": "珂莱塔",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "珂莱塔-四链",
+          "description": "重击后技能加成25%,30秒",
+          "value": "0.25",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 本条目类型 ＝ 共鸣技能伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 187
+        }
+      ],
+      "source_line": 173
+    },
+    {
+      "id": 1108,
+      "name": "绯雪",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "绯雪-四链",
+          "description": "常世技能或霜罚后伤害提升20%,30秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 204
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "绯雪-延奏技能",
+          "description": "对有霜渐效应的敌人造成的冷凝伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色属性 ＝ 冷凝 且 霜渐效应"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 218
+        }
+      ],
+      "source_line": 190
+    },
+    {
+      "id": 1109,
+      "name": "洛瑟菈",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "雪落无声之愿",
+        "echo": "迷胧幻蛾",
+        "weapon": {
+          "id": 21050086
+        },
+        "cases": [
+          {
+            "damage": "phantom_damage",
+            "sonata": "轻云出月",
+            "echo": "无常凶鹭"
+          }
+        ]
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "洛瑟菈-慢镜头",
+          "description": "霜渐模态追光后冷凝减抗8%,30秒",
+          "value": "负（0.08）",
+          "conditions": [
+            "霜渐效应 且 主角色属性 ＝ 冷凝 且 本条目类型 ≠ 声骸技能伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 244
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加深",
+          "title": "洛瑟菈-二链-霜渐模态",
+          "description": "目标受到【霜渐效应】的伤害加深80%",
+          "value": "0.8",
+          "conditions": [
+            "霜渐效应",
+            "霜渐加深",
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 251
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "固有技能-声骸模态",
+          "description": "队伍中的角色声骸技能伤害加成提升25%",
+          "value": "0.25",
+          "conditions": [
+            "声骸技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 256
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "洛瑟菈-二链-声骸模态",
+          "description": "队伍中角色的声骸技能伤害加成提升40%",
+          "value": "0.4",
+          "conditions": [
+            "声骸技能伤害 ＝ 本条目类型",
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 261
+        },
+        {
+          "stage": "角色增益",
+          "operation": "暴击伤害",
+          "title": "共鸣回路-变焦",
+          "description": "4层变焦使角色声骸技能伤害的暴击伤害提升40%",
+          "value": "0.4",
+          "conditions": [
+            "声骸技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 265
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "洛瑟菈-延奏技能",
+          "description": "目标受到【霜渐效应】的伤害加深60%",
+          "value": "0.6",
+          "conditions": [
+            "霜渐效应 且 霜渐加深"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 278
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "洛瑟菈-延奏技能",
+          "description": "下一位登场角色声骸技能伤害加深50%",
+          "value": "0.5",
+          "conditions": [
+            "声骸技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 283
+        }
+      ],
+      "source_line": 221
+    },
+    {
+      "id": 1110,
+      "name": "穗穗",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "羽落空尘之歌",
+        "weapon": {
+          "id": 21050096
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "忽视防御",
+          "title": "穗穗-共鸣解放-康衢之谣",
+          "description": "消耗目标【虚湮效应】层数后，湮灭伤害无视目标6%防御",
+          "value": "0.06",
+          "conditions": [
+            "主角色面板 不是 未提供 且 主角色ID ＝ 1610"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 307
+        },
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "穗穗-共鸣解放-康衢之谣",
+          "description": "消耗目标【虚湮效应】层数后，无视目标12%湮灭抗性",
+          "value": "负（0.12）",
+          "conditions": [
+            "主角色面板 不是 未提供 且 主角色ID ＝ 1610"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 309
+        },
+        {
+          "stage": "角色增益",
+          "operation": "暴击伤害",
+          "title": "穗穗-二链",
+          "description": "山河水境内触发效果的角色暴击伤害提升50%",
+          "value": "0.5",
+          "conditions": [
+            "队友共鸣链 ≥ 2 且 存在异常效应"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 314
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "穗穗-延奏技能",
+          "description": "队伍中的角色全伤害加深25%",
+          "value": "0.25",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 326
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加成",
+          "title": "穗穗-延奏-400芳菲信",
+          "description": "共鸣效率超200%每1%时提升0.2%伤害,上限12%",
+          "value": "0.12",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 330
+        },
+        {
+          "stage": "延奏",
+          "operation": "攻击比例",
+          "title": "穗穗-延奏-600芳菲信",
+          "description": "共鸣效率超200%每0.12%时提升0.1%攻击,上限50%",
+          "value": "0.5",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 337
+        }
+      ],
+      "source_line": 286
+    },
+    {
+      "id": 1202,
+      "name": "炽霞",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "炽霞-六链",
+          "description": "轰轰后普攻加成25%,15秒",
+          "value": "0.25",
+          "conditions": [
+            "队友共鸣链 ≥ 6 且 本条目类型 ＝ 普攻伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 354
+        }
+      ],
+      "source_line": 340
+    },
+    {
+      "id": 1203,
+      "name": "安可",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "安可-四链",
+          "description": "黑咩重击后热熔加成20%,30秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色属性 ＝ 热熔"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 371
+        }
+      ],
+      "source_line": 357
+    },
+    {
+      "id": 1204,
+      "name": "莫特斐",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭",
+        "weapon": {
+          "id": 21030015
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "莫特斐-六链",
+          "description": "施放共鸣解放暴烈终曲时，队伍中的角色攻击提升20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "队友共鸣链 ≥ 6"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 396
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "莫特斐-延奏技能",
+          "description": "下一位登场角色重击伤害加深38%",
+          "value": "0.38",
+          "conditions": [
+            "重击伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 409
+        }
+      ],
+      "source_line": 374
+    },
+    {
+      "id": 1205,
+      "name": "长离",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "长离-四链",
+          "description": "施放变奏技能后，队伍中的角色攻击提升20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 429
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "长离-延奏技能",
+          "description": "下一位登场角色热熔伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色属性 ＝ 热熔"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 442
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "长离-延奏技能",
+          "description": "下一位登场角色共鸣解放伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "共鸣解放伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 447
+        }
+      ],
+      "source_line": 412
+    },
+    {
+      "id": 1206,
+      "name": "布兰特",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": false,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "布兰特-延奏技能",
+          "description": "下一位登场角色热熔伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色属性 ＝ 热熔"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 467
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "布兰特-延奏技能",
+          "description": "下一位登场角色共鸣解放伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "共鸣技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 472
+        }
+      ],
+      "source_line": 450
+    },
+    {
+      "id": 1207,
+      "name": "露帕",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "奔狼燎原之焰",
+        "weapon": {
+          "id": 21010036
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "露帕-二链",
+          "description": "施放共鸣解放时，队伍中的角色热熔伤害提升(20+20)%",
+          "value": "0.4",
+          "conditions": [
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 512
+        },
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "露帕-荣光效果-三链",
+          "description": "角色攻击时无视15%热熔抗性",
+          "value": "负（0.15）",
+          "conditions": [
+            "队友共鸣链 ≥ 3"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 517
+        },
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "露帕-荣光效果",
+          "description": "角色攻击时无视3*热熔人数（含主角色）%热熔抗性",
+          "value": "（负（0.03） × 热熔人数（含主角色））",
+          "conditions": [
+            "非（队友共鸣链 ≥ 3）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 524
+        },
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "露帕-荣光效果",
+          "description": "角色攻击时无视6%热熔抗性",
+          "value": "负（0.06）",
+          "conditions": [
+            "非（队友共鸣链 ≥ 3）",
+            "热熔人数（含主角色） ≥ 3"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 528
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "露帕-追猎-共鸣解放",
+          "description": "热熔提升(10+10)%",
+          "value": "0.2",
+          "conditions": [
+            "热熔人数（含主角色） ≥ 3 或 队友共鸣链 ≥ 3"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 533
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "露帕-追猎-共鸣解放",
+          "description": "热熔提升10%",
+          "value": "0.1",
+          "conditions": [
+            "非（热熔人数（含主角色） ≥ 3 或 队友共鸣链 ≥ 3）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 536
+        },
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "露帕-追猎-共鸣解放",
+          "description": "攻击力提升(6*队伍人数)%",
+          "value": "（0.06 × 队伍人数）",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 539
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "露帕-延奏技能",
+          "description": "下一位登场角色热熔伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色属性 ＝ 热熔"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 552
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "露帕-延奏技能",
+          "description": "下一位登场角色普攻伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "普攻伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 557
+        }
+      ],
+      "source_line": 475
+    },
+    {
+      "id": 1208,
+      "name": "嘉贝莉娜",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "嘉贝莉娜-四链",
+          "description": "队伍施放声骸,全属性加成20%,20秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 574
+        }
+      ],
+      "source_line": 560
+    },
+    {
+      "id": 1209,
+      "name": "莫宁",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "星构寻辉之环",
+        "weapon": {
+          "id": 21010066
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "谐度破坏增幅",
+          "title": "莫宁-谐振场",
+          "description": "谐振场生效范围内偏谐值累积效率提升50%",
+          "value": "0.5",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 597
+        },
+        {
+          "stage": "角色增益",
+          "operation": "防御比例",
+          "title": "莫宁-强谐振场",
+          "description": "强谐振场生效范围内附近队伍中所有角色防御提升20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色计算基础 ＝ 防御"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 603
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "莫宁-干涉标记",
+          "description": "队友共鸣链 ＜ 1时若目标处于【震谐/集谐干涉】状态，对其，否则队伍中角色造成的伤害提升40%",
+          "value": "0.4",
+          "conditions": [
+            "震谐偏移 或 集谐偏移 或 队友共鸣链 ≥ 1"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 610
+        },
+        {
+          "stage": "角色增益",
+          "operation": "暴击伤害",
+          "title": "莫宁-二链",
+          "description": "角色对拥有干涉标记的目标造成的暴击伤害提升32%",
+          "value": "0.32",
+          "conditions": [
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 615
+        },
+        {
+          "stage": "角色增益",
+          "operation": "谐度破坏增幅",
+          "title": "莫宁-二链",
+          "description": "谐振场还会使偏谐值累积效率额外提升20%",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 619
+        },
+        {
+          "stage": "角色增益",
+          "operation": "集谐层数变化",
+          "title": "莫宁-解耦",
+          "description": "莫宁于编队中时，目标集谐·干涉层数上限增加1层",
+          "value": "1",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 623
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "莫宁-延奏技能",
+          "description": "队伍中的角色全伤害加深25%",
+          "value": "0.25",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 635
+        }
+      ],
+      "source_line": 577
+    },
+    {
+      "id": 1210,
+      "name": "爱弥斯",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "爱弥斯-四链",
+          "description": "队伍中的角色全属性伤害加成提升20%",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 654
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "爱弥斯-延奏技能",
+          "description": "角色附加聚爆效应或震谐·偏移时,全伤害加深效果提升至20%",
+          "value": "0.2",
+          "conditions": [
+            "震谐偏移 或 聚爆效应"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 669
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "爱弥斯-延奏技能",
+          "description": "队伍中除爱弥斯以外的角色全伤害加深10%",
+          "value": "0.1",
+          "conditions": [
+            "非（震谐偏移 或 聚爆效应）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 672
+        }
+      ],
+      "source_line": 638
+    },
+    {
+      "id": 1211,
+      "name": "达妮娅",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "逆光跃彩之约",
+        "echo": "海维夏",
+        "weapon": {
+          "id": 21050076
+        },
+        "cases": [
+          {
+            "env": "env_fusion_burst",
+            "sonata": "斑驳粉饰之沫",
+            "echo": "达妮娅"
+          }
+        ]
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "谐度破坏增幅点数",
+          "title": "达妮娅-固有技能·蚀刻繁彩",
+          "description": "共鸣模态·集谐:谐度破坏增幅提升10点",
+          "value": "10",
+          "conditions": [
+            "集谐偏移"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 700
+        },
+        {
+          "stage": "角色增益",
+          "operation": "谐度破坏增幅点数",
+          "title": "达妮娅-固有技能·蚀刻繁彩",
+          "description": "共鸣模态·集谐:偏累超100%每10%谐破提升8点,上限40点,当前较小值（40、（（（（谐度破坏增幅 − 1） × 100） 整除 10） × 8））点",
+          "value": "较小值（40、（（（（谐度破坏增幅 − 1） × 100） 整除 10） × 8））",
+          "conditions": [
+            "集谐偏移"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 704
+        },
+        {
+          "stage": "角色增益",
+          "operation": "集谐层数变化",
+          "title": "达妮娅-计时的溃灭",
+          "description": "达妮娅于编队中时，目标集谐·干涉层数上限增加1层",
+          "value": "1",
+          "conditions": [
+            "集谐偏移"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 708
+        },
+        {
+          "stage": "角色增益",
+          "operation": "谐度破坏增幅点数",
+          "title": "达妮娅-二链",
+          "description": "施加【震谐·偏移】后，该角色谐度破坏增幅提升20点",
+          "value": "20",
+          "conditions": [
+            "集谐偏移",
+            "队友共鸣链 ≥ 2 且 集谐偏移"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 713
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "达妮娅-固有技能·蚀刻繁彩",
+          "description": "共鸣模态·聚爆:热熔伤害加成提升30%",
+          "value": "0.3",
+          "conditions": [
+            "聚爆效应"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 718
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "达妮娅-二链",
+          "description": "施加【聚爆效应】后，该角色热熔伤害加成提升50%",
+          "value": "0.5",
+          "conditions": [
+            "聚爆效应",
+            "队友共鸣链 ≥ 2 且 聚爆效应"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 723
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "达妮娅-延奏技能",
+          "description": "下一个登场的角色全伤害加深（集谐偏移时0.4，否则0.15 × 100）%",
+          "value": "集谐偏移时0.4，否则0.15",
+          "conditions": [
+            "集谐偏移"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 739
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "达妮娅-延奏技能",
+          "description": "队伍中登场角色周围目标受到聚爆效应伤害加深60%",
+          "value": "0.6",
+          "conditions": [
+            "聚爆效应",
+            "聚爆加深"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 745
+        }
+      ],
+      "source_line": 675
+    },
+    {
+      "id": 1212,
+      "name": "景燃",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "获盾",
+          "type": "bool",
+          "default": true,
+          "desc": "队伍有人获得护盾，四链30秒窗口有效，不视为主C获盾"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "景燃-四链",
+          "description": "队伍获盾,全属性加成20%,30秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 状态「获盾」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 767
+        }
+      ],
+      "source_line": 748
+    },
+    {
+      "id": 1301,
+      "name": "卡卡罗",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "卡卡罗-四链",
+          "description": "延奏后导电加成20%,30秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色属性 ＝ 导电"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 785
+        }
+      ],
+      "source_line": 770
+    },
+    {
+      "id": 1302,
+      "name": "吟霖",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "吟霖-四链",
+          "description": "共鸣回路审判之雷命中时，队伍中的角色攻击提升20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 809
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "吟霖-延奏技能",
+          "description": "下一位登场角色导电伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色属性 ＝ 导电"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 823
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "吟霖-延奏技能",
+          "description": "下一位登场角色共鸣解放伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "共鸣解放伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 828
+        }
+      ],
+      "source_line": 788
+    },
+    {
+      "id": 1303,
+      "name": "渊武",
+      "star_level": 4,
+      "states": [
+        {
+          "key": "雷楔",
+          "type": "bool",
+          "default": true,
+          "desc": "主C处于雷之楔范围内，六链防御提升32%"
+        },
+        {
+          "key": "护盾",
+          "type": "bool",
+          "default": true,
+          "desc": "解放后10秒内，主C获得四链护盾"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "设置获得护盾事件",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 状态「护盾」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 851
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "渊武-四链",
+          "description": "解放后主C获盾,持续10秒",
+          "value": "说明",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 状态「护盾」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 852
+        },
+        {
+          "stage": "角色增益",
+          "operation": "防御比例",
+          "title": "渊武-六链",
+          "description": "雷楔范围内防御提升32%,3秒",
+          "value": "0.32",
+          "conditions": [
+            "队友共鸣链 ≥ 6 且 状态「雷楔」（缺省开） 且 主角色计算基础 ＝ 防御"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 854
+        }
+      ],
+      "source_line": 831
+    },
+    {
+      "id": 1304,
+      "name": "今汐",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "设置同奏状态",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 870
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "今汐-常态",
+          "description": "共鸣技能惊龙破空后，今汐可获得同奏",
+          "value": "说明",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 871
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "今汐-四链",
+          "description": "解放或惊龙后全属性加成20%,20秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 874
+        }
+      ],
+      "source_line": 857
+    },
+    {
+      "id": 1305,
+      "name": "相里要",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "相里要-四链",
+          "description": "思维矩阵后解放加成25%,30秒",
+          "value": "0.25",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 本条目类型 ＝ 共鸣解放伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 891
+        }
+      ],
+      "source_line": 877
+    },
+    {
+      "id": 1306,
+      "name": "奥古斯塔",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "界域护盾",
+          "type": "bool",
+          "default": true,
+          "desc": "王之界域内主C施放变奏，获得护盾"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "设置获得护盾事件",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [
+            "状态「界域护盾」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 912
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "奥古斯塔-王之界域",
+          "description": "假设界域内主C变奏获盾",
+          "value": "说明",
+          "conditions": [
+            "状态「界域护盾」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 913
+        },
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "奥古斯塔-四链",
+          "description": "变奏后队伍攻击提升20%,30秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 915
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "奥古斯塔-延奏技能",
+          "description": "下一位全伤害加深15%,14秒",
+          "value": "0.15",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 925
+        }
+      ],
+      "source_line": 894
+    },
+    {
+      "id": 1307,
+      "name": "卜灵",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {
+        "sonata": "隐世回光",
+        "echo": "无归的谬误"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "卜灵-雷法·两仪交泰",
+          "description": "队伍中登场的角色共鸣技能伤害加成提升10%",
+          "value": "0.1",
+          "conditions": [
+            "共鸣技能伤害 ＝ 本条目类型",
+            "数量（已登记队友ID集合） ＝ 1"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 950
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "卜灵-雷法·三才合一",
+          "description": "队伍中登场的角色共鸣技能伤害加成提升25%",
+          "value": "0.25",
+          "conditions": [
+            "共鸣技能伤害 ＝ 本条目类型",
+            "非（数量（已登记队友ID集合） ＝ 1）",
+            "数量（已登记队友ID集合） ≥ 2 且 队友共鸣链 ＜ 6"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 955
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "卜灵-六链-雷法·三才合一",
+          "description": "队伍中登场的角色共鸣技能伤害加成提升50%",
+          "value": "0.5",
+          "conditions": [
+            "共鸣技能伤害 ＝ 本条目类型",
+            "非（数量（已登记队友ID集合） ＝ 1）",
+            "非（数量（已登记队友ID集合） ≥ 2 且 队友共鸣链 ＜ 6）",
+            "数量（已登记队友ID集合） ≥ 2 且 队友共鸣链 ≥ 6"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 960
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "卜灵-延奏技能",
+          "description": "附近队伍中所有角色全伤害加深15%",
+          "value": "0.15",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 973
+        }
+      ],
+      "source_line": 928
+    },
+    {
+      "id": 1308,
+      "name": "丽贝卡",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭",
+        "weapon": {
+          "id": 21030066
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "丽贝卡-二链",
+          "description": "队伍中的角色全属性伤害加成提升20%",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 997
+        },
+        {
+          "stage": "角色增益",
+          "operation": "谐度破坏增幅点数",
+          "title": "丽贝卡-固有技能",
+          "description": "附加【骇破·偏移】时，谐度破坏增幅提升30点",
+          "value": "30",
+          "conditions": [
+            "骇破状态"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1002
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加深",
+          "title": "丽贝卡-二链",
+          "description": "附加骇破偏移,全伤加深15%,30秒",
+          "value": "0.15",
+          "conditions": [
+            "骇破状态",
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1004
+        },
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "丽贝卡-固有技能",
+          "description": "施放共鸣解放后附近队伍中角色攻击提升20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1009
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "丽贝卡-延奏技能",
+          "description": "下一位登场角色全伤害加深15%",
+          "value": "0.15",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1021
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "丽贝卡-延奏技能",
+          "description": "持有浪客羁绊的角色重击伤害加深（主角色属于源限定角色「1511」时0.35，否则0.2 × 100）%",
+          "value": "主角色属于源限定角色「1511」时0.35，否则0.2",
+          "conditions": [
+            "重击伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1026
+        }
+      ],
+      "source_line": 976
+    },
+    {
+      "id": 1310,
+      "name": "漂泊者·导电",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "施加电磁效应",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1048
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "雷主-固有技能-解明",
+          "description": "共鸣技能超负荷对目标造成伤害后附加电磁效应",
+          "value": "说明",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1049
+        },
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "雷主-共鸣回路-超负荷",
+          "description": "短按施放超负荷，队伍中的角色获得10%攻击加成",
+          "value": "0.1",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1054
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "雷主-延奏技能",
+          "description": "持有电髓的角色附加异常效应时，全伤害加深25%",
+          "value": "0.25",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1066
+        }
+      ],
+      "source_line": 1029
+    },
+    {
+      "id": 1309,
+      "name": "漂泊者·导电",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "施加电磁效应",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1048
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "雷主-固有技能-解明",
+          "description": "共鸣技能超负荷对目标造成伤害后附加电磁效应",
+          "value": "说明",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1049
+        },
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "雷主-共鸣回路-超负荷",
+          "description": "短按施放超负荷，队伍中的角色获得10%攻击加成",
+          "value": "0.1",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1054
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "雷主-延奏技能",
+          "description": "持有电髓的角色附加异常效应时，全伤害加深25%",
+          "value": "0.25",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1066
+        }
+      ],
+      "source_line": 1069
+    },
+    {
+      "id": 1311,
+      "name": "心",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "模态",
+          "type": "enum",
+          "choices": [
+            "同奏",
+            "电磁"
+          ],
+          "default": "同奏",
+          "desc": "共鸣模态：同奏给全队最终伤害与全属性加成，电磁给导电加深"
+        }
+      ],
+      "default_equipment": {
+        "sonata": "衔梦照世之心",
+        "echo": "天演溯心"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "设置同奏状态",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [
+            "状态「模态」（缺省同奏） ≠ 电磁"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1104
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "心-同奏模态",
+          "description": "施放共鸣解放·转相时，心获得同奏",
+          "value": "说明",
+          "conditions": [
+            "状态「模态」（缺省同奏） ≠ 电磁"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1105
+        },
+        {
+          "stage": "角色增益",
+          "operation": "同奏层数变化",
+          "title": "心-响应同奏",
+          "description": "获得1层同奏增益",
+          "value": "1",
+          "conditions": [
+            "状态「模态」（缺省同奏） ≠ 电磁"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1107
+        },
+        {
+          "stage": "角色增益",
+          "operation": "同奏层数上限变化",
+          "title": "心 · 状态设置",
+          "description": "按源声明调整同奏层数上限",
+          "value": "1",
+          "conditions": [
+            "状态「模态」（缺省同奏） ≠ 电磁"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1110
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "心-固有技能",
+          "description": "同奏增益效果的层数上限增加1层",
+          "value": "说明",
+          "conditions": [
+            "状态「模态」（缺省同奏） ≠ 电磁"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1111
+        },
+        {
+          "stage": "角色增益",
+          "operation": "同奏层数变化",
+          "title": "心-固有技能",
+          "description": "响应同奏时，队伍中的角色获得1层同奏增益",
+          "value": "1",
+          "conditions": [
+            "状态「模态」（缺省同奏） ≠ 电磁"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1112
+        },
+        {
+          "stage": "角色增益",
+          "operation": "同奏层数上限变化",
+          "title": "心 · 状态设置",
+          "description": "按源声明调整同奏层数上限",
+          "value": "1",
+          "conditions": [
+            "状态「模态」（缺省同奏） ≠ 电磁",
+            "队友共鸣链 ≥ 6"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1117
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "心-六链",
+          "description": "同奏增益效果的层数上限增加1层",
+          "value": "说明",
+          "conditions": [
+            "状态「模态」（缺省同奏） ≠ 电磁",
+            "队友共鸣链 ≥ 6"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1118
+        },
+        {
+          "stage": "角色增益",
+          "operation": "同奏层数变化",
+          "title": "心-六链",
+          "description": "响应同奏时，队伍中的角色获得1层同奏增益",
+          "value": "1",
+          "conditions": [
+            "状态「模态」（缺省同奏） ≠ 电磁",
+            "队友共鸣链 ≥ 6"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1120
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "心-四链",
+          "description": "队伍中所有角色全属性伤害加成提升20%,持续30秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1126
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "固有技能-循流引兴替",
+          "description": "与漂泊者·导电同队,导电伤害加成提升20%,持续30秒",
+          "value": "0.2",
+          "conditions": [
+            "状态「模态」（缺省同奏） ＝ 电磁 且 主角色属于源限定角色「1309、1310」 或 非（1309、1310与已登记队友ID集合 或 无交集）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1132
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "心-延奏技能",
+          "description": "电磁模态:队伍中角色导电伤害加深20%,持续20秒",
+          "value": "0.2",
+          "conditions": [
+            "状态「模态」（缺省同奏） ＝ 电磁",
+            "主角色属性 ＝ 导电"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1150
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "心-延奏技能",
+          "description": "同奏模态:持有【灯同辉】的角色全伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "非（状态「模态」（缺省同奏） ＝ 电磁）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1153
+        }
+      ],
+      "source_line": 1073
+    },
+    {
+      "id": 1312,
+      "name": "锁暝",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "协契",
+          "type": "bool",
+          "default": true,
+          "desc": "协契是否生效（延奏给下一位角色的导电与暴击伤害加成）"
+        }
+      ],
+      "default_equipment": {
+        "echo": "绝息魄",
+        "weapon": {
+          "id": 21020107
+        }
+      },
+      "targets": [],
+      "has_character_buff": false,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "延奏",
+          "operation": "设置同奏状态",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1182
+        },
+        {
+          "stage": "延奏",
+          "operation": "场景说明",
+          "title": "锁暝-常态",
+          "description": "施放共鸣解放时，锁暝获得同奏",
+          "value": "说明",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1183
+        },
+        {
+          "stage": "延奏",
+          "operation": "同奏层数变化",
+          "title": "锁暝-响应同奏",
+          "description": "获得1层同奏增益",
+          "value": "1",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1184
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "锁暝-延奏技能",
+          "description": "下一位登场角色导电伤害加深20%,持续8秒",
+          "value": "0.2",
+          "conditions": [
+            "主角色属性 ＝ 导电"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1189
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "锁暝-延奏技能",
+          "description": "拥有同奏增益时下一位角色共鸣技能伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "共鸣技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1192
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加成",
+          "title": "固有技能-沉契凝锁",
+          "description": "协契延奏:下一位角色导电伤害加成提升30%,同奏增益额外（较小值（（0.2 × 同奏层数上限）、0.4） × 100）%",
+          "value": "（0.3 + 较小值（（0.2 × 同奏层数上限）、0.4））",
+          "conditions": [
+            "状态「协契」（缺省开） 且 主角色属性 ＝ 导电"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1199
+        },
+        {
+          "stage": "延奏",
+          "operation": "暴击伤害",
+          "title": "锁暝-二链",
+          "description": "延奏:下一位角色暴击伤害提升10%,同奏增益额外（较小值（（0.06 × 同奏层数上限）、0.24） × 100）%",
+          "value": "（0.1 + 较小值（（0.06 × 同奏层数上限）、0.24））",
+          "conditions": [
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1206
+        }
+      ],
+      "source_line": 1156
+    },
+    {
+      "id": 1402,
+      "name": "秧秧",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "秧秧-六链",
+          "description": "施放释羽后攻击提升20%,20秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 6 且 主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1223
+        }
+      ],
+      "source_line": 1209
+    },
+    {
+      "id": 1403,
+      "name": "秋水",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": false,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "秋水-延奏技能",
+          "description": "下一位气动伤害加深23%,14秒",
+          "value": "0.23",
+          "conditions": [
+            "主角色属性 ＝ 气动"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1240
+        }
+      ],
+      "source_line": 1226
+    },
+    {
+      "id": 1404,
+      "name": "忌炎",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "忌炎-四链",
+          "description": "解放后重击伤害加成25%,30秒",
+          "value": "0.25",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 本条目类型 ＝ 重击伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1257
+        }
+      ],
+      "source_line": 1243
+    },
+    {
+      "id": 1405,
+      "name": "鉴心",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": false,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "鉴心-延奏技能",
+          "description": "下一位共鸣解放伤害加深38%,14秒",
+          "value": "0.38",
+          "conditions": [
+            "本条目类型 ＝ 共鸣解放伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1274
+        }
+      ],
+      "source_line": 1260
+    },
+    {
+      "id": 1406,
+      "name": "漂泊者·气动",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "流云逝尽之空",
+        "weapon": {
+          "id": 21020046
+        }
+      },
+      "targets": [],
+      "has_character_buff": false,
+      "has_outro": false,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [],
+      "source_line": 1277
+    },
+    {
+      "id": 1407,
+      "name": "夏空",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "音律独奏",
+          "type": "bool",
+          "default": true,
+          "desc": "夏空或合奏音影进入音律独奏，24%气动加成不可叠加"
+        },
+        {
+          "key": "解放",
+          "type": "bool",
+          "default": true,
+          "desc": "歌者的三重华彩期间，二链提供40%气动加成"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "夏空-音律独奏",
+          "description": "音律独奏气动加成24%,不可叠加",
+          "value": "0.24",
+          "conditions": [
+            "主角色属性 ＝ 气动",
+            "状态「音律独奏」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1307
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "夏空-二链",
+          "description": "解放期间气动伤害加成40%",
+          "value": "0.4",
+          "conditions": [
+            "主角色属性 ＝ 气动",
+            "队友共鸣链 ≥ 2 且 状态「解放」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1309
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "夏空-延奏技能",
+          "description": "仅风蚀效应伤害加深100%,30秒",
+          "value": "1.0",
+          "conditions": [
+            "风蚀加深"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1320
+        }
+      ],
+      "source_line": 1287
+    },
+    {
+      "id": 1408,
+      "name": "漂泊者·气动",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "流云逝尽之空",
+        "weapon": {
+          "id": 21020046
+        }
+      },
+      "targets": [],
+      "has_character_buff": false,
+      "has_outro": false,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [],
+      "source_line": 1323
+    },
+    {
+      "id": 1409,
+      "name": "卡提希娅",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "异常目标",
+          "type": "bool",
+          "default": true,
+          "desc": "目标持有异常效应，延奏气动加深生效"
+        },
+        {
+          "key": "附加异常",
+          "type": "bool",
+          "default": true,
+          "desc": "队伍附加常规异常后20秒，四链全属性加成生效"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "卡提希娅-四链",
+          "description": "附加异常后全属性加成20%,20秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 状态「附加异常」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1348
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "卡提希娅-延奏技能",
+          "description": "异常目标气动伤害加深17.5%,20秒",
+          "value": "0.175",
+          "conditions": [
+            "状态「异常目标」（缺省开） 且 主角色属性 ＝ 气动 且 非（主角色属于源限定角色「1409」）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1359
+        }
+      ],
+      "source_line": 1329
+    },
+    {
+      "id": 1410,
+      "name": "尤诺",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "祝福层数",
+          "type": "int",
+          "min": 0,
+          "max": 10,
+          "default": 10,
+          "desc": "苍白死光的祝颂层数，每层全伤害加深4%；叠满10层时二链额外+40%"
+        }
+      ],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加深",
+          "title": "尤诺-苍白死光的祝颂",
+          "description": "满月领域中获得十次护盾后，角色全伤害加深4%*整数（状态「祝福层数」（缺省10））",
+          "value": "（0.04 × 整数（状态「祝福层数」（缺省10）））",
+          "conditions": [
+            "整数（状态「祝福层数」（缺省10））"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1394
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加深",
+          "title": "尤诺-二链",
+          "description": "苍白死光的祝颂叠加至10层时额外获得40%全伤害加深",
+          "value": "0.4",
+          "conditions": [
+            "队友共鸣链 ≥ 2 且 整数（状态「祝福层数」（缺省10）） ≥ 10"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1399
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "尤诺-延奏技能",
+          "description": "下一位登场角色重击伤害加深50%",
+          "value": "0.5",
+          "conditions": [
+            "重击伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1412
+        }
+      ],
+      "source_line": 1362
+    },
+    {
+      "id": 1411,
+      "name": "仇远",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "暴击增益",
+          "type": "bool",
+          "default": true,
+          "desc": "仇远自身暴击是否达到65%，达到时给登场角色+30%暴击伤害"
+        }
+      ],
+      "default_equipment": {
+        "sonata": "息界同调之律",
+        "weapon": {
+          "id": 21020066
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "暴击伤害",
+          "title": "仇远-共鸣解放爆伤提升",
+          "description": "仇远暴击至少65%时，登场角色提升30%暴击伤害",
+          "value": "0.3",
+          "conditions": [
+            "状态「暴击增益」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1444
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "仇远-竹照",
+          "description": "附近队伍中登场角色声骸技能伤害加成提升30%",
+          "value": "0.3",
+          "conditions": [
+            "声骸技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1452
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加深",
+          "title": "仇远-二链",
+          "description": "竹照额外效果：附近队伍中角色声骸技能伤害加深30%",
+          "value": "0.3",
+          "conditions": [
+            "声骸技能伤害 ＝ 本条目类型",
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1457
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "仇远-延奏技能",
+          "description": "下一位登场角色声骸技能伤害加深50%",
+          "value": "0.5",
+          "conditions": [
+            "声骸技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1470
+        }
+      ],
+      "source_line": 1415
+    },
+    {
+      "id": 1412,
+      "name": "西格莉卡",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "祝福层数",
+          "type": "int",
+          "min": 0,
+          "max": 6,
+          "default": 6,
+          "desc": "语义的祝福层数，每层给队伍中登场角色3%气动/声骸技能伤害加成"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "西格莉卡-固有技能-语义共鸣",
+          "description": "整数（状态「祝福层数」（缺省6））层语义的祝福使队伍中登场角色气动伤害加成提升（0.03 × 整数（状态「祝福层数」（缺省6）））",
+          "value": "（0.03 × 整数（状态「祝福层数」（缺省6）））",
+          "conditions": [
+            "整数（状态「祝福层数」（缺省6））",
+            "主角色属性 ＝ 气动"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1504
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "西格莉卡-固有技能-语义共鸣",
+          "description": "整数（状态「祝福层数」（缺省6））层语义的祝福使队伍中登场角色声骸技能伤害加成提升（0.03 × 整数（状态「祝福层数」（缺省6）））",
+          "value": "（0.03 × 整数（状态「祝福层数」（缺省6）））",
+          "conditions": [
+            "整数（状态「祝福层数」（缺省6））",
+            "本条目类型 ＝ 声骸技能伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1507
+        },
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "西格莉卡-四链",
+          "description": "队伍中的角色释放声骸技能时,使队伍中的角色攻击提升20%",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1513
+        }
+      ],
+      "source_line": 1473
+    },
+    {
+      "id": 1413,
+      "name": "清宵",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "附加集谐",
+          "type": "bool",
+          "default": true,
+          "desc": "主C亲自附加集谐·偏移后的8秒窗口"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "清宵-四链",
+          "description": "本角色附加集谐后攻击提升20%,8秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 状态「附加集谐」（缺省开） 且 主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1534
+        }
+      ],
+      "source_line": 1516
+    },
+    {
+      "id": 1501,
+      "name": "漂泊者·衍射",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "施加光噪效应",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1555
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "光主",
+          "description": "触发光噪效应",
+          "value": "说明",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1558
+        },
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "光主-六链",
+          "description": "施放共鸣技能时，目标衍射伤害抗性降低10%",
+          "value": "负（0.1）",
+          "conditions": [
+            "队友共鸣链 ≥ 6 且 主角色属性 ＝ 衍射"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1562
+        }
+      ],
+      "source_line": 1537
+    },
+    {
+      "id": 1502,
+      "name": "漂泊者·衍射",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "施加光噪效应",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1555
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "光主",
+          "description": "触发光噪效应",
+          "value": "说明",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1558
+        },
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "光主-六链",
+          "description": "施放共鸣技能时，目标衍射伤害抗性降低10%",
+          "value": "负（0.1）",
+          "conditions": [
+            "队友共鸣链 ≥ 6 且 主角色属性 ＝ 衍射"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1562
+        }
+      ],
+      "source_line": 1565
+    },
+    {
+      "id": 1503,
+      "name": "维里奈",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "隐世回光",
+        "echo": "鸣钟之龟"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "维里奈-固有技能-自然的献礼",
+          "description": "队伍中的角色攻击提升20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1591
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "维里奈-四链",
+          "description": "队伍中的角色衍射伤害加成提升15%",
+          "value": "0.15",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色属性 ＝ 衍射"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1596
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "维里奈-延奏技能",
+          "description": "队伍中的角色全伤害加深15%",
+          "value": "0.15",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1608
+        }
+      ],
+      "source_line": 1571
+    },
+    {
+      "id": 1504,
+      "name": "灯灯",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "灯灯-六链",
+          "description": "施放共鸣解放时，队伍中的角色的攻击提升20%",
+          "value": "0.2",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "队友共鸣链 ≥ 6"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1632
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "灯灯-延奏技能",
+          "description": "下一位登场角色共鸣技能伤害加深38%",
+          "value": "0.38",
+          "conditions": [
+            "共鸣技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1645
+        }
+      ],
+      "source_line": 1611
+    },
+    {
+      "id": 1505,
+      "name": "守岸人",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "领域",
+          "type": "bool",
+          "default": true,
+          "desc": "共鸣解放领域是否生效（暴击提升12.5% + 暴击伤害提升25%）"
+        }
+      ],
+      "default_equipment": {
+        "sonata": "隐世回光",
+        "echo": "无归的谬误",
+        "weapon": {
+          "id": 21050036
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "守岸人-二链",
+          "description": "队伍中的角色攻击提升40%",
+          "value": "0.4",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1678
+        },
+        {
+          "stage": "角色增益",
+          "operation": "暴击率",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "0.125",
+          "conditions": [
+            "状态「领域」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1683
+        },
+        {
+          "stage": "角色增益",
+          "operation": "暴击伤害",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "0.25",
+          "conditions": [
+            "状态「领域」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1684
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "守岸人-共鸣解放",
+          "description": "暴击提升12.5%+暴击伤害提升25%",
+          "value": "说明",
+          "conditions": [
+            "状态「领域」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1685
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "守岸人-延奏技能",
+          "description": "队伍中的角色全伤害加深15%",
+          "value": "0.15",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1697
+        }
+      ],
+      "source_line": 1648
+    },
+    {
+      "id": 1506,
+      "name": "菲比",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "模式",
+          "type": "enum",
+          "choices": [
+            "告解",
+            "赦罪"
+          ],
+          "default": "告解",
+          "desc": "告解：减少目标衍射抗性10%；赦罪：不减抗"
+        }
+      ],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭",
+        "weapon": {
+          "id": 21050046
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "菲比-四链",
+          "description": "普攻或闪避命中后衍射减抗10%,30秒",
+          "value": "负（0.1）",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色属性 ＝ 衍射"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1728
+        },
+        {
+          "stage": "角色增益",
+          "operation": "施加光噪效应",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1729
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "菲比",
+          "description": "触发光噪效应",
+          "value": "说明",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1732
+        },
+        {
+          "stage": "延奏",
+          "operation": "敌人抗性变化",
+          "title": "菲比-延奏技能-告解",
+          "description": "使一定范围内的目标衍射伤害抗性减少10%",
+          "value": "负（0.1）",
+          "conditions": [
+            "状态「模式」（缺省告解） ＝ 告解 且 主角色属性 ＝ 衍射"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1747
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "菲比-延奏技能-告解",
+          "description": "下一个变奏登场角色【光噪效应】伤害加深100%。",
+          "value": "1",
+          "conditions": [
+            "状态「模式」（缺省告解） ＝ 告解 且 光噪加深"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1752
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "菲比-二链",
+          "description": "告解状态下，默祷的【光噪效应】伤害加深效果额外提升120%。",
+          "value": "1.2",
+          "conditions": [
+            "状态「模式」（缺省告解） ＝ 告解 且 光噪加深",
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1757
+        }
+      ],
+      "source_line": 1700
+    },
+    {
+      "id": 1507,
+      "name": "赞妮",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "余烬目标",
+          "type": "bool",
+          "default": false,
+          "desc": "目标重新拥有烈阳余烬；延奏自身伤害会先清空余烬"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "赞妮-四链",
+          "description": "变奏后队伍攻击提升20%,30秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1778
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "赞妮-延奏技能",
+          "description": "余烬目标衍射伤害加深20%,20秒",
+          "value": "0.2",
+          "conditions": [
+            "状态「余烬目标」（缺省关） 且 主角色属性 ＝ 衍射 且 非（主角色属于源限定角色「1507」）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1789
+        }
+      ],
+      "source_line": 1760
+    },
+    {
+      "id": 1508,
+      "name": "千咲",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "weapon": {
+          "id": 21010056
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "施加虚湮效应",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1808
+        },
+        {
+          "stage": "角色增益",
+          "operation": "忽视防御",
+          "title": "千咲-共鸣回路-虚湮之线",
+          "description": "对拥有虚无绞痕的目标造成伤害时，可无视其18%防御",
+          "value": "0.18",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1812
+        },
+        {
+          "stage": "角色增益",
+          "operation": "降低防御",
+          "title": "虚湮效应",
+          "description": "虚湮效应持续时，目标防御每层降低2%，目前降低6*2%",
+          "value": "0.12",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1817
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "千咲-二链",
+          "description": "队伍中的角色处于虚湮之线状态时，全属性伤害加成提升50%",
+          "value": "0.5",
+          "conditions": [
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1823
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加深",
+          "title": "千咲-六链",
+          "description": "拥有虚无绞痕·终焉的目标受到异常效应伤害加深30%",
+          "value": "0.3",
+          "conditions": [
+            "队友共鸣链 ≥ 6 且 存在异常加深"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1829
+        },
+        {
+          "stage": "延奏",
+          "operation": "场景说明",
+          "title": "千咲-延奏技能-解弦式第零定律",
+          "description": "使目标层数上限增加3层",
+          "value": "说明",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1842
+        }
+      ],
+      "source_line": 1792
+    },
+    {
+      "id": 1509,
+      "name": "琳奈",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "逆光跃彩之约",
+        "echo": "海维夏",
+        "weapon": {
+          "id": 21030046
+        }
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "设置集谐偏移",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1867
+        },
+        {
+          "stage": "角色增益",
+          "operation": "场景说明",
+          "title": "琳奈-共鸣模态",
+          "description": "光致变染为目标附加【集谐·偏移】",
+          "value": "说明",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1868
+        },
+        {
+          "stage": "角色增益",
+          "operation": "谐度破坏增幅点数",
+          "title": "琳奈-共鸣回路-视觉冲击",
+          "description": "消耗3点【本色】，使附近队伍中所有角色的谐度破坏增幅提升40点",
+          "value": "40",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1872
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "琳奈-共鸣解放",
+          "description": "施放时使附近队伍中所有角色的伤害加成提升24%，持续30秒",
+          "value": "0.24",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1876
+        },
+        {
+          "stage": "角色增益",
+          "operation": "集谐层数变化",
+          "title": "琳奈-光谱解析",
+          "description": "琳奈于编队中时，目标集谐·干涉层数上限增加1层",
+          "value": "1",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1880
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "琳奈-延奏技能",
+          "description": "下一个登场的角色全伤害加深15%，持续14秒",
+          "value": "0.15",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1892
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "琳奈-二链",
+          "description": "延奏技能额外使下一个登场的角色全伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1897
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "琳奈-延奏技能",
+          "description": "下一个登场的角色共鸣解放伤害加深25%，持续14秒",
+          "value": "0.25",
+          "conditions": [
+            "本条目类型 ＝ 共鸣解放伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1902
+        }
+      ],
+      "source_line": 1846
+    },
+    {
+      "id": 1510,
+      "name": "陆·赫斯",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "谐度破坏",
+          "type": "bool",
+          "default": true,
+          "desc": "队伍造成谐度破坏伤害后的20秒窗口"
+        }
+      ],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "陆·赫斯-四链",
+          "description": "谐度破坏后伤害提升20%,20秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 状态「谐度破坏」（缺省开）"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1923
+        }
+      ],
+      "source_line": 1905
+    },
+    {
+      "id": 1511,
+      "name": "露西",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "网络层数",
+          "type": "int",
+          "min": 0,
+          "max": 2,
+          "default": 2,
+          "desc": "网络后门仅露西/丽贝卡受益，每层10%，2层额外5%"
+        }
+      ],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭",
+        "weapon": {
+          "id": 21030015
+        }
+      },
+      "targets": [
+        1308,
+        1511
+      ],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": true,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "露西-四链",
+          "description": "附加【骇破·偏移】后角色全属性伤害加成提升20%",
+          "value": "0.2",
+          "conditions": [
+            "骇破状态",
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1952
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加深",
+          "title": "露西-固有技能-网络后门",
+          "description": "仅露西/丽贝卡,网络整数（状态「网络层数」（缺省2））层全伤加深（（（0.1 × 整数（状态「网络层数」（缺省2））） + 整数（状态「网络层数」（缺省2）） ≥ 2时0.05，否则0） × 100）%",
+          "value": "（（0.1 × 整数（状态「网络层数」（缺省2））） + 整数（状态「网络层数」（缺省2）） ≥ 2时0.05，否则0）",
+          "conditions": [
+            "整数（状态「网络层数」（缺省2）） 且 主角色属于源限定角色「1308、1511」"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1959
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "欺骗程式·义体故障",
+          "description": "使所有标记目标受到伤害提升5%,30秒",
+          "value": "0.05",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1964
+        },
+        {
+          "stage": "角色增益",
+          "operation": "降低防御",
+          "title": "欺骗程式·突破协议",
+          "description": "使所有标记目标降低5%的防御",
+          "value": "0.05",
+          "conditions": [],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1968
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "露西-延奏技能",
+          "description": "下一名登场角色普攻伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "普攻伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1981
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "露西-延奏技能",
+          "description": "附加【骇破·偏移】时，该角色全伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "骇破状态"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 1986
+        }
+      ],
+      "source_line": 1926
+    },
+    {
+      "id": 1601,
+      "name": "桃祈",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": false,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "桃祈-延奏技能",
+          "description": "下一位共鸣技能伤害加深38%,14秒",
+          "value": "0.38",
+          "conditions": [
+            "本条目类型 ＝ 共鸣技能伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2003
+        }
+      ],
+      "source_line": 1989
+    },
+    {
+      "id": 1602,
+      "name": "丹瑾",
+      "star_level": 4,
+      "states": [],
+      "default_equipment": {
+        "sonata": "幽夜隐匿之帷"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "丹瑾-六链",
+          "description": "施放缭乱后队伍攻击提升20%,20秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 6 且 主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2023
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "丹瑾-延奏技能",
+          "description": "下一位登场角色湮灭伤害加深23%",
+          "value": "0.23",
+          "conditions": [
+            "湮灭 ＝ 主角色属性"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2038
+        }
+      ],
+      "source_line": 2006
+    },
+    {
+      "id": 1603,
+      "name": "椿",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "椿-四链",
+          "description": "变奏后普攻伤害加成25%,30秒",
+          "value": "0.25",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 本条目类型 ＝ 普攻伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2055
+        }
+      ],
+      "source_line": 2041
+    },
+    {
+      "id": 1604,
+      "name": "漂泊者·湮灭",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "漂泊者·湮灭-四链",
+          "description": "灭音或解放命中后湮灭减抗10%,20秒",
+          "value": "负（0.1）",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色属性 ＝ 湮灭"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2072
+        }
+      ],
+      "source_line": 2058
+    },
+    {
+      "id": 1605,
+      "name": "漂泊者·湮灭",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": false,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "敌人抗性变化",
+          "title": "漂泊者·湮灭-四链",
+          "description": "灭音或解放命中后湮灭减抗10%,20秒",
+          "value": "负（0.1）",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色属性 ＝ 湮灭"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2072
+        }
+      ],
+      "source_line": 2075
+    },
+    {
+      "id": 1606,
+      "name": "洛可可",
+      "star_level": 5,
+      "states": [
+        {
+          "key": "固定攻击",
+          "type": "int",
+          "min": 0,
+          "max": 200,
+          "default": 200,
+          "desc": "共鸣解放提供的固定攻击力，上限200"
+        }
+      ],
+      "default_equipment": {
+        "sonata": "轻云出月",
+        "echo": "无常凶鹭"
+      },
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "固定攻击",
+          "title": "洛可可-共鸣解放",
+          "description": "整数（状态「固定攻击」（缺省200）） ＝ 200时施放共鸣解放最多提供200点攻击，否则施放共鸣解放提供整数（状态「固定攻击」（缺省200））点攻击",
+          "value": "整数（状态「固定攻击」（缺省200））",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "整数（状态「固定攻击」（缺省200））"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2115
+        },
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "洛可可-二链",
+          "description": "队伍中的角色湮灭伤害提升10%*4",
+          "value": "（0.1 × 4）",
+          "conditions": [
+            "湮灭 ＝ 主角色属性",
+            "队友共鸣链 ≥ 2"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2122
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "洛可可-延奏技能",
+          "description": "下一位登场角色普攻伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "普攻伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2135
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "洛可可-延奏技能",
+          "description": "下一位登场角色湮灭伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "湮灭 ＝ 主角色属性"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2140
+        }
+      ],
+      "source_line": 2081
+    },
+    {
+      "id": 1607,
+      "name": "坎特蕾拉",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {
+        "sonata": "幽夜隐匿之帷"
+      },
+      "targets": [],
+      "has_character_buff": false,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "坎特蕾拉-延奏技能",
+          "description": "下一位登场角色湮灭伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "湮灭 ＝ 主角色属性"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2163
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "坎特蕾拉-延奏技能",
+          "description": "下一位登场角色共鸣技能伤害加深25%",
+          "value": "0.25",
+          "conditions": [
+            "共鸣技能伤害 ＝ 本条目类型"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2168
+        }
+      ],
+      "source_line": 2143
+    },
+    {
+      "id": 1608,
+      "name": "弗洛洛",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "伤害加成",
+          "title": "弗洛洛-四链",
+          "description": "施放声骸后全属性加成20%,30秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2185
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "弗洛洛-延奏技能",
+          "description": "下一位湮灭伤害加深20%,14秒",
+          "value": "0.2",
+          "conditions": [
+            "主角色属性 ＝ 湮灭"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2196
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "弗洛洛-延奏技能",
+          "description": "下一位重击伤害加深25%,14秒",
+          "value": "0.25",
+          "conditions": [
+            "本条目类型 ＝ 重击伤害"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2198
+        }
+      ],
+      "source_line": 2171
+    },
+    {
+      "id": 1610,
+      "name": "秧秧·玄翎",
+      "star_level": 5,
+      "states": [],
+      "default_equipment": {},
+      "targets": [],
+      "has_character_buff": true,
+      "has_outro": true,
+      "has_weapon_buff": false,
+      "source_supported": true,
+      "effects": [
+        {
+          "stage": "角色增益",
+          "operation": "攻击比例",
+          "title": "秧秧·玄翎-四链",
+          "description": "变奏或指定技能后攻击提升20%,20秒",
+          "value": "0.2",
+          "conditions": [
+            "队友共鸣链 ≥ 4 且 主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2215
+        },
+        {
+          "stage": "延奏",
+          "operation": "伤害加深",
+          "title": "秧秧·玄翎-延奏技能",
+          "description": "为目标附加【虚湮效应】后，湮灭伤害加深20%",
+          "value": "0.2",
+          "conditions": [
+            "湮灭 ＝ 主角色属性 且 虚湮效应"
+          ],
+          "source_path": "utils/damage/register_char.py",
+          "source_line": 2229
+        }
+      ],
+      "source_line": 2201
+    }
+  ],
+  "equipment": [
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "隐世回光",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "攻击比例",
+          "title": "队友时队友-合鸣效果-隐世回光，否则合鸣效果-隐世回光",
+          "description": "治疗后全队攻击提升15%",
+          "value": "合鸣参数1",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 184
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 160
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "轻云出月",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "攻击比例",
+          "title": "队友时队友-合鸣效果-轻云出月，否则合鸣效果-轻云出月",
+          "description": "延奏后下一位角色攻击提升22.5%",
+          "value": "合鸣参数1",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 206
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 187
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "高天共奏之曲",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "攻击比例",
+          "title": "队友时队友-合鸣效果-高天共奏之曲，否则合鸣效果-高天共奏之曲",
+          "description": "协同攻击暴击后队伍攻击提升20%",
+          "value": "合鸣参数2",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击 且 非（集合（已登记队友ID集合 或 ）与1302、1204、1303、1105、1503、1311、1312无交集）"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 280
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 253
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "幽夜隐匿之帷",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "伤害加成",
+          "title": "队友时队友-合鸣效果-幽夜隐匿之帷，否则合鸣效果-幽夜隐匿之帷",
+          "description": "延奏后下一位湮灭伤害提升15%",
+          "value": "合鸣参数2",
+          "conditions": [
+            "主角色属性 ＝ 湮灭"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 303
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 283
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "流云逝尽之空",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "伤害加成",
+          "title": "队友时队友-合鸣效果-流云逝尽之空，否则合鸣效果-流云逝尽之空",
+          "description": "添加风蚀后队伍气动伤害提升15%",
+          "value": "合鸣参数1",
+          "conditions": [
+            "主角色属性 ＝ 气动 且 风蚀效应"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 413
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 385
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "奔狼燎原之焰",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "伤害加成",
+          "title": "队友时队友-合鸣效果-奔狼燎原之焰，否则合鸣效果-奔狼燎原之焰",
+          "description": "施放共鸣解放后队伍热熔伤害提升15%",
+          "value": "合鸣参数1",
+          "conditions": [
+            "主角色属性 ＝ 热熔"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 464
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 437
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "息界同调之律",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "伤害加成",
+          "title": "队友时队友-合鸣效果-息界同调之律，否则合鸣效果-息界同调之律",
+          "description": "队伍声骸技能伤害提升4%*4",
+          "value": "（合鸣参数3 × 合鸣参数4）",
+          "conditions": [
+            "本条目类型 ＝ 声骸技能伤害"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 559
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 532
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "逆光跃彩之约",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "攻击比例",
+          "title": "队友时队友-合鸣效果-逆光跃彩之约，否则合鸣效果-逆光跃彩之约",
+          "description": "延奏后下一位角色攻击提升15%",
+          "value": "合鸣参数1",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 633
+        },
+        {
+          "stage": "队友合鸣",
+          "operation": "攻击比例",
+          "title": "队友时队友-合鸣效果-逆光跃彩之约，否则合鸣效果-逆光跃彩之约",
+          "description": "谐度破坏增幅转攻击,当前（较小值（（较大值（0、源上下文状态） × 合鸣参数2）、合鸣参数3） × 100）%",
+          "value": "较小值（（较大值（0、源上下文状态） × 合鸣参数2）、合鸣参数3）",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "较小值（（较大值（0、源上下文状态） × 合鸣参数2）、合鸣参数3）"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 637
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 613
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "星构寻辉之环",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "攻击比例",
+          "title": "队友时队友-合鸣效果-星构寻辉之环，否则合鸣效果-星构寻辉之环",
+          "description": "治疗后队伍攻击提升,当前（源上下文参数 是 未提供时合鸣参数3，否则较小值（（（源上下文参数 × 合鸣参数2） ÷ 合鸣参数1）、合鸣参数3） × 100）%",
+          "value": "源上下文参数 是 未提供时合鸣参数3，否则较小值（（（源上下文参数 × 合鸣参数2） ÷ 合鸣参数1）、合鸣参数3）",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 693
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 664
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "斑驳粉饰之沫",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "伤害加成",
+          "title": "队友时队友-合鸣效果-斑驳粉饰之沫，否则合鸣效果-斑驳粉饰之沫",
+          "description": "聚爆延奏后下一位热熔伤害提升25%",
+          "value": "合鸣参数3",
+          "conditions": [
+            "聚爆效应 且 主角色属性 ＝ 热熔"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 743
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 718
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "雪落无声之愿",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "伤害加成",
+          "title": "队友时队友-合鸣效果-雪落无声之愿，否则合鸣效果-雪落无声之愿",
+          "description": "落雪延奏后下一位冷凝伤害提升25%",
+          "value": "合鸣参数7",
+          "conditions": [
+            "霜渐效应 且 主角色属性 ＝ 冷凝"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 799
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 768
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "剪心辑梦之影",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "谐度破坏增幅点数",
+          "title": "队友时队友-合鸣效果-剪心辑梦之影，否则合鸣效果-剪心辑梦之影",
+          "description": "添加偏移后队伍谐度破坏增幅提升20点",
+          "value": "合鸣参数1",
+          "conditions": [
+            "存在偏移状态"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 825
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 802
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "羽落空尘之歌",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "攻击比例",
+          "title": "队友时队友-合鸣效果-羽落空尘之歌，否则合鸣效果-羽落空尘之歌",
+          "description": "重明之羽：队伍攻击提升,当前（源上下文参数 是 未提供时合鸣参数6，否则较小值（（合鸣参数5 × （（源上下文参数 × 100） 整除 1））、合鸣参数6） × 100）%",
+          "value": "源上下文参数 是 未提供时合鸣参数6，否则较小值（（合鸣参数5 × （（源上下文参数 × 100） 整除 1））、合鸣参数6）",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击 且 霜渐效应"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 934
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 896
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "镜影流电之瞬",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "伤害加成",
+          "title": "队友时队友-合鸣效果-镜影流电之瞬，否则合鸣效果-镜影流电之瞬",
+          "description": "电磁延奏后下一位导电伤害提升25%",
+          "value": "合鸣参数3",
+          "conditions": [
+            "电磁效应 且 主角色属性 ＝ 导电"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 979
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 956
+    },
+    {
+      "kind": "sonata",
+      "id": null,
+      "name": "茜染怀想之花",
+      "effects": [
+        {
+          "stage": "队友合鸣",
+          "operation": "攻击比例",
+          "title": "队友时队友-合鸣效果-茜染怀想之花，否则合鸣效果-茜染怀想之花",
+          "description": "治疗后队伍攻击提升10%",
+          "value": "合鸣参数1",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 1003
+        },
+        {
+          "stage": "队友合鸣",
+          "operation": "攻击比例",
+          "title": "队友时队友-合鸣效果-茜染怀想之花，否则合鸣效果-茜染怀想之花",
+          "description": "获得/响应同奏后攻击额外提升15%",
+          "value": "合鸣参数3",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击",
+            "同奏状态 或 响应同奏"
+          ],
+          "source_path": "utils/damage/register_sonata.py",
+          "source_line": 1005
+        }
+      ],
+      "source_path": "utils/damage/register_sonata.py",
+      "source_line": 982
+    },
+    {
+      "kind": "echo",
+      "id": 390080005,
+      "name": "鸣钟之龟",
+      "effects": [
+        {
+          "stage": "队友声骸",
+          "operation": "伤害加成",
+          "title": "队友时队友-声骸技能-鸣钟之龟，否则鸣钟之龟",
+          "description": "鸣钟之盾期间伤害提升10%",
+          "value": "（数值（声骸技能公开参数4（去除单位符号）） ÷ 100）",
+          "conditions": [],
+          "source_path": "utils/damage/register_echo.py",
+          "source_line": 218
+        },
+        {
+          "stage": "队友声骸",
+          "operation": "设置获得护盾事件",
+          "title": "场景事件",
+          "description": "按源声明施加该场景状态",
+          "value": "开启",
+          "conditions": [],
+          "source_path": "utils/damage/register_echo.py",
+          "source_line": 219
+        }
+      ],
+      "source_path": "utils/damage/register_echo.py",
+      "source_line": 207
+    },
+    {
+      "kind": "echo",
+      "id": 6000052,
+      "name": "无常凶鹭",
+      "effects": [
+        {
+          "stage": "队友声骸",
+          "operation": "伤害加成",
+          "title": "队友时队友-声骸技能-无常凶鹭，否则无常凶鹭",
+          "description": "延奏后下一位角色伤害提升12%",
+          "value": "0.12",
+          "conditions": [],
+          "source_path": "utils/damage/register_echo.py",
+          "source_line": 384
+        }
+      ],
+      "source_path": "utils/damage/register_echo.py",
+      "source_line": 377
+    },
+    {
+      "kind": "echo",
+      "id": 6000060,
+      "name": "无归的谬误",
+      "effects": [
+        {
+          "stage": "队友声骸",
+          "operation": "攻击比例",
+          "title": "队友时队友-声骸技能-无归的谬误，否则无归的谬误",
+          "description": "全队角色攻击提升10%",
+          "value": "0.1",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_echo.py",
+          "source_line": 446
+        }
+      ],
+      "source_path": "utils/damage/register_echo.py",
+      "source_line": 429
+    },
+    {
+      "kind": "echo",
+      "id": 6000189,
+      "name": "海维夏",
+      "effects": [
+        {
+          "stage": "队友声骸",
+          "operation": "伤害加成",
+          "title": "队友时队友-声骸技能-海维夏，否则海维夏",
+          "description": "延奏后下一位全属性伤害提升10%",
+          "value": "（数值（声骸技能公开参数3（去除单位符号）） ÷ 100）",
+          "conditions": [],
+          "source_path": "utils/damage/register_echo.py",
+          "source_line": 1039
+        }
+      ],
+      "source_path": "utils/damage/register_echo.py",
+      "source_line": 1031
+    },
+    {
+      "kind": "echo",
+      "id": 6000195,
+      "name": "格洛犸图",
+      "effects": [
+        {
+          "stage": "队友声骸",
+          "operation": "伤害加成",
+          "title": "队友时队友-声骸技能-格洛犸图，否则格洛犸图",
+          "description": "延奏后下一位冷凝伤害提升12%",
+          "value": "（数值（声骸技能公开参数3（去除单位符号）） ÷ 100）",
+          "conditions": [
+            "非（主角色属性 ≠ 冷凝）"
+          ],
+          "source_path": "utils/damage/register_echo.py",
+          "source_line": 1094
+        }
+      ],
+      "source_path": "utils/damage/register_echo.py",
+      "source_line": 1084
+    },
+    {
+      "kind": "echo",
+      "id": 6000198,
+      "name": "迷胧幻蛾",
+      "effects": [
+        {
+          "stage": "队友声骸",
+          "operation": "攻击比例",
+          "title": "队友时队友-声骸技能-迷胧幻蛾，否则迷胧幻蛾",
+          "description": "延奏后下一位攻击提升12%",
+          "value": "（数值（声骸技能公开参数4（去除单位符号）） ÷ 100）",
+          "conditions": [
+            "非（主角色计算基础 ≠ 攻击）"
+          ],
+          "source_path": "utils/damage/register_echo.py",
+          "source_line": 1117
+        }
+      ],
+      "source_path": "utils/damage/register_echo.py",
+      "source_line": 1107
+    },
+    {
+      "kind": "echo",
+      "id": 6000200,
+      "name": "共鸣回响·达妮娅",
+      "effects": [
+        {
+          "stage": "队友声骸",
+          "operation": "伤害加成",
+          "title": "队友时队友-声骸技能-共鸣回响·达妮娅，否则共鸣回响·达妮娅",
+          "description": "延奏后下一位热熔伤害提升12%",
+          "value": "（数值（声骸技能公开参数3（去除单位符号）） ÷ 100）",
+          "conditions": [
+            "非（主角色属性 ≠ 热熔）"
+          ],
+          "source_path": "utils/damage/register_echo.py",
+          "source_line": 1140
+        }
+      ],
+      "source_path": "utils/damage/register_echo.py",
+      "source_line": 1130
+    },
+    {
+      "kind": "echo",
+      "id": 6000224,
+      "name": "绝息魄",
+      "effects": [
+        {
+          "stage": "队友声骸",
+          "operation": "伤害加成",
+          "title": "队友时队友-声骸技能-绝息魄，否则绝息魄",
+          "description": "延奏后下一位导电伤害提升12%",
+          "value": "（数值（声骸技能公开参数3（去除单位符号）） ÷ 100）",
+          "conditions": [
+            "非（主角色属性 ≠ 导电）"
+          ],
+          "source_path": "utils/damage/register_echo.py",
+          "source_line": 1290
+        }
+      ],
+      "source_path": "utils/damage/register_echo.py",
+      "source_line": 1280
+    },
+    {
+      "kind": "weapon",
+      "id": 21010036,
+      "name": "焰痕",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "焰痕",
+          "description": "施放重击伤害时，使队伍中的角色热熔伤害加成提升谐振参数6",
+          "value": "按源百分比换算（谐振参数6）",
+          "conditions": [
+            "非（主角色属性 ≠ 热熔）"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 178
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 141
+    },
+    {
+      "kind": "weapon",
+      "id": 21010056,
+      "name": "昙切",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "昙切",
+          "description": "施放变奏技能或附加【异常效应】时，共鸣解放伤害加成提升谐振参数2*谐振参数3",
+          "value": "按源百分比换算（谐振参数2*谐振参数3）",
+          "conditions": [
+            "存在异常效应",
+            "非（非（存在异常效应） 且 本条目类型 ≠ 变奏）",
+            "本条目类型 ＝ 共鸣解放伤害 且 关"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 284
+        },
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "昙切",
+          "description": "满层时附加【异常效应】，全属性伤害加成提升谐振参数5",
+          "value": "按源百分比换算（谐振参数5）",
+          "conditions": [
+            "存在异常效应",
+            "非（非（存在异常效应） 且 本条目类型 ≠ 变奏）",
+            "主角色面板 且 主角色ID ＝ 1508 或 非（关）"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 291
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 261
+    },
+    {
+      "kind": "weapon",
+      "id": 21010066,
+      "name": "宙算仪轨",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "暴击伤害",
+          "title": "宙算仪轨",
+          "description": "造成治疗时，使附近队伍中所有角色的暴击伤害提升谐振参数5",
+          "value": "按源百分比换算（谐振参数5）",
+          "conditions": [],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 329
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 315
+    },
+    {
+      "kind": "weapon",
+      "id": 21020046,
+      "name": "血誓盟约",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加深",
+          "title": "血誓盟约",
+          "description": "风主施放共鸣技能时，附近队伍中登场角色气动伤害加深谐振参数3",
+          "value": "按源百分比换算（谐振参数3）",
+          "conditions": [
+            "队友 ＝ 漂泊者·气动",
+            "非（主角色属性 ≠ 气动）",
+            "非（关） 或 主角色面板时主角色ID，否则未提供 属于 1406、1408"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 691
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 662
+    },
+    {
+      "kind": "weapon",
+      "id": 21020066,
+      "name": "裁竹",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "裁竹",
+          "description": "释放变奏技能时，队伍中角色声骸技能伤害提升谐振参数6",
+          "value": "按源百分比换算（谐振参数6）",
+          "conditions": [
+            "本条目类型 ＝ 声骸技能伤害"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 764
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 740
+    },
+    {
+      "kind": "weapon",
+      "id": 21020107,
+      "name": "沉冥",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "沉冥",
+          "description": "获得同奏后谐振参数4秒内，导电伤害加成提升谐振参数2",
+          "value": "按源百分比换算（谐振参数2）",
+          "conditions": [
+            "非（主角色属性 ≠ 导电）",
+            "关 且 同奏状态"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 988
+        },
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "沉冥",
+          "description": "羁念：全队导电伤害加成提升谐振参数3，持续谐振参数4秒",
+          "value": "按源百分比换算（谐振参数3）",
+          "conditions": [
+            "非（主角色属性 ≠ 导电）",
+            "同奏羁念 属于 同奏羁念"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 994
+        },
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "沉冥",
+          "description": "怅念：移除羁念后，自身导电伤害加成提升谐振参数5",
+          "value": "按源百分比换算（谐振参数5）",
+          "conditions": [
+            "非（主角色属性 ≠ 导电）",
+            "非（同奏羁念 属于 同奏羁念）",
+            "关"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 998
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 963
+    },
+    {
+      "kind": "weapon",
+      "id": 21030015,
+      "name": "停驻之烟",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "攻击比例",
+          "title": "停驻之烟",
+          "description": "施放延奏技能后，入场角色攻击提升源上下文状态中的1中的（源上下文状态 − 1）*源上下文状态中的2中的（源上下文状态 − 1）",
+          "value": "按源百分比换算（源上下文状态中的1中的（源上下文状态 − 1）*源上下文状态中的2中的（源上下文状态 − 1））",
+          "conditions": [
+            "组队窗口",
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 1034
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 1019
+    },
+    {
+      "kind": "weapon",
+      "id": 21030046,
+      "name": "溢彩荧辉",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "溢彩荧辉",
+          "description": "施放变奏技能或普攻伤害命中时，使自身普攻伤害加成提升谐振参数2",
+          "value": "按源百分比换算（谐振参数2）",
+          "conditions": [
+            "本条目类型 ＝ 普攻伤害 且 关"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 1194
+        },
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "溢彩荧辉",
+          "description": "普攻为目标附加【偏移】时，使队伍中的角色造成的伤害提升谐振参数4 * 谐振参数5",
+          "value": "按源百分比换算（谐振参数4 * 谐振参数5）",
+          "conditions": [
+            "存在偏移状态"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 1201
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 1174
+    },
+    {
+      "kind": "weapon",
+      "id": 21030066,
+      "name": "碎骨",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "碎骨",
+          "description": "施放变奏技能时，自身普攻伤害加成提升谐振参数2",
+          "value": "按源百分比换算（谐振参数2）",
+          "conditions": [
+            "本条目类型 ＝ 普攻伤害 且 关"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 1278
+        },
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "碎骨",
+          "description": "附加【骇破·偏移】时，自身普攻伤害加成提升谐振参数4",
+          "value": "按源百分比换算（谐振参数4）",
+          "conditions": [
+            "骇破状态",
+            "本条目类型 ＝ 普攻伤害 且 关"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 1285
+        },
+        {
+          "stage": "队友武器",
+          "operation": "攻击比例",
+          "title": "碎骨",
+          "description": "附加【骇破·偏移】时，队伍中的角色攻击提升谐振参数6",
+          "value": "按源百分比换算（谐振参数6）",
+          "conditions": [
+            "骇破状态",
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 1291
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 1257
+    },
+    {
+      "kind": "weapon",
+      "id": 21050036,
+      "name": "星序协响",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "攻击比例",
+          "title": "星序协响",
+          "description": "使附近队伍中所有角色的攻击提升源上下文状态中的4中的（源上下文状态 − 1）",
+          "value": "按源百分比换算（源上下文状态中的4中的（源上下文状态 − 1））",
+          "conditions": [
+            "非（主角色计算基础 ≠ 攻击）"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 1967
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 1952
+    },
+    {
+      "kind": "weapon",
+      "id": 21050046,
+      "name": "和光回唱",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加深",
+          "title": "和光回唱",
+          "description": "施放延奏技能时，使登场角色【光噪效应】伤害加深谐振参数5",
+          "value": "按源百分比换算（谐振参数5）",
+          "conditions": [
+            "非（非（组队窗口））",
+            "非（非（光噪加深））"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 2060
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 2015
+    },
+    {
+      "kind": "weapon",
+      "id": 21050076,
+      "name": "赝作的矮星",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "赝作的矮星",
+          "description": "附加聚爆效应或集谐·偏移时，共鸣解放伤害加成提升谐振参数2",
+          "value": "按源百分比换算（谐振参数2）",
+          "conditions": [
+            "非（非（聚爆效应） 且 非（集谐偏移））",
+            "本条目类型 ＝ 共鸣解放伤害 且 关"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 2188
+        },
+        {
+          "stage": "队友武器",
+          "operation": "攻击比例",
+          "title": "赝作的矮星",
+          "description": "附加聚爆效应或集谐·偏移时，该角色攻击提升谐振参数4",
+          "value": "按源百分比换算（谐振参数4）",
+          "conditions": [
+            "非（非（聚爆效应） 且 非（集谐偏移））",
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 2193
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 2165
+    },
+    {
+      "kind": "weapon",
+      "id": 21050086,
+      "name": "存帧",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "伤害加成",
+          "title": "存帧",
+          "description": "附加霜渐效应时，自身冷凝伤害加成提升谐振参数2",
+          "value": "按源百分比换算（谐振参数2）",
+          "conditions": [
+            "霜渐效应 且 主角色属性 ＝ 冷凝 且 关"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 2234
+        },
+        {
+          "stage": "队友武器",
+          "operation": "攻击比例",
+          "title": "存帧",
+          "description": "队伍中的角色攻击提升谐振参数4",
+          "value": "按源百分比换算（谐振参数4）",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 2240
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 2213
+    },
+    {
+      "kind": "weapon",
+      "id": 21050096,
+      "name": "栖霞饮露",
+      "effects": [
+        {
+          "stage": "队友武器",
+          "operation": "攻击比例",
+          "title": "栖霞饮露",
+          "description": "附近队伍中所有角色攻击提升谐振参数3",
+          "value": "按源百分比换算（谐振参数3）",
+          "conditions": [
+            "主角色计算基础 ＝ 攻击 且 1110 属于 已登记队友ID集合"
+          ],
+          "source_path": "utils/damage/register_weapon.py",
+          "source_line": 2281
+        }
+      ],
+      "source_path": "utils/damage/register_weapon.py",
+      "source_line": 2262
+    }
+  ],
+  "source_files": [
+    {
+      "path": "utils/damage/abstract.py",
+      "sha256": "1b6e9efd8667bd84ed0897fe1037cc648f748aa6db6998c6d77062e580636d35"
+    },
+    {
+      "path": "utils/damage/buff.py",
+      "sha256": "766416af3f857086bf9d459e2a2840640a419ff8a29c9485c61df2418759ef5d"
+    },
+    {
+      "path": "utils/damage/team.py",
+      "sha256": "de5476ab93cf431fc430cdefc7f5bab1e42b412ac4821c77ce8ef1b50dab50f6"
+    },
+    {
+      "path": "utils/damage/utils.py",
+      "sha256": "64baa3dac4ce367fb842b0eed53b5fa53c23b48d1baf3f9c94e7fc529a88a3cf"
+    },
+    {
+      "path": "utils/damage/register_char.py",
+      "sha256": "560f803b760588aeea91abf6271faf7d547ef0b56dd0fb2ca6720761b2000b95"
+    },
+    {
+      "path": "utils/damage/register_sonata.py",
+      "sha256": "bbb74b9f15f72befb7a254772c85e2f827d7649f5883fe5d71851b1ed2692a42"
+    },
+    {
+      "path": "utils/damage/register_echo.py",
+      "sha256": "5da3f0e4c8a960b7320ea2731a6c49e1aa3f31ff68df85501d8df1329b62a6f0"
+    },
+    {
+      "path": "utils/damage/register_weapon.py",
+      "sha256": "a1995947186ac82e4ec620a36b26f972b87d17f5029b925132f344b2e70f8342"
+    },
+    {
+      "path": "wutheringwaves_charinfo/draw_team_config.py",
+      "sha256": "9651ac2aa4b20f334e664c995ac20eac3b568d174ae76ebc7bc776dad939eb8c"
+    }
+  ]
+}

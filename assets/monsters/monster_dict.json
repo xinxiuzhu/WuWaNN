@@ -1,0 +1,2223 @@
+{
+    "310000010": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 390070051,
+        "name": "先锋幼岩",
+        "defenseLevel": 2
+    },
+    "310000020": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 390070052,
+        "name": "裂变幼岩",
+        "defenseLevel": 2
+    },
+    "310000030": {
+        "rarity": 1,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 390070053,
+        "name": "惊蛰猎手",
+        "defenseLevel": 2
+    },
+    "310000040": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 390070070,
+        "name": "破霜猎手",
+        "defenseLevel": 2
+    },
+    "310000050": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 390070071,
+        "name": "巡徊猎手",
+        "defenseLevel": 2
+    },
+    "310000060": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 390070064,
+        "name": "鸣泣战士",
+        "defenseLevel": 2
+    },
+    "310000070": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 390070065,
+        "name": "审判战士",
+        "defenseLevel": 2
+    },
+    "310000080": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 390070066,
+        "name": "咔嚓嚓",
+        "defenseLevel": 2
+    },
+    "310000090": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 390070067,
+        "name": "阿嗞嗞",
+        "defenseLevel": 2
+    },
+    "310000100": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 390070068,
+        "name": "呼咻咻",
+        "defenseLevel": 2
+    },
+    "310000110": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 390070069,
+        "name": "呜咔咔",
+        "defenseLevel": 2
+    },
+    "310000120": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 390070076,
+        "name": "咕咕河豚",
+        "defenseLevel": 2
+    },
+    "310000130": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000047,
+        "name": "啾啾河豚",
+        "defenseLevel": 2
+    },
+    "310000140": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 390077013,
+        "name": "冷凝棱镜",
+        "defenseLevel": 2
+    },
+    "310000150": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 390077012,
+        "name": "热熔棱镜",
+        "defenseLevel": 2
+    },
+    "310000160": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 390077016,
+        "name": "衍射棱镜",
+        "defenseLevel": 2
+    },
+    "310000170": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 390077017,
+        "name": "湮灭棱镜",
+        "defenseLevel": 2
+    },
+    "310000180": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 390070074,
+        "name": "游弋蝶",
+        "defenseLevel": 2
+    },
+    "310000190": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 390070075,
+        "name": "碎獠猪",
+        "defenseLevel": 2
+    },
+    "310000200": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 390070077,
+        "name": "遁地鼠",
+        "defenseLevel": 2
+    },
+    "310000210": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 390070078,
+        "name": "绿熔蜥（稚形）",
+        "defenseLevel": 2
+    },
+    "310000220": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 390070079,
+        "name": "刺玫菇（稚形）",
+        "defenseLevel": 2
+    },
+    "310000230": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "流放者",
+        "defenseLevel": 2
+    },
+    "310000232": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 0,
+        "name": "流放者",
+        "defenseLevel": 2
+    },
+    "310000233": {
+        "rarity": 1,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 0,
+        "name": "流放者",
+        "defenseLevel": 2
+    },
+    "310000250": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000038,
+        "name": "抛石幼猿",
+        "defenseLevel": 2
+    },
+    "310000260": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 6000041,
+        "name": "晶螯蝎",
+        "defenseLevel": 2
+    },
+    "310000270": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 390070105,
+        "name": "寒霜陆龟",
+        "defenseLevel": 2
+    },
+    "310000280": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 390070100,
+        "name": "火鬃狼",
+        "defenseLevel": 2
+    },
+    "310000290": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "残星·重锤造匠",
+        "defenseLevel": 2
+    },
+    "310000300": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 0,
+        "name": "锐爪幼猿",
+        "defenseLevel": 2
+    },
+    "310000310": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "残星·枭面造匠",
+        "defenseLevel": 2
+    },
+    "310000320": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "残星·枪肢造匠",
+        "defenseLevel": 2
+    },
+    "310000330": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000050,
+        "name": "通行灯偶",
+        "defenseLevel": 2
+    },
+    "310000340": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000051,
+        "name": "叮咚咚",
+        "defenseLevel": 2
+    },
+    "310000350": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000054,
+        "name": "融火虫",
+        "defenseLevel": 2
+    },
+    "310000360": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 6000055,
+        "name": "侏侏鸵",
+        "defenseLevel": 2
+    },
+    "310000370": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000061,
+        "name": "风鬃狼",
+        "defenseLevel": 2
+    },
+    "310000380": {
+        "rarity": 1,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000062,
+        "name": "雷鬃狼",
+        "defenseLevel": 2
+    },
+    "310000390": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000063,
+        "name": "霜鬃狼",
+        "defenseLevel": 2
+    },
+    "310000400": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000064,
+        "name": "浮灵偶·海德",
+        "defenseLevel": 2
+    },
+    "310000410": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000065,
+        "name": "浮灵偶·蕾弗",
+        "defenseLevel": 2
+    },
+    "310000420": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000066,
+        "name": "浮灵偶·莱特",
+        "defenseLevel": 2
+    },
+    "310000430": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000067,
+        "name": "幽翎火",
+        "defenseLevel": 2
+    },
+    "310000440": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000068,
+        "name": "云海妖精",
+        "defenseLevel": 2
+    },
+    "310000450": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000069,
+        "name": "魔术先生",
+        "defenseLevel": 2
+    },
+    "310000460": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000070,
+        "name": "寂寞小姐",
+        "defenseLevel": 2
+    },
+    "310000470": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 6000071,
+        "name": "工头布偶",
+        "defenseLevel": 2
+    },
+    "310000480": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000072,
+        "name": "欺诈奇藏",
+        "defenseLevel": 2
+    },
+    "310000490": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000093,
+        "name": "愚金幼岩",
+        "defenseLevel": 2
+    },
+    "310000500": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000094,
+        "name": "釉变幼岩",
+        "defenseLevel": 2
+    },
+    "310000510": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000095,
+        "name": "气动棱镜",
+        "defenseLevel": 2
+    },
+    "310000520": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 6000098,
+        "name": "卫冕节使",
+        "defenseLevel": 2
+    },
+    "310000530": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000099,
+        "name": "赦罪节使",
+        "defenseLevel": 2
+    },
+    "310000540": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000100,
+        "name": "慈悲节使",
+        "defenseLevel": 2
+    },
+    "310000550": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000101,
+        "name": "小翼龙·气动",
+        "defenseLevel": 2
+    },
+    "310000560": {
+        "rarity": 1,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000102,
+        "name": "小翼龙·导电",
+        "defenseLevel": 2
+    },
+    "310000570": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000103,
+        "name": "小翼龙·冷凝",
+        "defenseLevel": 2
+    },
+    "310000580": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000107,
+        "name": "小翼龙·热熔",
+        "defenseLevel": 2
+    },
+    "310000590": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000108,
+        "name": "小翼龙·衍射",
+        "defenseLevel": 2
+    },
+    "310000600": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000109,
+        "name": "小翼龙·湮灭",
+        "defenseLevel": 2
+    },
+    "310000610": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000110,
+        "name": "苦信者的作俑",
+        "defenseLevel": 2
+    },
+    "310000620": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 0,
+        "name": "残星·深海造匠",
+        "defenseLevel": 2
+    },
+    "310000690": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "夜归队员",
+        "defenseLevel": 2
+    },
+    "310000710": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "帮派打手",
+        "defenseLevel": 2
+    },
+    "310000740": {
+        "rarity": 1,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000174,
+        "name": "颤栗战士",
+        "defenseLevel": 2
+    },
+    "310000770": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000175,
+        "name": "莳植熊蜂",
+        "defenseLevel": 2
+    },
+    "310000780": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000176,
+        "name": "矿岩熊蜂",
+        "defenseLevel": 2
+    },
+    "310000790": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000177,
+        "name": "岩蛛S4型",
+        "defenseLevel": 2
+    },
+    "310000800": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "执刃流民",
+        "defenseLevel": 2
+    },
+    "310000810": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0,
+            3
+        ],
+        "echo": 0,
+        "name": "雷杖流民",
+        "defenseLevel": 2
+    },
+    "310000820": {
+        "rarity": 1,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000178,
+        "name": "噼啪啪",
+        "defenseLevel": 2
+    },
+    "310000830": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000196,
+        "name": "冰盈舞者",
+        "defenseLevel": 2
+    },
+    "310000840": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000197,
+        "name": "影烁者",
+        "defenseLevel": 2
+    },
+    "310000850": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "残星·扼拊爪匠",
+        "defenseLevel": 2
+    },
+    "310000860": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "残星·餮餍袖匠",
+        "defenseLevel": 2
+    },
+    "310000870": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "梦魇·武装公司狗",
+        "defenseLevel": 2
+    },
+    "310000880": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "梦魇·安保公司狗",
+        "defenseLevel": 2
+    },
+    "310000890": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "梦魇·突击公司狗",
+        "defenseLevel": 2
+    },
+    "310000900": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000202,
+        "name": "融躯战士",
+        "defenseLevel": 2
+    },
+    "310000910": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000203,
+        "name": "瓷庭候",
+        "defenseLevel": 2
+    },
+    "310000920": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000204,
+        "name": "石庭候",
+        "defenseLevel": 2
+    },
+    "310000930": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000205,
+        "name": "金庭候",
+        "defenseLevel": 2
+    },
+    "310000940": {
+        "rarity": 1,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 6000206,
+        "name": "心傀·喜",
+        "defenseLevel": 2
+    },
+    "310000950": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000207,
+        "name": "心傀·怒",
+        "defenseLevel": 2
+    },
+    "310000960": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000208,
+        "name": "心傀·忧",
+        "defenseLevel": 2
+    },
+    "310000970": {
+        "rarity": 1,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000209,
+        "name": "心傀·思",
+        "defenseLevel": 2
+    },
+    "310000980": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000210,
+        "name": "心傀·悲",
+        "defenseLevel": 2
+    },
+    "310000990": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000211,
+        "name": "心傀·恐",
+        "defenseLevel": 2
+    },
+    "310001000": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000212,
+        "name": "霁息兽尊·身",
+        "defenseLevel": 2
+    },
+    "310001010": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000213,
+        "name": "霁息兽尊·首",
+        "defenseLevel": 2
+    },
+    "310001020": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000214,
+        "name": "不熄猎手",
+        "defenseLevel": 2
+    },
+    "310001030": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000219,
+        "name": "玉冥蛇",
+        "defenseLevel": 2
+    },
+    "310001040": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000222,
+        "name": "奇绽傀",
+        "defenseLevel": 2
+    },
+    "310001050": {
+        "rarity": 1,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "无法者",
+        "defenseLevel": 1
+    },
+    "310001060": {
+        "rarity": 1,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000226,
+        "name": "深掘者",
+        "defenseLevel": 1
+    },
+    "310001070": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000227,
+        "name": "米拉波MBD-01",
+        "defenseLevel": 1
+    },
+    "310001080": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000228,
+        "name": "巡掘矿工",
+        "defenseLevel": 2
+    },
+    "310001090": {
+        "rarity": 1,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000229,
+        "name": "巡掘矿工·破损",
+        "defenseLevel": 2
+    },
+    "310001100": {
+        "rarity": 1,
+        "attributeId": 3,
+        "elementResistance": [
+            3,
+            6
+        ],
+        "echo": 6000230,
+        "name": "雷迪欧LDR600",
+        "defenseLevel": 2
+    },
+    "310001110": {
+        "rarity": 1,
+        "attributeId": 3,
+        "elementResistance": [
+            3,
+            6
+        ],
+        "echo": 6000231,
+        "name": "雷迪欧LDR600·破损",
+        "defenseLevel": 2
+    },
+    "310001120": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000232,
+        "name": "爆爆飞弹犬",
+        "defenseLevel": 2
+    },
+    "310001130": {
+        "rarity": 1,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000233,
+        "name": "爆爆飞弹犬·破损",
+        "defenseLevel": 2
+    },
+    "310001140": {
+        "rarity": 1,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000246,
+        "name": "米拉波MBD-01·破损",
+        "defenseLevel": 1
+    },
+    "320000010": {
+        "rarity": 2,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 390077021,
+        "name": "坚岩斗士",
+        "defenseLevel": 2
+    },
+    "320000020": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 390077004,
+        "name": "紫羽鹭",
+        "defenseLevel": 2
+    },
+    "320000030": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 390077005,
+        "name": "青羽鹭",
+        "defenseLevel": 2
+    },
+    "320000040": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 390077022,
+        "name": "奏谕乐师",
+        "defenseLevel": 2
+    },
+    "320000050": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 390077023,
+        "name": "振铎乐师",
+        "defenseLevel": 2
+    },
+    "320000060": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 390077024,
+        "name": "磐石守卫",
+        "defenseLevel": 2
+    },
+    "320000070": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 390077025,
+        "name": "冥渊守卫",
+        "defenseLevel": 2
+    },
+    "320000080": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 390077028,
+        "name": "绿熔蜥",
+        "defenseLevel": 2
+    },
+    "320000090": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 390077029,
+        "name": "刺玫菇",
+        "defenseLevel": 2
+    },
+    "320000100": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 390077033,
+        "name": "暗鬃狼",
+        "defenseLevel": 2
+    },
+    "320000110": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000040,
+        "name": "嚣风戏猿",
+        "defenseLevel": 2
+    },
+    "320000120": {
+        "rarity": 2,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 390077038,
+        "name": "箭簇熊",
+        "defenseLevel": 2
+    },
+    "320000130": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000046,
+        "name": "车刃镰",
+        "defenseLevel": 2
+    },
+    "320000140": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "流放者首领",
+        "defenseLevel": 2
+    },
+    "320000150": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 0,
+        "name": "流放者工匠",
+        "defenseLevel": 2
+    },
+    "320000160": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "处刑人",
+        "defenseLevel": 2
+    },
+    "320000170": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 0,
+        "name": "躁乱戏猿",
+        "defenseLevel": 2
+    },
+    "320000180": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000049,
+        "name": "巡哨机傀",
+        "defenseLevel": 2
+    },
+    "320000190": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000056,
+        "name": "雪鬃狼",
+        "defenseLevel": 2
+    },
+    "320000200": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000057,
+        "name": "游鳞机枢",
+        "defenseLevel": 2
+    },
+    "320000210": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000058,
+        "name": "踏光兽",
+        "defenseLevel": 2
+    },
+    "320000220": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000073,
+        "name": "巡游骑士",
+        "defenseLevel": 2
+    },
+    "320000230": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000074,
+        "name": "幻昼骑士",
+        "defenseLevel": 2
+    },
+    "320000240": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000075,
+        "name": "暗夜骑士",
+        "defenseLevel": 2
+    },
+    "320000250": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000076,
+        "name": "毒冠贵族",
+        "defenseLevel": 2
+    },
+    "320000260": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000077,
+        "name": "持刃贵族",
+        "defenseLevel": 2
+    },
+    "320000270": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000078,
+        "name": "凝水贵族",
+        "defenseLevel": 2
+    },
+    "320000280": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000079,
+        "name": "浮灵偶",
+        "defenseLevel": 2
+    },
+    "320000290": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000080,
+        "name": "琉璃刀伶",
+        "defenseLevel": 2
+    },
+    "320000300": {
+        "rarity": 2,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 6000081,
+        "name": "巨布偶",
+        "defenseLevel": 2
+    },
+    "320000310": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000096,
+        "name": "重塑雕像的拳砾",
+        "defenseLevel": 2
+    },
+    "320000320": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000097,
+        "name": "飓力熊",
+        "defenseLevel": 2
+    },
+    "320000330": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000104,
+        "name": "荣光节使",
+        "defenseLevel": 2
+    },
+    "320000340": {
+        "rarity": 2,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 6000112,
+        "name": "角鳄",
+        "defenseLevel": 2
+    },
+    "320000350": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000111,
+        "name": "传道者的遗形",
+        "defenseLevel": 2
+    },
+    "320000360": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 0,
+        "name": "炽冠角斗家",
+        "defenseLevel": 2
+    },
+    "320000370": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 0,
+        "name": "羽冠角斗家",
+        "defenseLevel": 2
+    },
+    "320000380": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 0,
+        "name": "耀冠角斗家",
+        "defenseLevel": 2
+    },
+    "320000390": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 0,
+        "name": "凛冠角斗家",
+        "defenseLevel": 2
+    },
+    "320000400": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 0,
+        "name": "雷冠角斗家",
+        "defenseLevel": 2
+    },
+    "320000410": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "冥冠角斗家",
+        "defenseLevel": 2
+    },
+    "320000420": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "裁夺者",
+        "defenseLevel": 2
+    },
+    "320000440": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000120,
+        "name": "蚀脊龙",
+        "defenseLevel": 2
+    },
+    "320000490": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000179,
+        "name": "双极·星升辉铳",
+        "defenseLevel": 2
+    },
+    "320000500": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000180,
+        "name": "双极·渊陨重锋",
+        "defenseLevel": 2
+    },
+    "320000510": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000181,
+        "name": "莳植机麋",
+        "defenseLevel": 2
+    },
+    "320000520": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000182,
+        "name": "矿岩机麋",
+        "defenseLevel": 2
+    },
+    "320000530": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000183,
+        "name": "重工铁蹄",
+        "defenseLevel": 2
+    },
+    "320000540": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000184,
+        "name": "探隧重机",
+        "defenseLevel": 2
+    },
+    "320000550": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000185,
+        "name": "锯袭铁影",
+        "defenseLevel": 2
+    },
+    "320000560": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000186,
+        "name": "隐迹铁影",
+        "defenseLevel": 2
+    },
+    "320000570": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000187,
+        "name": "霜鳞蜃甲",
+        "defenseLevel": 2
+    },
+    "320000580": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000188,
+        "name": "风鳞蜃甲",
+        "defenseLevel": 2
+    },
+    "320000590": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000193,
+        "name": "冠顶械隼",
+        "defenseLevel": 2
+    },
+    "320000600": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000194,
+        "name": "冠顶苍隼",
+        "defenseLevel": 2
+    },
+    "320000610": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000195,
+        "name": "格洛犸图",
+        "defenseLevel": 2
+    },
+    "320000620": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "残星·刑锯帽匠",
+        "defenseLevel": 2
+    },
+    "320000630": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "噬影人·喜忧",
+        "defenseLevel": 2
+    },
+    "320000640": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6,
+            5
+        ],
+        "echo": 0,
+        "name": "噬影人·狂喜",
+        "defenseLevel": 2
+    },
+    "320000650": {
+        "rarity": 2,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "噬影人·悲戚",
+        "defenseLevel": 2
+    },
+    "320000660": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000198,
+        "name": "迷胧幻蛾",
+        "defenseLevel": 2
+    },
+    "320000670": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000215,
+        "name": "霁息兽尊",
+        "defenseLevel": 2
+    },
+    "320000680": {
+        "rarity": 2,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000216,
+        "name": "封庭械囿",
+        "defenseLevel": 2
+    },
+    "320000690": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000220,
+        "name": "巡霄枪卫",
+        "defenseLevel": 2
+    },
+    "320000700": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000223,
+        "name": "解形煞",
+        "defenseLevel": 2
+    },
+    "320000710": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000224,
+        "name": "绝息魄",
+        "defenseLevel": 2
+    },
+    "320000720": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000234,
+        "name": "沉舰圣女",
+        "defenseLevel": 2
+    },
+    "320000730": {
+        "rarity": 2,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000235,
+        "name": "沉舰圣女·破损",
+        "defenseLevel": 2
+    },
+    "320000740": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000236,
+        "name": "失航机鲨",
+        "defenseLevel": 3
+    },
+    "320000750": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000237,
+        "name": "失航机鲨·爆破",
+        "defenseLevel": 3
+    },
+    "320000760": {
+        "rarity": 2,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000238,
+        "name": "失航机鲨·疾速",
+        "defenseLevel": 3
+    },
+    "320000770": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000239,
+        "name": "铁吼",
+        "defenseLevel": 3
+    },
+    "320000780": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000240,
+        "name": "铁吼·破损",
+        "defenseLevel": 3
+    },
+    "320000790": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000241,
+        "name": "埃巴尔V2·激光",
+        "defenseLevel": 3
+    },
+    "320000800": {
+        "rarity": 2,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000242,
+        "name": "埃巴尔V2·爆破",
+        "defenseLevel": 3
+    },
+    "320000810": {
+        "rarity": 2,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000252,
+        "name": "沙星棘盘",
+        "defenseLevel": 3
+    },
+    "330000010": {
+        "rarity": 3,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000039,
+        "name": "朔雷之鳞",
+        "defenseLevel": 2
+    },
+    "330000020": {
+        "rarity": 3,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 390080007,
+        "name": "燎照之骑",
+        "defenseLevel": 2
+    },
+    "330000030": {
+        "rarity": 3,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000052,
+        "name": "无常凶鹭",
+        "defenseLevel": 2
+    },
+    "330000040": {
+        "rarity": 3,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000044,
+        "name": "辉萤军势",
+        "defenseLevel": 2
+    },
+    "330000050": {
+        "rarity": 3,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000043,
+        "name": "飞廉之猩",
+        "defenseLevel": 2
+    },
+    "330000060": {
+        "rarity": 3,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000045,
+        "name": "哀声鸷",
+        "defenseLevel": 2
+    },
+    "330000070": {
+        "rarity": 3,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000060,
+        "name": "无归的谬误",
+        "defenseLevel": 2
+    },
+    "330000100": {
+        "rarity": 3,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 0,
+        "name": "伤痕·光暗逆位",
+        "defenseLevel": 2
+    },
+    "330000110": {
+        "rarity": 3,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000082,
+        "name": "罗蕾莱",
+        "defenseLevel": 2
+    },
+    "330000120": {
+        "rarity": 3,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 6000083,
+        "name": "异构武装",
+        "defenseLevel": 2
+    },
+    "330000130": {
+        "rarity": 3,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000084,
+        "name": "叹息古龙",
+        "defenseLevel": 2
+    },
+    "340000010": {
+        "rarity": 3,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000042,
+        "name": "无冠者",
+        "defenseLevel": 2
+    },
+    "340000020": {
+        "rarity": 4,
+        "attributeId": 1,
+        "elementResistance": [
+            1
+        ],
+        "echo": 390080005,
+        "name": "鸣钟之龟",
+        "defenseLevel": 2
+    },
+    "340000050": {
+        "rarity": 4,
+        "attributeId": 5,
+        "elementResistance": [
+            5,
+            6
+        ],
+        "echo": 0,
+        "name": "伤痕·异生梦魇",
+        "defenseLevel": 2
+    },
+    "340000060": {
+        "rarity": 3,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 6000048,
+        "name": "聚械机偶",
+        "defenseLevel": 2
+    },
+    "340000070": {
+        "rarity": 4,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000053,
+        "name": "无妄者",
+        "defenseLevel": 2
+    },
+    "340000080": {
+        "rarity": 3,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 390080003,
+        "name": "云闪之鳞",
+        "defenseLevel": 2
+    },
+    "340000090": {
+        "rarity": 4,
+        "attributeId": 5,
+        "elementResistance": [
+            5,
+            3
+        ],
+        "echo": 6000059,
+        "name": "角",
+        "defenseLevel": 2
+    },
+    "340000112": {
+        "rarity": 3,
+        "attributeId": 1,
+        "elementResistance": [
+            1,
+            4
+        ],
+        "echo": 0,
+        "name": "凯尔匹",
+        "defenseLevel": 2
+    },
+    "340000120": {
+        "rarity": 4,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 0,
+        "name": "芙露德莉斯",
+        "defenseLevel": 2
+    },
+    "340000140": {
+        "rarity": 3,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000114,
+        "name": "荣耀狮像",
+        "defenseLevel": 2
+    },
+    "340000150": {
+        "rarity": 3,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 0,
+        "name": "芬莱克",
+        "defenseLevel": 2
+    },
+    "340000170": {
+        "rarity": 3,
+        "attributeId": 3,
+        "elementResistance": [
+            3,
+            6
+        ],
+        "echo": 6000121,
+        "name": "伪作的神王",
+        "defenseLevel": 2
+    },
+    "340000180": {
+        "rarity": 3,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000160,
+        "name": "海之女",
+        "defenseLevel": 2
+    },
+    "340000190": {
+        "rarity": 4,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "赫卡忒",
+        "defenseLevel": 2
+    },
+    "340000200": {
+        "rarity": 4,
+        "attributeId": 4,
+        "elementResistance": [
+            4,
+            6
+        ],
+        "echo": 0,
+        "name": "鸣式·利维亚坦",
+        "defenseLevel": 2
+    },
+    "340000210": {
+        "rarity": 3,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000189,
+        "name": "海维夏",
+        "defenseLevel": 2
+    },
+    "340000220": {
+        "rarity": 3,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000190,
+        "name": "炉芯机骸",
+        "defenseLevel": 2
+    },
+    "340000240": {
+        "rarity": 4,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 0,
+        "name": "虚诞虫",
+        "defenseLevel": 2
+    },
+    "340000250": {
+        "rarity": 4,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000191,
+        "name": "辛吉勒姆",
+        "defenseLevel": 2
+    },
+    "340000260": {
+        "rarity": 3,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000192,
+        "name": "无铭探索者",
+        "defenseLevel": 2
+    },
+    "340000270": {
+        "rarity": 4,
+        "attributeId": 6,
+        "elementResistance": [
+            6,
+            2
+        ],
+        "echo": 6000199,
+        "name": "阿列夫一造物",
+        "defenseLevel": 2
+    },
+    "340000280": {
+        "rarity": 4,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000200,
+        "name": "达妮娅",
+        "defenseLevel": 2
+    },
+    "340000290": {
+        "rarity": 3,
+        "attributeId": 0,
+        "elementResistance": [
+            0
+        ],
+        "echo": 0,
+        "name": "梦魇亚当·重锤",
+        "defenseLevel": 2
+    },
+    "340000300": {
+        "rarity": 3,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 6000217,
+        "name": "万囮牢·朽躯",
+        "defenseLevel": 2
+    },
+    "340000310": {
+        "rarity": 4,
+        "attributeId": 6,
+        "elementResistance": [
+            6,
+            3
+        ],
+        "echo": 6000218,
+        "name": "千傀重楼",
+        "defenseLevel": 2
+    },
+    "340000320": {
+        "rarity": 3,
+        "attributeId": 4,
+        "elementResistance": [
+            4
+        ],
+        "echo": 6000221,
+        "name": "天傀劫煞",
+        "defenseLevel": 2
+    },
+    "340000330": {
+        "rarity": 4,
+        "attributeId": 3,
+        "elementResistance": [
+            3
+        ],
+        "echo": 0,
+        "name": "天演溯心",
+        "defenseLevel": 2
+    },
+    "340000340": {
+        "rarity": 3,
+        "attributeId": 5,
+        "elementResistance": [
+            5
+        ],
+        "echo": 6000243,
+        "name": "刻托",
+        "defenseLevel": 3
+    },
+    "340000350": {
+        "rarity": 3,
+        "attributeId": 6,
+        "elementResistance": [
+            6
+        ],
+        "echo": 6000244,
+        "name": "波莱莫斯",
+        "defenseLevel": 3
+    },
+    "340000360": {
+        "rarity": 4,
+        "attributeId": 2,
+        "elementResistance": [
+            2
+        ],
+        "echo": 0,
+        "name": "沙多里斯",
+        "defenseLevel": 2
+    }
+}

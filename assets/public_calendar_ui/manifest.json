@@ -1,0 +1,339 @@
+{
+  "format_version": 1,
+  "source_revision": "617a28a513ab172a4d7641bfe39675b981d77105",
+  "file_count": 24,
+  "bytes": 1922477,
+  "files": [
+    {
+      "name": "banner_frame.png",
+      "source_path": "wutheringwaves_calendar/texture2d/banner_frame.png",
+      "sha256": "677eb3d23cae8b3cca2cef3c2b093711edf2d2778f5492111f52f4ea7961fa42",
+      "bytes": 691901,
+      "width": 1200,
+      "height": 600,
+      "format": "png"
+    },
+    {
+      "name": "banner_mask.png",
+      "source_path": "wutheringwaves_calendar/texture2d/banner_mask.png",
+      "sha256": "80ee442a55029751c21676b19518502144a395aca355be561156ad60ae0807bd",
+      "bytes": 3973,
+      "width": 1200,
+      "height": 600,
+      "format": "png"
+    },
+    {
+      "name": "bar0.png",
+      "source_path": "wutheringwaves_calendar/texture2d/bar0.png",
+      "sha256": "8dcc9dcfcf79f85ef80a486b0fc9bf09160c904d5f6734812bf64672bcc800fb",
+      "bytes": 106402,
+      "width": 1200,
+      "height": 140,
+      "format": "png"
+    },
+    {
+      "name": "bar1.png",
+      "source_path": "wutheringwaves_calendar/texture2d/bar1.png",
+      "sha256": "37321bebe433d78cc01b074c50907df2d182c587fab138a9585708e709ecf31d",
+      "bytes": 4120,
+      "width": 1200,
+      "height": 60,
+      "format": "png"
+    },
+    {
+      "name": "bar2.png",
+      "source_path": "wutheringwaves_calendar/texture2d/bar2.png",
+      "sha256": "bc1343487031cad28702fe7faf5b1869f0afbd4e14588e90eb031f4672888e41",
+      "bytes": 4396,
+      "width": 1200,
+      "height": 60,
+      "format": "png"
+    },
+    {
+      "name": "bg1.jpg",
+      "source_path": "wutheringwaves_calendar/texture2d/bg1.jpg",
+      "sha256": "f624d59bffd21b50a11bf36b0af8ee93e922d586df679450e945291fa28f4920",
+      "bytes": 351572,
+      "width": 1200,
+      "height": 2552,
+      "format": "jpeg"
+    },
+    {
+      "name": "bg2.jpg",
+      "source_path": "wutheringwaves_calendar/texture2d/bg2.jpg",
+      "sha256": "64eb3ff9b7523851882670963892a526f46ac5e48647ce5766d4e4dbfa8c5cf4",
+      "bytes": 202495,
+      "width": 1200,
+      "height": 2552,
+      "format": "jpeg"
+    },
+    {
+      "name": "char_bar.png",
+      "source_path": "wutheringwaves_calendar/texture2d/char_bar.png",
+      "sha256": "a6af29fb271263aed63caa84507d0c7d56321918e712b48596ab1001fd262d1f",
+      "bytes": 116080,
+      "width": 1200,
+      "height": 300,
+      "format": "png"
+    },
+    {
+      "name": "char_icon.png",
+      "source_path": "wutheringwaves_calendar/texture2d/char_icon.png",
+      "sha256": "7e2cfc780ea002a51e9f2a691fde1f70d392101e465842de60f128a6b1f777a1",
+      "bytes": 4528,
+      "width": 80,
+      "height": 80,
+      "format": "png"
+    },
+    {
+      "name": "event_bg.png",
+      "source_path": "wutheringwaves_calendar/texture2d/event_bg.png",
+      "sha256": "b227da66621e228d9b27f23fd3eb955d40200ebd874f9f959d66fc2eca652d2f",
+      "bytes": 35272,
+      "width": 530,
+      "height": 180,
+      "format": "png"
+    },
+    {
+      "name": "matrix.jpg",
+      "source_path": "wutheringwaves_calendar/texture2d/matrix.jpg",
+      "sha256": "7fc1a709bf5065c35e34b36ad3ae07588baba438209bf969b84d097d6c05bfdb",
+      "bytes": 24771,
+      "width": 120,
+      "height": 120,
+      "format": "jpeg"
+    },
+    {
+      "name": "matrix.png",
+      "source_path": "wutheringwaves_calendar/texture2d/matrix.png",
+      "sha256": "7fc1a709bf5065c35e34b36ad3ae07588baba438209bf969b84d097d6c05bfdb",
+      "bytes": 24771,
+      "width": 120,
+      "height": 120,
+      "format": "jpeg"
+    },
+    {
+      "name": "none_bar.png",
+      "source_path": "wutheringwaves_calendar/texture2d/none_bar.png",
+      "sha256": "57c2beb237e96c5e5215382753673c7b24602c86dd6d0c6c6bf3bb755dd4b5b1",
+      "bytes": 102464,
+      "width": 1200,
+      "height": 300,
+      "format": "png"
+    },
+    {
+      "name": "shenhai.png",
+      "source_path": "wutheringwaves_calendar/texture2d/shenhai.png",
+      "sha256": "846e1b64e8dd57cc94205cde7f5d6af4cfa4dbb98e94d95a8edec6e4190e3034",
+      "bytes": 21876,
+      "width": 200,
+      "height": 200,
+      "format": "png"
+    },
+    {
+      "name": "star4_bg.png",
+      "source_path": "wutheringwaves_calendar/texture2d/star4_bg.png",
+      "sha256": "2c493d4c9997f08d50c2a20cdd84f7a2013ccfd60e477086c8dba9120e9013ba",
+      "bytes": 27355,
+      "width": 256,
+      "height": 150,
+      "format": "png"
+    },
+    {
+      "name": "star4_fg.png",
+      "source_path": "wutheringwaves_calendar/texture2d/star4_fg.png",
+      "sha256": "4197bb9c35a679703e5bf6578d3ac3b3da821f80864e609eab1351855c42d948",
+      "bytes": 3284,
+      "width": 256,
+      "height": 150,
+      "format": "png"
+    },
+    {
+      "name": "star5_bg.png",
+      "source_path": "wutheringwaves_calendar/texture2d/star5_bg.png",
+      "sha256": "f74edb0859d2f04d6746a0c86b6babfaf704d9b4928433aec49b82c6431aa19a",
+      "bytes": 26542,
+      "width": 256,
+      "height": 150,
+      "format": "png"
+    },
+    {
+      "name": "star5_fg.png",
+      "source_path": "wutheringwaves_calendar/texture2d/star5_fg.png",
+      "sha256": "1faeb9b1645fb89473d77432c4b4954facb6afd423d787678e6b9ae5f1db42f8",
+      "bytes": 3144,
+      "width": 256,
+      "height": 150,
+      "format": "png"
+    },
+    {
+      "name": "star_mask.png",
+      "source_path": "wutheringwaves_calendar/texture2d/star_mask.png",
+      "sha256": "ec6621fdb8810a6f30f6dbae7659e1de9a87f5051a32636896305df123750a07",
+      "bytes": 626,
+      "width": 256,
+      "height": 150,
+      "format": "png"
+    },
+    {
+      "name": "time_icon.png",
+      "source_path": "wutheringwaves_calendar/texture2d/time_icon.png",
+      "sha256": "72a3fe19b48c9575c0fb17e810785352ad4c18ad5713dfbbf00ca30eab02efd1",
+      "bytes": 837,
+      "width": 30,
+      "height": 30,
+      "format": "png"
+    },
+    {
+      "name": "title.png",
+      "source_path": "wutheringwaves_calendar/texture2d/title.png",
+      "sha256": "7f532442655ad789f3718982e1bbe1f4fd28e0ddd0212b683be11746f53e50e6",
+      "bytes": 24521,
+      "width": 1200,
+      "height": 150,
+      "format": "png"
+    },
+    {
+      "name": "tower.png",
+      "source_path": "wutheringwaves_calendar/texture2d/tower.png",
+      "sha256": "af344a8f8a2a7cf0c214c1cfdbabed4a415894e67a533914bc6888d302e82884",
+      "bytes": 25132,
+      "width": 160,
+      "height": 160,
+      "format": "png"
+    },
+    {
+      "name": "weapon_bar.png",
+      "source_path": "wutheringwaves_calendar/texture2d/weapon_bar.png",
+      "sha256": "ad29c3016c15828ecc1aec81f6c487291ae56054dc26979f33c9f52ef189d445",
+      "bytes": 113417,
+      "width": 1200,
+      "height": 300,
+      "format": "png"
+    },
+    {
+      "name": "weapon_icon.png",
+      "source_path": "wutheringwaves_calendar/texture2d/weapon_icon.png",
+      "sha256": "9c2b2bd8619c43ca3e120229a56eb1b4e95ddc3505ed4cb00d4739d1f8b29dc3",
+      "bytes": 2998,
+      "width": 80,
+      "height": 80,
+      "format": "png"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "wutheringwaves_calendar/calendar_model.py",
+      "sha256": "7c08be001d850b6ff11139631231c41e38e3bfed9f8eaeed0772f9480e797b38"
+    },
+    {
+      "path": "wutheringwaves_calendar/draw_calendar_card.py",
+      "sha256": "6017564250e6fdd74170aa7d199a5e12410b1c7e36c33146095f65dab494f9ce"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/banner_frame.png",
+      "sha256": "677eb3d23cae8b3cca2cef3c2b093711edf2d2778f5492111f52f4ea7961fa42"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/banner_mask.png",
+      "sha256": "80ee442a55029751c21676b19518502144a395aca355be561156ad60ae0807bd"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/bar0.png",
+      "sha256": "8dcc9dcfcf79f85ef80a486b0fc9bf09160c904d5f6734812bf64672bcc800fb"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/bar1.png",
+      "sha256": "37321bebe433d78cc01b074c50907df2d182c587fab138a9585708e709ecf31d"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/bar2.png",
+      "sha256": "bc1343487031cad28702fe7faf5b1869f0afbd4e14588e90eb031f4672888e41"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/bg1.jpg",
+      "sha256": "f624d59bffd21b50a11bf36b0af8ee93e922d586df679450e945291fa28f4920"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/bg2.jpg",
+      "sha256": "64eb3ff9b7523851882670963892a526f46ac5e48647ce5766d4e4dbfa8c5cf4"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/char_bar.png",
+      "sha256": "a6af29fb271263aed63caa84507d0c7d56321918e712b48596ab1001fd262d1f"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/char_icon.png",
+      "sha256": "7e2cfc780ea002a51e9f2a691fde1f70d392101e465842de60f128a6b1f777a1"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/event_bg.png",
+      "sha256": "b227da66621e228d9b27f23fd3eb955d40200ebd874f9f959d66fc2eca652d2f"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/matrix.jpg",
+      "sha256": "7fc1a709bf5065c35e34b36ad3ae07588baba438209bf969b84d097d6c05bfdb"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/matrix.png",
+      "sha256": "7fc1a709bf5065c35e34b36ad3ae07588baba438209bf969b84d097d6c05bfdb"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/none_bar.png",
+      "sha256": "57c2beb237e96c5e5215382753673c7b24602c86dd6d0c6c6bf3bb755dd4b5b1"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/shenhai.png",
+      "sha256": "846e1b64e8dd57cc94205cde7f5d6af4cfa4dbb98e94d95a8edec6e4190e3034"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/star4_bg.png",
+      "sha256": "2c493d4c9997f08d50c2a20cdd84f7a2013ccfd60e477086c8dba9120e9013ba"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/star4_fg.png",
+      "sha256": "4197bb9c35a679703e5bf6578d3ac3b3da821f80864e609eab1351855c42d948"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/star5_bg.png",
+      "sha256": "f74edb0859d2f04d6746a0c86b6babfaf704d9b4928433aec49b82c6431aa19a"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/star5_fg.png",
+      "sha256": "1faeb9b1645fb89473d77432c4b4954facb6afd423d787678e6b9ae5f1db42f8"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/star_mask.png",
+      "sha256": "ec6621fdb8810a6f30f6dbae7659e1de9a87f5051a32636896305df123750a07"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/time_icon.png",
+      "sha256": "72a3fe19b48c9575c0fb17e810785352ad4c18ad5713dfbbf00ca30eab02efd1"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/title.png",
+      "sha256": "7f532442655ad789f3718982e1bbe1f4fd28e0ddd0212b683be11746f53e50e6"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/tower.png",
+      "sha256": "af344a8f8a2a7cf0c214c1cfdbabed4a415894e67a533914bc6888d302e82884"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/weapon_bar.png",
+      "sha256": "ad29c3016c15828ecc1aec81f6c487291ae56054dc26979f33c9f52ef189d445"
+    },
+    {
+      "path": "wutheringwaves_calendar/texture2d/weapon_icon.png",
+      "sha256": "9c2b2bd8619c43ca3e120229a56eb1b4e95ddc3505ed4cb00d4739d1f8b29dc3"
+    },
+    {
+      "path": "wutheringwaves_up/model.py",
+      "sha256": "333fe0635bbffeb2c3a3f28635af38cf994f39518df1fddba4fc49fd16149617"
+    },
+    {
+      "path": "wutheringwaves_up/pool.py",
+      "sha256": "8f412e8d85daf6d660f54501462656dcf53259c5da1d223d515bdfc106d32915"
+    }
+  ],
+  "source_digest_sha256": "7c39820c572459564b071bce21f036ed807c3da196e7821d6c363cc966767f0f"
+}
