@@ -68,6 +68,7 @@ impl GroupHoldService {
     }
     pub async fn query(
         self: &Arc<Self>,
+        bot: &Bot,
         event: &Event<'_>,
         request: GroupHoldRequest,
     ) -> Result<GroupHoldPage> {
@@ -78,13 +79,15 @@ impl GroupHoldService {
         );
         let native = NativeOwner::from_event(event)?;
         let target = NativeNotificationTarget::from_event(event)?;
+        let group_id = event.group_id();
         let service = self.clone();
+        let bot = bot.clone();
         let (mut send, receive) = oneshot::channel();
         ensure!(self.tasks.try_spawn("group-character-hold-query", async move {
             let result = tokio::select! {
                 biased;
                 _ = send.closed() => return,
-                result = tokio::time::timeout(Duration::from_secs(60), service.run(native, target, group, request)) => result.unwrap_or_else(|_| Err(GroupHoldUserError("群持有率查询超时，请稍后重试。".into()).into())),
+                result = tokio::time::timeout(Duration::from_secs(60), service.run(bot, native, target, group, group_id, request)) => result.unwrap_or_else(|_| Err(GroupHoldUserError("群持有率查询超时，请稍后重试。".into()).into())),
             };
             let _ = send.send(result);
         }), "鸣潮插件已停用");
@@ -92,13 +95,24 @@ impl GroupHoldService {
     }
     async fn run(
         &self,
+        bot: Bot,
         native: NativeOwner,
         native_target: NativeNotificationTarget,
         group: NativeNotificationTarget,
+        group_id: Option<i64>,
         request: GroupHoldRequest,
     ) -> Result<GroupHoldPage> {
         let owner = self.repository.resolve_owner(&native).await?;
         native_target.validate_for_owner(&owner)?;
+        let _ = self
+            .repository
+            .auto_enroll_owner_bindings_in_group(&owner, &group)
+            .await;
+        let directory = crate::rank::fetch_group_member_directory(&bot, group_id).await;
+        let _ = self
+            .repository
+            .sync_group_members_from_platform_ids(&owner, &group, &directory.user_ids)
+            .await;
         let GroupHoldRead { statistics, proof } = self
             .repository
             .group_hold_read(&owner, &group, self.global_requires_login())

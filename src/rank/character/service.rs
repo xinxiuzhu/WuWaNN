@@ -193,6 +193,7 @@ impl CharacterRankService {
             token_digest: token.as_deref().map(token_digest),
             requires_login,
         };
+        let mut group_nicknames = BTreeMap::new();
         let mut report = if query.scope == CharacterRankScope::All {
             let source = proof.source.as_deref().ok_or_else(|| {
                 CharacterRankUserError("暂未开启全服角色排行，可以先查群榜。".into())
@@ -246,6 +247,16 @@ impl CharacterRankService {
             }
         } else {
             let group = group.ok_or_else(|| anyhow!("群排行目标缺失"))?;
+            let _ = self
+                .repository
+                .auto_enroll_owner_bindings_in_group(&proof.owner, &group)
+                .await;
+            let directory = crate::rank::fetch_group_member_directory(&bot, group_id).await;
+            let _ = self
+                .repository
+                .sync_group_members_from_platform_ids(&proof.owner, &group, &directory.user_ids)
+                .await;
+            group_nicknames = directory.nicknames;
             let read = self
                 .repository
                 .character_rank_read(&proof.owner, &group, Some(&role_ids), requires_login)
@@ -269,14 +280,12 @@ impl CharacterRankService {
         drop(token);
         self.ensure_current(&proof).await?;
         if query.scope == CharacterRankScope::Group {
-            self.populate_group_nicknames(
-                &bot,
-                group_id,
+            Self::apply_group_nicknames(
+                &group_nicknames,
                 &proof.owner,
                 caller_name.as_deref(),
                 &mut report,
-            )
-            .await;
+            );
         }
         let self_uid = binding.as_ref().map(|b| b.game_uid.as_str());
         let data = rank_card::build_character_rank_card_data(&report, &catalog, self_uid);
@@ -294,46 +303,13 @@ impl CharacterRankService {
         })
     }
 
-    /// 拉取本群成员名片/昵称补全群榜显示名称（单次群成员列表查询，限时 2 秒，失败或非 OneBot 平台自动回退 UID）。
-    async fn populate_group_nicknames(
-        &self,
-        bot: &Bot,
-        group_id: Option<i64>,
+    /// 用预先拉取的本群名片/昵称表补全群榜显示名称（缺席时回退 UID）。
+    fn apply_group_nicknames(
+        names: &BTreeMap<String, String>,
         caller: &ResolvedOwner,
         caller_name: Option<&str>,
         report: &mut RankReport,
     ) {
-        let mut names = BTreeMap::<String, String>::new();
-        if let Some(gid) = group_id
-            && let Ok(Ok(members)) =
-                tokio::time::timeout(Duration::from_secs(2), bot.get_group_member_list(gid)).await
-        {
-            for member in members {
-                let uid = match member.get("user_id") {
-                    Some(serde_json::Value::Number(n)) => n.to_string(),
-                    Some(serde_json::Value::String(s)) if !s.trim().is_empty() => {
-                        s.trim().to_owned()
-                    }
-                    _ => continue,
-                };
-                let display = member
-                    .get("card")
-                    .and_then(serde_json::Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .or_else(|| {
-                        member
-                            .get("nickname")
-                            .and_then(serde_json::Value::as_str)
-                            .map(str::trim)
-                            .filter(|s| !s.is_empty())
-                    });
-                if let Some(name) = display {
-                    names.insert(uid, name.to_owned());
-                }
-            }
-        }
-
         let caller_key = caller.storage_key();
         for row in report.rows.iter_mut().chain(report.self_row.iter_mut()) {
             if row.username.is_some() {
@@ -470,6 +446,7 @@ impl CharacterRankService {
             let damage = snap.damage.clone();
             let catalog = snap.catalog.clone();
             let configuration = configuration.clone();
+            let metric = query.metric;
             let result = self
                 .tasks
                 .render("character-ranking-calculation", move || {
@@ -478,6 +455,7 @@ impl CharacterRankService {
                         &damage,
                         &catalog,
                         &configuration,
+                        metric,
                         batch,
                     ))
                 })
@@ -679,6 +657,7 @@ fn calculate_batch(
     damage: &DamageArchive,
     catalog: &Catalog,
     configuration: &ScoringConfigSnapshot,
+    metric: CharacterRankMetric,
     entries: Vec<ScopedCharacterSnapshot>,
 ) -> (Vec<RankRow>, usize) {
     let mut rows = Vec::new();
@@ -709,36 +688,36 @@ fn calculate_batch(
             skipped += 1;
             continue;
         }
-        let Some(number) = damage.source_ranking_entry(id) else {
+        let expected_pair = damage.source_ranking_entry(id).and_then(|number| {
+            let projection = damage
+                .calculate_outcome(
+                    detail,
+                    &BattleScenario {
+                        entry_number: number,
+                        ..Default::default()
+                    },
+                )
+                .ok()?;
+            let (value, title) = match projection.outcome {
+                BattleOutcome::Damage(v) => (v.expected_damage, v.title),
+                BattleOutcome::CombinedDamage(v) => (v.expected_damage, v.title),
+                BattleOutcome::Healing(v) => (v.healing_value, v.title),
+                BattleOutcome::Shield(v) => (v.shield_value, v.title),
+                BattleOutcome::SplitDamage(v) => {
+                    let sum: f64 = v.components.iter().map(|c| c.expected_damage).sum();
+                    (sum, v.title)
+                }
+                BattleOutcome::Locked(_) => return None,
+            };
+            source_integer(value).map(|expected| (expected, title))
+        });
+        if metric == CharacterRankMetric::Damage && expected_pair.is_none() {
             skipped += 1;
             continue;
-        };
-        let projection = match damage.calculate_outcome(
-            detail,
-            &BattleScenario {
-                entry_number: number,
-                ..Default::default()
-            },
-        ) {
-            Ok(p) => p,
-            Err(_) => {
-                skipped += 1;
-                continue;
-            }
-        };
-        let (value, title) = match projection.outcome {
-            BattleOutcome::Damage(v) => (v.expected_damage, v.title),
-            BattleOutcome::CombinedDamage(v) => (v.expected_damage, v.title),
-            BattleOutcome::Healing(v) => (v.healing_value, v.title),
-            BattleOutcome::Shield(v) => (v.shield_value, v.title),
-            BattleOutcome::Locked(_) | BattleOutcome::SplitDamage(_) => {
-                skipped += 1;
-                continue;
-            }
-        };
-        let Some(expected) = source_integer(value) else {
-            skipped += 1;
-            continue;
+        }
+        let (expected, expected_name) = match expected_pair {
+            Some((value, title)) => (Some(value), Some(title)),
+            None => (None, None),
         };
         let total = format!("{:.2}", (score.total_score * 100.0).trunc() / 100.0)
             .parse::<f64>()
@@ -760,8 +739,8 @@ fn calculate_batch(
             sonata: full_sonata(detail, catalog),
             score: Some(total),
             grade: Some(score.total_grade.label().into()),
-            expected: Some(expected),
-            expected_name: Some(title),
+            expected,
+            expected_name,
             ..Default::default()
         });
     }

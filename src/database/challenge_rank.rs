@@ -406,10 +406,12 @@ fn validate_input(input: &ChallengeRankInput) -> Result<()> {
             "矩阵最高队伍选择与原先后顺序不一致"
         );
         ensure!(
-            selected
-                .roles
-                .as_ref()
-                .is_some_and(|r| r.iter().any(|r| r.role_id.is_some_and(|id| id > 0))),
+            selected.roles.as_ref().is_some_and(|r| r.iter().any(|r| {
+                r.role_id.is_some_and(|id| id > 0)
+                    || r.icon_url
+                        .as_deref()
+                        .is_some_and(|url| !url.trim().is_empty())
+            })),
             "矩阵最高队伍没有可确认的角色，未伪造归属"
         );
     }
@@ -809,6 +811,34 @@ async fn rank_metadata_on(
         periods,
     })
 }
+fn endless_same_season(left: &str, right: &str) -> bool {
+    if left == right {
+        return true;
+    }
+    match (left.parse::<i64>(), right.parse::<i64>()) {
+        (Ok(a), Ok(b)) => a.abs_diff(b) <= 2,
+        _ => false,
+    }
+}
+
+fn period_matches(
+    selection: &ChallengeRankSelection,
+    candidate_period: Option<&str>,
+    selected_period: Option<&str>,
+) -> bool {
+    match (candidate_period, selected_period) {
+        (Some(candidate), Some(selected)) => {
+            if candidate == selected {
+                return true;
+            }
+            selection.kind == ChallengeRankKind::Endless
+                && !matches!(selection.period, ChallengeRankPeriod::Explicit(_))
+                && endless_same_season(candidate, selected)
+        }
+        _ => false,
+    }
+}
+
 fn choose_period(selection: &ChallengeRankSelection, periods: &[String]) -> Result<Option<String>> {
     Ok(match &selection.period {
         ChallengeRankPeriod::Explicit(period) => {
@@ -826,7 +856,16 @@ fn choose_period(selection: &ChallengeRankSelection, periods: &[String]) -> Resu
             ),
         },
         ChallengeRankPeriod::Previous => match selection.kind {
-            ChallengeRankKind::Endless => periods.get(1).cloned(),
+            ChallengeRankKind::Endless => {
+                let Some(latest) = periods.first() else {
+                    return Ok(None);
+                };
+                periods
+                    .iter()
+                    .skip(1)
+                    .find(|period| !endless_same_season(period, latest))
+                    .cloned()
+            }
             ChallengeRankKind::Matrix => {
                 let current = crate::rank::SOURCE_RANK_VERSION
                     .split('.')
@@ -895,7 +934,11 @@ impl WwRepository {
                     latest_submission: None,
                 });
             if candidate.header_owner_key != Some(candidate.owner_key)
-                || candidate.period != selected_period
+                || !period_matches(
+                    selection,
+                    candidate.period.as_deref(),
+                    selected_period.as_deref(),
+                )
                 || candidate.record_key.is_none()
             {
                 continue;
@@ -1083,7 +1126,7 @@ impl WwRepository {
             .iter()
             .filter(|r| {
                 r.header_owner_key == Some(r.owner_key)
-                    && r.period == selected_period
+                    && period_matches(selection, r.period.as_deref(), selected_period.as_deref())
                     && r.score.is_some()
             })
             .collect::<Vec<_>>();

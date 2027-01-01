@@ -47,6 +47,14 @@ pub struct PanelSelector {
     pub server: Option<String>,
 }
 
+/// 判断候选 ID 集合是否属于同一属性漂泊者的男女双性别形态（单账号只会持有其中之一）。
+pub(super) fn is_single_rover_gender_pair(ids: &[u32]) -> bool {
+    matches!(
+        ids,
+        [1501, 1502] | [1604, 1605] | [1406, 1408] | [1309, 1310]
+    )
+}
+
 #[derive(Clone, Debug)]
 pub struct PanelCandidate {
     pub region: PanelRegion,
@@ -163,23 +171,46 @@ impl PanelLookup {
             if cached.is_empty() {
                 // 仅国服账号支持首次查询自动拉取库街区面板；国际服未导入角色不生成空候选。
                 if region == PanelRegion::Cn {
-                    for &id in &ids {
+                    if is_single_rover_gender_pair(&ids) {
+                        // 同一属性的男女漂泊者合并为单条待刷新候选，避免尚未缓存时让玩家手选 [1309]/[1310]。
                         push(
                             &mut result,
                             PanelCandidate {
                                 region,
                                 binding: binding.clone(),
                                 snapshot: None,
-                                character_id: id,
+                                character_id: ids[0],
                             },
                         );
-                        if result.truncated {
-                            break;
+                    } else {
+                        for &id in &ids {
+                            push(
+                                &mut result,
+                                PanelCandidate {
+                                    region,
+                                    binding: binding.clone(),
+                                    snapshot: None,
+                                    character_id: id,
+                                },
+                            );
+                            if result.truncated {
+                                break;
+                            }
                         }
                     }
                 }
             } else {
-                for snapshot in cached {
+                let selected = if cached.len() > 1 && is_single_rover_gender_pair(&ids) {
+                    // 若同一账号因切换性别曾缓存过男女两版，自动取最近一次刷新到的现用性别。
+                    cached
+                        .into_iter()
+                        .max_by_key(|snap| snap.checked_at)
+                        .into_iter()
+                        .collect()
+                } else {
+                    cached
+                };
+                for snapshot in selected {
                     push(
                         &mut result,
                         PanelCandidate {

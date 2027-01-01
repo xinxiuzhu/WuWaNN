@@ -236,6 +236,16 @@ async fn execute(
 ) -> Result<()> {
     let owner = owner_from_event(event)
         .map_err(|_| invalid("暂时无法识别你的账号，请稍后再试。"))?;
+    if !event.is_private()
+        && let Ok(native) = NativeOwner::from_event(event)
+        && let Ok(resolved) = context.repository.resolve_owner(&native).await
+        && let Ok(target) = NativeNotificationTarget::from_event(event)
+    {
+        let _ = context
+            .repository
+            .auto_enroll_owner_bindings_in_group(&resolved, &target)
+            .await;
+    }
     if action == Action::File || (action == Action::Import && has_file(event)) {
         return import_file(context, bot, event, data, owner, action).await;
     }

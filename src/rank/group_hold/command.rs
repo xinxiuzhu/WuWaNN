@@ -58,7 +58,7 @@ impl CommandHandler for GroupHoldHandler {
             .clone()
             .ok_or_else(|| anyhow!("群持有率服务尚未初始化或已停用"))?;
         let result = match request_from_match(&data) {
-            Ok(request) => service.query(event, request).await,
+            Ok(request) => service.query(bot, event, request).await,
             Err(error) => Err(error),
         };
         let failed = match result {

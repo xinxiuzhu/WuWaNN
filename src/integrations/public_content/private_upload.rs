@@ -179,7 +179,7 @@ fn validate_character(request: &CharacterUploadRequest) -> Result<()> {
                 && (1..=5).contains(&row.weapon_reson_level)
                 && row.phantom_score.is_finite()
                 && row.phantom_score >= 0.0
-                && ["c", "b", "a", "s", "ss", "sss"].contains(&row.phantom_score_bg.as_str())
+                && ["c", "b", "a", "s", "ss", "sss", "ace"].contains(&row.phantom_score_bg.as_str())
                 && row.expected_damage.is_finite()
                 && (0.0..=9_000_000_000_000_000.0).contains(&row.expected_damage)
                 && text(&row.sonata_name, 256)

@@ -203,12 +203,14 @@ pub(super) async fn handle(
     service.ensure_active()?;
     let (name, selector) = query(args)?;
     let owner = service.owner_for_event(event).await?;
+    service.auto_enroll_group_for_event(&owner, event).await;
     let ids = service.resolve_character_name(&name).await?;
     let lookup = service.panel_lookup();
     let matches = lookup.find(&owner, &ids, &selector).await?;
     let locale = event.locale();
     let target = NativeNotificationTarget::from_event(event)?;
     let player = super::command::resolve_panel_player(avatars, bot, event).await;
+    let uncached_query = super::lookup::is_single_rover_gender_pair(&ids).then_some(name);
     if let Some(candidate) = matches.single() {
         return deliver(
             service.clone(),
@@ -217,6 +219,7 @@ pub(super) async fn handle(
             target,
             owner,
             candidate.clone(),
+            uncached_query,
             player,
         )
         .await;
@@ -272,6 +275,7 @@ pub(super) async fn handle(
                         target,
                         owner.clone(),
                         matches.candidates[index].clone(),
+                        uncached_query.clone(),
                         player,
                     )
                     .await?;
@@ -321,6 +325,7 @@ async fn deliver(
     target: NativeNotificationTarget,
     owner: ResolvedOwner,
     candidate: PanelCandidate,
+    uncached_rover_query: Option<String>,
     mut player: PanelPlayerProfile,
 ) -> Result<()> {
     service.ensure_active()?;
@@ -329,12 +334,13 @@ async fn deliver(
         .panel_lookup()
         .ensure_current(&owner, &candidate)
         .await?;
+    // 未缓存的男女双形态漂泊者使用原始角色名（如“雷主”），让实时刷新按库街区实际角色列表自动命中玩家真实性别。
+    let view_query = match (candidate.snapshot.is_some(), uncached_rover_query) {
+        (false, Some(rover_query)) => rover_query,
+        _ => candidate.character_id.to_string(),
+    };
     let view = service
-        .character_for_view(
-            &owner,
-            &candidate.binding,
-            &candidate.character_id.to_string(),
-        )
+        .character_for_view(&owner, &candidate.binding, &view_query)
         .await?;
     let configuration = service.scoring_configuration().await?;
     let prepared = service

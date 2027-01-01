@@ -379,6 +379,12 @@ impl LoginService {
             .sessions
             .sync_unlinked_kurohead_accounts(&owner_key)
             .await;
+        if let Ok(Some(group)) = group_target_from_event(event) {
+            let _ = self
+                .repository
+                .auto_enroll_owner_bindings_in_group(&owner_key, &group)
+                .await;
+        }
         self.repository.bindings_for_owner(&owner_key).await
     }
 
@@ -422,7 +428,10 @@ impl LoginService {
 
     pub async fn switch_binding_for_event(&self, event: &Event<'_>, uid: &str) -> Result<()> {
         let owner_key = self.owner_for_event(event).await?;
-        self.repository.set_default_binding(&owner_key, uid).await
+        let group = group_target_from_event(event)?;
+        self.repository
+            .set_default_binding_in_group(&owner_key, uid, group.as_ref())
+            .await
     }
 
     pub async fn delete_binding_for_event(&self, event: &Event<'_>, uid: &str) -> Result<()> {

@@ -146,7 +146,7 @@ impl TrainingInventory {
         Ok(())
     }
     pub fn complete(&self) -> bool {
-        self.cached_count > 0 && self.failed_count == 0
+        self.cached_count > 0 && self.roles.iter().any(|r| r.score.is_some())
     }
     pub fn total(&self) -> Result<f64> {
         let sum: f64 = self
@@ -344,15 +344,16 @@ fn score_detail(
         .phantom_data
         .as_ref()
         .and_then(|p| p.equip_phantom_list.as_ref());
-    let missing_props = known.is_some_and(|slots| {
+    // 库街区未调谐（+0）声骸的 subProps 为 null，属于正常的 0 条副词条；仅主词条缺失视为数据不完整。
+    let missing_main_props = known.is_some_and(|slots| {
         slots
             .iter()
             .flatten()
-            .any(|e| e.main_props.is_none() || e.sub_props.is_none())
+            .any(|e| e.main_props.is_none())
     });
-    if known.is_none() || missing_props {
+    if missing_main_props {
         entry.issue =
-            Some("声骸装备或词条没有完整返回，评分未知；已返回明细保留，本次不提交练度。");
+            Some("声骸主词条没有完整返回，评分未知；已返回明细保留，本次不提交该角色练度。");
     } else {
         match archive.calculate_with_configuration(&detail, configuration) {
             Ok(projection) => {
@@ -368,7 +369,7 @@ fn score_detail(
             }
             Err(_) => {
                 entry.issue =
-                    Some("角色、装备或评分条件所需资料不完整或未适配，评分未知；本次不提交练度。")
+                    Some("角色、装备或评分条件所需资料不完整或未适配，评分未知；本次不提交该角色练度。")
             }
         }
     }

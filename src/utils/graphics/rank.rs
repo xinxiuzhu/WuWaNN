@@ -257,7 +257,11 @@ impl CardRenderer {
     ) -> Result<crate::render::document::RenderedPage> {
         let output = self.image_output_settings().await?;
         let artwork_frame = if data.role_id > 0 {
-            self.artwork.prepare(data.role_id).await.ok()
+            // 角色榜顶栏破框人物需要透明底立绘，固定读取官方默认 `role_pile`，不混用共享体力横图。
+            self.artwork
+                .prepare_default(crate::database::ArtworkKind::Panel, data.role_id)
+                .await
+                .ok()
         } else {
             None
         };

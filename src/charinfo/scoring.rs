@@ -1000,13 +1000,8 @@ impl ScoringArchive {
         let Some(slots) = slots else {
             return Ok(context);
         };
-        // None is not an explicit empty property list. Never turn partial
-        // equipment responses into a complete zero aggregate.
-        if slots
-            .iter()
-            .flatten()
-            .any(|echo| echo.main_props.is_none() || echo.sub_props.is_none())
-        {
+        // 未调谐声骸的 sub_props 为 None 属于正常的零副词条，仅主词条缺失时放弃上下文聚合。
+        if slots.iter().flatten().any(|echo| echo.main_props.is_none()) {
             return Ok(context);
         }
         let mut values = BTreeMap::<F, f64>::new();

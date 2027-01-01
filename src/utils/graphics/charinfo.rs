@@ -567,16 +567,13 @@ impl CardRenderer {
             .render("panel-report-layout", move || {
                 let total = left.len().max(right.as_ref().map_or(0, Vec::len));
                 ensure!((1..=16).contains(&total), "面板比较页数超出预算");
+                // 单张非模拟/非对比面板（例如极限理论面板）顶部胶囊已标明身份，直接出原图不再额外加页眉条。
+                if right.is_none() && !simulated && total == 1 {
+                    let image = decode_image(&left[0])?.to_rgba8();
+                    return Ok(vec![encode_card(image, &output)?]);
+                }
                 let mut pages = Vec::new();
                 for index in 0..total {
-                    let banner = crate::charinfo::card::render_report_banner(
-                        &notes,
-                        right.is_some(),
-                        simulated,
-                        index + 1,
-                        total,
-                    )?;
-                    let header = decode_image(&banner)?.to_rgba8();
                     let left = left
                         .get(index)
                         .map(|v| decode_image(v).map(|v| v.to_rgba8()))
@@ -586,16 +583,23 @@ impl CardRenderer {
                         .and_then(|v| v.get(index))
                         .map(|v| decode_image(v).map(|v| v.to_rgba8()))
                         .transpose()?;
-                    let lw = left.as_ref().map_or(900, RgbaImage::width);
+                    let lw = left.as_ref().map_or(1200, RgbaImage::width);
                     let rw = if right.is_some() {
-                        right_image.as_ref().map_or(900, RgbaImage::width)
+                        right_image.as_ref().map_or(1200, RgbaImage::width)
                     } else {
                         0
                     };
-                    let width = lw
-                        .checked_add(rw)
-                        .context("面板比较尺寸溢出")?
-                        .max(header.width());
+                    let content_width = lw.checked_add(rw).context("面板比较尺寸溢出")?;
+                    let banner = crate::charinfo::card::render_report_banner(
+                        content_width,
+                        &notes,
+                        right.is_some(),
+                        simulated,
+                        index + 1,
+                        total,
+                    )?;
+                    let header = decode_image(&banner)?.to_rgba8();
+                    let width = content_width.max(header.width());
                     let height = header
                         .height()
                         .checked_add(
@@ -611,13 +615,8 @@ impl CardRenderer {
                         "面板比较图超出尺寸预算"
                     );
                     let mut canvas =
-                        RgbaImage::from_pixel(width, height, image::Rgba([242, 241, 232, 255]));
-                    imageops::overlay(
-                        &mut canvas,
-                        &header,
-                        i64::from((width - header.width()) / 2),
-                        0,
-                    );
+                        RgbaImage::from_pixel(width, height, image::Rgba([22, 27, 40, 255]));
+                    imageops::overlay(&mut canvas, &header, 0, 0);
                     if let Some(image) = left {
                         imageops::overlay(&mut canvas, &image, 0, i64::from(header.height()));
                     }

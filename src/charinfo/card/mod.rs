@@ -393,8 +393,9 @@ pub(crate) fn render_outcome_pages_with_output(
     render_combined_outcome_pages(uid, snapshot, battle, avatar, output)
 }
 
-/// 面板比较 / 模拟页眉横幅（深曜石鎏金高定样式，与 `panel_v2` 和伤害卡无缝衔接）。
+/// 面板比较 / 模拟页眉横幅（深曜石鎏金样式，严格对齐下方画布宽度，避免左右留白）。
 pub(crate) fn render_report_banner(
+    width: u32,
     notes: &[String],
     comparison: bool,
     simulated: bool,
@@ -402,17 +403,18 @@ pub(crate) fn render_report_banner(
     total: usize,
 ) -> Result<Vec<u8>> {
     let fonts = wuwann_font_book();
-    let width = 900u32;
-    let inner_w = width as f32 - 44.0;
+    let width = width.max(600);
+    let pad_x = 32.0;
+    let inner_w = width as f32 - pad_x * 2.0;
     let mut wrapped_notes = Vec::new();
     for n in notes {
         let spans = highlight_buff_spans(n, Color::from_hex(0xF6D98B));
-        wrapped_notes.push(wrap_styled_spans(fonts, &spans, 14.0, inner_w - 28.0));
+        wrapped_notes.push(wrap_styled_spans(fonts, &spans, 15.0, inner_w));
     }
     let notes_lines: usize = wrapped_notes.iter().map(Vec::len).sum();
-    let base_h = if comparison { 88.0 } else { 72.0 };
+    let base_h = if comparison { 90.0 } else { 70.0 };
     let extra_h = if notes_lines > 0 {
-        notes_lines as f32 * 21.0 + 18.0
+        notes_lines as f32 * 23.0 + 16.0
     } else {
         0.0
     };
@@ -439,60 +441,62 @@ pub(crate) fn render_report_banner(
     let title = if comparison {
         "鸣潮 · 面板比较"
     } else if simulated {
-        "鸣潮 · 本次模拟"
+        "鸣潮 · 模拟面板"
     } else {
         "鸣潮 · 角色面板"
     };
     canvas.draw_text_fast(
         fonts,
         title,
-        24.0,
-        24.0,
+        pad_x,
+        22.0,
         &TextStyle::new(24.0, Color::WHITE)
             .weight(FontWeight::Bold)
             .anchor(TextAnchor::LeftTop),
     );
 
-    let page_txt = format!("第 {index} / {total} 页");
-    let ps = TextStyle::new(13.0, Color::from_hex(0xFFE3A0))
-        .family(NUM_FONT_FAMILY)
-        .weight(FontWeight::Bold)
-        .anchor(TextAnchor::Center);
-    let pw = fonts.measure_fast(&page_txt, &ps).width + 24.0;
-    let pr = Rect::new(width as f32 - 24.0 - pw, 22.0, pw, 28.0);
-    canvas.fill_rounded_rect(pr, Radius::uniform(14.0), Color::rgba(232, 178, 62, 38));
-    canvas.stroke_rounded_rect(
-        pr,
-        Radius::uniform(14.0),
-        Stroke::new(1.0, Color::rgba(242, 198, 98, 155)),
-    );
-    canvas.draw_text_fast(fonts, &page_txt, pr.x + pw * 0.5, pr.y + 14.0, &ps);
+    if total > 1 {
+        let page_txt = format!("第 {index} / {total} 页");
+        let ps = TextStyle::new(13.0, Color::from_hex(0xFFE3A0))
+            .family(NUM_FONT_FAMILY)
+            .weight(FontWeight::Bold)
+            .anchor(TextAnchor::Center);
+        let pw = fonts.measure_fast(&page_txt, &ps).width + 24.0;
+        let pr = Rect::new(width as f32 - pad_x - pw, 20.0, pw, 28.0);
+        canvas.fill_rounded_rect(pr, Radius::uniform(14.0), Color::rgba(232, 178, 62, 38));
+        canvas.stroke_rounded_rect(
+            pr,
+            Radius::uniform(14.0),
+            Stroke::new(1.0, Color::rgba(242, 198, 98, 155)),
+        );
+        canvas.draw_text_fast(fonts, &page_txt, pr.x + pw * 0.5, pr.y + 14.0, &ps);
+    }
 
-    let mut y = 56.0;
+    let mut y = 54.0;
     if comparison {
         canvas.draw_text_fast(
             fonts,
             "左侧：本人 / 本次模拟　　右侧：目标 UID",
-            24.0,
+            pad_x,
             y,
-            &TextStyle::new(13.5, Color::rgba(218, 226, 244, 210))
+            &TextStyle::new(14.0, Color::rgba(218, 226, 244, 210))
                 .weight(FontWeight::Medium)
                 .anchor(TextAnchor::LeftTop),
         );
-        y += 24.0;
+        y += 25.0;
     }
     if !wrapped_notes.is_empty() {
         y += 4.0;
         for lines in &wrapped_notes {
             for line in lines {
-                let mut x = 24.0;
+                let mut x = pad_x;
                 for span in line {
                     let color = if span.bold {
                         Color::from_hex(0xFFE092)
                     } else {
                         Color::rgba(224, 232, 248, 220)
                     };
-                    let st = TextStyle::new(14.0, color)
+                    let st = TextStyle::new(15.0, color)
                         .weight(if span.bold {
                             FontWeight::Bold
                         } else {
@@ -502,7 +506,7 @@ pub(crate) fn render_report_banner(
                     canvas.draw_text_fast(fonts, &span.text, x, y, &st);
                     x += fonts.measure_fast(&span.text, &st).width;
                 }
-                y += 21.0;
+                y += 23.0;
             }
         }
     }

@@ -292,9 +292,7 @@ impl PanelService {
         };
         let mut notes = Vec::new();
         if theoretical {
-            notes.push(
-                "极限理论模板来自原插件固定公开资料；不是玩家面板，时间为本次生成时间".into(),
-            );
+            notes.push("极限理论面板（满配参考模板，非真实玩家数据）".into());
         }
         let right = if let Some(uid) = compare_uid {
             Some(

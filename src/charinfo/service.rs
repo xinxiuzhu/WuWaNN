@@ -327,6 +327,22 @@ impl PanelService {
             .await
     }
 
+    /// 在群聊中查询或刷新面板时静默将触发者的已绑定 UID 纳入本群排行（尊重主动退群记录）。
+    pub async fn auto_enroll_group_for_event(
+        &self,
+        owner: &ResolvedOwner,
+        event: &nuono_plugin::Event<'_>,
+    ) {
+        if let Ok(target) = NativeNotificationTarget::from_event(event)
+            && !target.is_private()
+        {
+            let _ = self
+                .repository
+                .auto_enroll_owner_bindings_in_group(owner, &target)
+                .await;
+        }
+    }
+
     pub async fn ensure_owner_current(&self, owner: &ResolvedOwner) -> Result<()> {
         self.repository.ensure_owner_current(owner).await
     }

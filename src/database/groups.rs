@@ -1,3 +1,5 @@
+use std::collections::{BTreeMap, BTreeSet};
+
 use super::{
     WwRepository, aggregate_bindings::bindings, aggregate_group_members::entity as members,
 };
@@ -16,7 +18,8 @@ use nuono_plugin::{
 use nuono_plugin_orm::{DatabaseOrmExt, TransactionOrmExt, sea_orm};
 use sea_orm::{
     ActiveValue::Set,
-    ColumnTrait, ConnectionTrait, EntityTrait, FromQueryResult, QueryFilter,
+    ColumnTrait, ConnectionTrait, EntityTrait, FromQueryResult, QueryFilter, QueryOrder,
+    QuerySelect,
     sea_query::{Expr, ExprTrait, JoinType, OnConflict, Query},
 };
 
@@ -213,6 +216,128 @@ impl WwRepository {
         Self::save_group_binding_on(&tx.orm(), group.id, binding.id, true).await?;
         tx.commit().await?;
         Ok(())
+    }
+
+    /// 静默将当前用户在群内拥有的全部有效绑定登记进本群排行成员表；若用户曾主动退出群排行则保持退出状态。
+    pub async fn auto_enroll_owner_bindings_in_group(
+        &self,
+        owner: &ResolvedOwner,
+        target: &NativeNotificationTarget,
+    ) -> Result<usize> {
+        if require_group_owner(owner, target).is_err() {
+            return Ok(0);
+        }
+        let Ok(group) = self.ensure_group(target).await else {
+            return Ok(0);
+        };
+        let existing_subquery = Query::select()
+            .column(members::Column::BindingId)
+            .from(members::Entity)
+            .and_where(members::Column::GroupId.eq(group.id))
+            .to_owned();
+        let pending = bindings::Entity::find()
+            .filter(bindings::Column::OwnerUserId.eq(owner.storage_key()))
+            .filter(bindings::Column::IsBound.eq(true))
+            .filter(bindings::Column::Id.not_in_subquery(existing_subquery))
+            .all(&self.db.orm())
+            .await?;
+        if pending.is_empty() {
+            return Ok(0);
+        }
+        let tx = self.db.begin().await?;
+        Self::lock_owner_on(&tx, owner).await?;
+        tx.require_group(&group).await?;
+        let mut enrolled = 0usize;
+        for row in pending {
+            if Self::save_group_binding_on(&tx.orm(), group.id, row.id, false).await? > 0 {
+                enrolled += 1;
+            }
+        }
+        tx.commit().await?;
+        Ok(enrolled)
+    }
+
+    /// 根据本群当前平台成员 ID 列表，将已在机器人绑定过鸣潮但尚未登记到本群的群友自动纳入群排行。
+    ///
+    /// 仅匹配尚未存在于 `wuwa_group_members` 的绑定记录，绝不重新激活已主动退出群排行（`enabled = false`）的成员。
+    pub async fn sync_group_members_from_platform_ids(
+        &self,
+        actor: &ResolvedOwner,
+        target: &NativeNotificationTarget,
+        platform_user_ids: &BTreeSet<String>,
+    ) -> Result<usize> {
+        if platform_user_ids.is_empty() || require_group_owner(actor, target).is_err() {
+            return Ok(0);
+        }
+        let Ok(group) = self.ensure_group(target).await else {
+            return Ok(0);
+        };
+        let platform = target.target.platform();
+        let mut by_owner = BTreeMap::<i64, Vec<i64>>::new();
+        let mut cursor = 0_i64;
+        let mut scanned = 0usize;
+        loop {
+            let existing_subquery = Query::select()
+                .column(members::Column::BindingId)
+                .from(members::Entity)
+                .and_where(members::Column::GroupId.eq(group.id))
+                .to_owned();
+            let page = bindings::Entity::find()
+                .select_only()
+                .columns([bindings::Column::Id, bindings::Column::OwnerUserId])
+                .filter(bindings::Column::IsBound.eq(true))
+                .filter(bindings::Column::Id.gt(cursor))
+                .filter(bindings::Column::Id.not_in_subquery(existing_subquery))
+                .order_by_asc(bindings::Column::Id)
+                .limit(256)
+                .into_tuple::<(i64, i64)>()
+                .all(&self.db.orm())
+                .await?;
+            if page.is_empty() {
+                break;
+            }
+            for (binding_id, owner_user_id) in page {
+                cursor = binding_id;
+                scanned += 1;
+                by_owner.entry(owner_user_id).or_default().push(binding_id);
+            }
+            if scanned >= 4096 {
+                break;
+            }
+        }
+        if by_owner.is_empty() {
+            return Ok(0);
+        }
+        let mut matched_binding_ids = Vec::new();
+        for (owner_user_id, binding_ids) in by_owner {
+            let Ok(Some(owner)) = self.owner_for_key(owner_user_id).await else {
+                continue;
+            };
+            let in_group = owner.access.bound_identities.iter().any(|identity| {
+                identity.platform() == platform
+                    && platform_user_ids.contains(identity.value().as_str())
+            });
+            if in_group {
+                matched_binding_ids.extend(binding_ids);
+            }
+        }
+        if matched_binding_ids.is_empty() {
+            return Ok(0);
+        }
+        let tx = self.db.begin().await?;
+        tx.require_group(&group).await?;
+        let mut enrolled = 0usize;
+        for binding_id in matched_binding_ids {
+            if Self::save_group_binding_on(&tx.orm(), group.id, binding_id, false)
+                .await
+                .unwrap_or(0)
+                > 0
+            {
+                enrolled += 1;
+            }
+        }
+        tx.commit().await?;
+        Ok(enrolled)
     }
     pub async fn leave_group_bindings(
         &self,

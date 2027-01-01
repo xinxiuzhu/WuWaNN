@@ -88,12 +88,32 @@ fn roster_icon(role: &CharacterSummary) -> Option<&str> {
         .and_then(serde_json::Value::as_str)
 }
 
+fn icon_filename(url: &str) -> Option<&str> {
+    let stripped = url
+        .trim()
+        .split(['?', '#'])
+        .next()
+        .unwrap_or_default();
+    let name = stripped.rsplit('/').next().unwrap_or_default();
+    (!name.is_empty()).then_some(name)
+}
+
 fn role_from_icon(icon: &str, roster: &[CharacterSummary]) -> ChallengeRankRole {
-    let matching = roster
+    let exact = roster
         .iter()
         .filter(|role| roster_icon(role) == Some(icon))
         .collect::<Vec<_>>();
-    let role = (matching.len() == 1).then(|| matching[0]);
+    let role = if exact.len() == 1 {
+        Some(exact[0])
+    } else if let Some(target_file) = icon_filename(icon) {
+        let by_file = roster
+            .iter()
+            .filter(|role| roster_icon(role).and_then(icon_filename) == Some(target_file))
+            .collect::<Vec<_>>();
+        (by_file.len() == 1).then(|| by_file[0])
+    } else {
+        None
+    };
     ChallengeRankRole {
         role_id: role.map(|r| r.role_id),
         level: role.map(|r| r.level),
@@ -139,9 +159,8 @@ pub(crate) fn save_projection(
             let finish_millis = observed_millis
                 .checked_add(remaining)
                 .ok_or_else(|| ChallengeRankUserError("赛季时刻超出可保存范围。".into()))?;
-            // Source int(time.time() + remaining / 1000) // 3600; preserve
-            // its hour identity, not a date guessed from the local calendar.
-            let season = (finish_millis / 1000).div_euclid(3600);
+            // 按最近整点取整赛季小时编号，避免接口耗时或时钟误差在整点边界（:59:59 vs :00:01）把同一期玩家拆成两期。
+            let season = (finish_millis + 1_800_000).div_euclid(3_600_000);
             ensure!(
                 season >= 0,
                 ChallengeRankUserError("海墟赛季编号无效，未保存。".into())
@@ -305,11 +324,18 @@ pub(crate) fn save_projection(
                     })
                 })
                 .collect::<Vec<_>>();
-            let has_known_role = projected[highest]
+            let has_role_evidence = projected[highest]
                 .as_ref()
                 .and_then(|t| t.roles.as_ref())
-                .is_some_and(|roles| roles.iter().any(|r| r.role_id.is_some_and(|id| id > 0)));
-            if !has_known_role {
+                .is_some_and(|roles| {
+                    roles.iter().any(|r| {
+                        r.role_id.is_some_and(|id| id > 0)
+                            || r.icon_url
+                                .as_deref()
+                                .is_some_and(|url| !url.trim().is_empty())
+                    })
+                });
+            if !has_role_evidence {
                 return Ok(PersonalProjection::Unchanged);
             }
             let version = crate::rank::SOURCE_RANK_VERSION

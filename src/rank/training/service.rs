@@ -378,11 +378,28 @@ impl TrainingService {
                 Ok(result)
             }
             TrainingQuery::Rank { scope } => {
+                let mut group_nicknames = BTreeMap::new();
                 let rank_scope = match scope {
                     TrainingScope::Group => {
-                        TrainingRankScope::Group(Box::new(group.ok_or_else(|| {
+                        let group_target = group.ok_or_else(|| {
                             TrainingUserError("群练度排行请在群聊或频道查询".into())
-                        })?))
+                        })?;
+                        let _ = self
+                            .repository
+                            .auto_enroll_owner_bindings_in_group(&owner, &group_target)
+                            .await;
+                        let directory =
+                            crate::rank::fetch_group_member_directory(&bot, group_id).await;
+                        let _ = self
+                            .repository
+                            .sync_group_members_from_platform_ids(
+                                &owner,
+                                &group_target,
+                                &directory.user_ids,
+                            )
+                            .await;
+                        group_nicknames = directory.nicknames;
+                        TrainingRankScope::Group(Box::new(group_target))
                     }
                     TrainingScope::Bot => TrainingRankScope::Bot(native.route().clone()),
                 };
@@ -392,7 +409,60 @@ impl TrainingService {
                     .training_rank_read(&owner, &rank_scope, requires_login)
                     .await?;
                 let mut actor_proof = None;
+                // 先为同群中已有本地面板缓存、但尚未生成或已更新面板的成员静默补齐练度记录（纯本地计算，无网络请求）。
+                let actor_key = owner.storage_key();
+                for (member_owner, member_binding) in
+                    first.uncomputed_bindings.iter().take(64)
+                {
+                    if member_owner.storage_key() == actor_key
+                        && first.eligible_actor_binding.as_ref() == Some(member_binding)
+                    {
+                        continue;
+                    }
+                    let _: Result<()> = async {
+                        let read = self
+                            .read_cache(
+                                member_owner,
+                                member_binding.clone(),
+                                false,
+                                configuration.clone(),
+                            )
+                            .await?;
+                        if !read.inventory.complete() {
+                            return Ok(());
+                        }
+                        let existing = self
+                            .repository
+                            .training_submission(member_owner, &read.proof.binding)
+                            .await?;
+                        let input = self.submission_input(
+                            &read.inventory,
+                            &read.proof,
+                            existing.as_ref().map(|s| s.revision),
+                            None,
+                        )?;
+                        let _ = self
+                            .repository
+                            .save_training_submission(
+                                member_owner,
+                                &read.proof.binding,
+                                &input,
+                                &read.proof.roster,
+                                &read.proof.roles,
+                                false,
+                                TrainingSaveMode::SelfReport,
+                                Utc::now(),
+                            )
+                            .await?;
+                        Ok(())
+                    }
+                    .await;
+                }
                 if let Some(binding) = &first.eligible_actor_binding {
+                    let latest = self
+                        .repository
+                        .training_rank_read(&owner, &rank_scope, requires_login)
+                        .await?;
                     let attempt: Result<Option<PersonalProof>> = async {
                         let read = self
                             .read_personal(
@@ -428,7 +498,7 @@ impl TrainingService {
                                 &input,
                                 &proof.roster,
                                 &proof.roles,
-                                &first.proof,
+                                &latest.proof,
                                 requires_login,
                                 Utc::now(),
                             )
@@ -455,11 +525,6 @@ impl TrainingService {
                     .training_rank_read(&owner, &rank_scope, requires_login)
                     .await?;
                 self.scoring_config.ensure_current(&configuration).await?;
-                let group_nicknames = if scope == TrainingScope::Group {
-                    Self::fetch_group_nicknames(&bot, group_id).await
-                } else {
-                    BTreeMap::new()
-                };
                 let catalog = self.renderer.catalog();
                 let data = training_rank_card::build_local_training_rank_data(
                     scope,
@@ -653,7 +718,11 @@ impl TrainingService {
     ) -> Result<TrainingSubmissionInput> {
         ensure!(inventory.complete(), "练度评分不完整，不能提交");
         let mut roles = vec![];
-        for role in inventory.roles.iter().filter(|r| r.checked_at.is_some()) {
+        for role in inventory
+            .roles
+            .iter()
+            .filter(|r| r.checked_at.is_some() && r.score.is_some())
+        {
             let d = role
                 .detail
                 .as_ref()
@@ -681,41 +750,6 @@ impl TrainingService {
             expected_revision,
             group_target,
         })
-    }
-    /// 拉取本群成员名片/昵称（单次群成员列表查询，限时 2 秒，失败时自动回退 UID）。
-    async fn fetch_group_nicknames(bot: &Bot, group_id: Option<i64>) -> BTreeMap<String, String> {
-        let mut names = BTreeMap::new();
-        let Some(gid) = group_id else {
-            return names;
-        };
-        let Ok(Ok(members)) =
-            tokio::time::timeout(Duration::from_secs(2), bot.get_group_member_list(gid)).await
-        else {
-            return names;
-        };
-        for member in members {
-            let uid = match member.get("user_id") {
-                Some(serde_json::Value::Number(n)) => n.to_string(),
-                Some(serde_json::Value::String(s)) if !s.trim().is_empty() => s.trim().to_owned(),
-                _ => continue,
-            };
-            let display = member
-                .get("card")
-                .and_then(serde_json::Value::as_str)
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .or_else(|| {
-                    member
-                        .get("nickname")
-                        .and_then(serde_json::Value::as_str)
-                        .map(str::trim)
-                        .filter(|s| !s.is_empty())
-                });
-            if let Some(name) = display {
-                names.insert(uid, name.to_owned());
-            }
-        }
-        names
     }
 
     /// 并发加载上榜玩家的真实平台头像（限时 4 秒，缺失时由画册层回退首字徽章）。

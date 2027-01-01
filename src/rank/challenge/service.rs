@@ -354,11 +354,19 @@ impl ChallengeRankService {
             return self.run_global(bot, owner, target, binding, query).await;
         }
         let requires_login = self.requires_login();
-        if matches!(&scope, ChallengeRankScope::Group(_)) {
-            // 群内查询无尽或矩阵排行时自动将触发者登记到本群成员表，不修改他人成绩。
-            self.repository
-                .auto_register_actor_challenge_group(&owner, &scope, requires_login)
-                .await?;
+        let mut group_nicknames = BTreeMap::new();
+        if let ChallengeRankScope::Group(group_target) = &scope {
+            // 群内查询无尽或矩阵排行时，自动纳入触发者与本群已绑定鸣潮的群友（尊重主动退出记录）。
+            let _ = self
+                .repository
+                .auto_enroll_owner_bindings_in_group(&owner, group_target)
+                .await;
+            let directory = crate::rank::fetch_group_member_directory(&bot, group_id).await;
+            let _ = self
+                .repository
+                .sync_group_members_from_platform_ids(&owner, group_target, &directory.user_ids)
+                .await;
+            group_nicknames = directory.nicknames;
         }
         let read = self
             .repository
@@ -378,11 +386,6 @@ impl ChallengeRankService {
             };
         let mut candidate_proof = None;
         let mut remote_proof = None;
-        let group_nicknames = if query.scope == ChallengeScope::Group {
-            fetch_group_nicknames(&bot, group_id).await
-        } else {
-            BTreeMap::new()
-        };
         let card_data = if supplement_current {
             let candidates = self
                 .repository
@@ -738,39 +741,4 @@ impl ChallengeRankService {
 
 fn token_digest(token: &str) -> String {
     format!("{:x}", Sha256::digest(token.as_bytes()))
-}
-
-async fn fetch_group_nicknames(bot: &Bot, group_id: Option<i64>) -> BTreeMap<String, String> {
-    let mut names = BTreeMap::new();
-    let Some(gid) = group_id else {
-        return names;
-    };
-    let Ok(Ok(members)) =
-        tokio::time::timeout(Duration::from_secs(2), bot.get_group_member_list(gid)).await
-    else {
-        return names;
-    };
-    for member in members {
-        let uid = match member.get("user_id") {
-            Some(serde_json::Value::Number(n)) => n.to_string(),
-            Some(serde_json::Value::String(s)) if !s.trim().is_empty() => s.trim().to_owned(),
-            _ => continue,
-        };
-        let display = member
-            .get("card")
-            .and_then(serde_json::Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .or_else(|| {
-                member
-                    .get("nickname")
-                    .and_then(serde_json::Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-            });
-        if let Some(name) = display {
-            names.insert(uid, name.to_owned());
-        }
-    }
-    names
 }

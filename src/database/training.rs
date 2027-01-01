@@ -141,6 +141,8 @@ pub struct TrainingRankRead {
     pub self_row: Option<TrainingSubmission>,
     pub self_prev_gap: Option<f64>,
     pub eligible_actor_binding: Option<Binding>,
+    /// 本次排行范围内已有面板缓存、但尚未生成或需要同步练度分的绑定列表。
+    pub uncomputed_bindings: Vec<(ResolvedOwner, Binding)>,
     pub candidate_count: usize,
     pub positive_submission_count: usize,
     pub proof: TrainingRankProof,
@@ -154,7 +156,10 @@ fn validate_role(role: &TrainingRoleScore) -> Result<()> {
         role.role_id > 0
             && role.score.is_finite()
             && (0.0..=1e12).contains(&role.score)
-            && matches!(role.grade.as_str(), "c" | "b" | "a" | "s" | "ss" | "sss")
+            && matches!(
+                role.grade.as_str(),
+                "c" | "b" | "a" | "s" | "ss" | "sss" | "ace"
+            )
             && role.chain <= 6,
         "练度角色评分字段无效"
     );
@@ -493,8 +498,8 @@ impl WwRepository {
             .filter_map(|p| p.stamp.clone().map(|s| (p.role_id, s)))
             .collect();
         ensure!(
-            stamps.len() == input.roles.len(),
-            "练度提交必须覆盖全部已存缓存"
+            !input.roles.is_empty() && input.roles.len() <= stamps.len(),
+            "练度提交必须基于当前已存面板缓存"
         );
         let mut ids = BTreeSet::new();
         let mut evidence = Vec::new();
@@ -598,6 +603,7 @@ struct RankMetadata {
     candidates: Vec<Candidate>,
     candidate_count: usize,
     eligible_actor_binding: Option<Binding>,
+    uncomputed_bindings: Vec<(ResolvedOwner, Binding)>,
     digest: String,
     authorization_digest: String,
 }
@@ -616,6 +622,7 @@ async fn rank_metadata_on(
     let candidate_count = authority.rows.len();
     let mut candidates = Vec::new();
     let mut eligible = None;
+    let mut uncomputed_bindings = Vec::new();
     let mut fingerprints = Vec::new();
     for row in authority.rows {
         if row.owner.storage_key() == actor.storage_key() && row.binding.is_default {
@@ -629,6 +636,16 @@ async fn rank_metadata_on(
             .one(&repo.db.orm())
             .await?;
         fingerprints.push((row.binding.id, header.clone()));
+        let needs_compute = row.binding.panel_revision > 0
+            && match &header {
+                None => true,
+                Some(existing) => existing
+                    .submitted_at
+                    .is_none_or(|submitted| row.binding.updated_at > submitted),
+            };
+        if needs_compute {
+            uncomputed_bindings.push((row.owner.clone(), row.binding.clone().into()));
+        }
         if let Some(header) = header {
             candidates.push(Candidate {
                 owner: row.owner,
@@ -641,6 +658,7 @@ async fn rank_metadata_on(
         candidates,
         candidate_count,
         eligible_actor_binding: eligible,
+        uncomputed_bindings,
         digest: digest(&(&authority.digest, fingerprints))?,
         authorization_digest: authority.digest,
     })
@@ -726,6 +744,7 @@ impl WwRepository {
             self_row,
             self_prev_gap,
             eligible_actor_binding: metadata.eligible_actor_binding,
+            uncomputed_bindings: metadata.uncomputed_bindings,
             candidate_count: metadata.candidate_count,
             positive_submission_count: positive.len(),
             proof,

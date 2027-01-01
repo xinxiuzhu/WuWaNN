@@ -603,6 +603,7 @@ async fn report_execute(
         comparison = None;
     }
     ensure!(!character.trim().is_empty(), "面板查询需要角色名或ID");
+    service.auto_enroll_group_for_event(&owner, event).await;
     let report = service
         .prepare_panel_report(
             &owner,
@@ -626,6 +627,7 @@ async fn execute(
     args: &str,
 ) -> Result<(ResolvedOwner, Reply)> {
     let owner = service.owner_for_event(event).await?;
+    service.auto_enroll_group_for_event(&owner, event).await;
     if matches!(action, PanelAction::Weights) {
         if args.is_empty() {
             bail!("用法：ww权重 <角色名/ID>，或 ww散华权重");

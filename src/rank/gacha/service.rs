@@ -193,6 +193,7 @@ impl GachaRankService {
             source,
             token_digest: token.as_deref().map(token_digest),
         };
+        let mut group_nicknames = BTreeMap::new();
         let report = if query.scope == GachaRankScope::All {
             let source = proof.source.as_deref().ok_or_else(|| {
                 GachaRankUserError("暂未开启全服抽卡排行，可以先查群榜或机器人榜。".into())
@@ -218,6 +219,22 @@ impl GachaRankService {
                 notes: vec![],
             }
         } else {
+            if let Some(group_target) = proof.group.as_ref() {
+                let _ = self
+                    .repository
+                    .auto_enroll_owner_bindings_in_group(&proof.owner, group_target)
+                    .await;
+                let directory = crate::rank::fetch_group_member_directory(&bot, group_id).await;
+                let _ = self
+                    .repository
+                    .sync_group_members_from_platform_ids(
+                        &proof.owner,
+                        group_target,
+                        &directory.user_ids,
+                    )
+                    .await;
+                group_nicknames = directory.nicknames;
+            }
             let candidates = self
                 .repository
                 .gacha_rank_candidates(native.route(), proof.group.as_ref(), requires_login)
@@ -239,11 +256,6 @@ impl GachaRankService {
         };
         drop(token);
         self.ensure_current(&proof).await?;
-        let group_nicknames = if query.scope == GachaRankScope::Group {
-            fetch_group_nicknames(&bot, group_id).await
-        } else {
-            BTreeMap::new()
-        };
         let self_uid_opt = (!self_uid.is_empty()).then_some(self_uid.to_owned());
         let card_data = self
             .tasks
@@ -604,41 +616,6 @@ fn request(
 }
 fn token_digest(token: &str) -> String {
     format!("{:x}", Sha256::digest(token.as_bytes()))
-}
-
-async fn fetch_group_nicknames(bot: &Bot, group_id: Option<i64>) -> BTreeMap<String, String> {
-    let mut names = BTreeMap::new();
-    let Some(gid) = group_id else {
-        return names;
-    };
-    let Ok(Ok(members)) =
-        tokio::time::timeout(Duration::from_secs(2), bot.get_group_member_list(gid)).await
-    else {
-        return names;
-    };
-    for member in members {
-        let uid = match member.get("user_id") {
-            Some(serde_json::Value::Number(n)) => n.to_string(),
-            Some(serde_json::Value::String(s)) if !s.trim().is_empty() => s.trim().to_owned(),
-            _ => continue,
-        };
-        let display = member
-            .get("card")
-            .and_then(serde_json::Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .or_else(|| {
-                member
-                    .get("nickname")
-                    .and_then(serde_json::Value::as_str)
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-            });
-        if let Some(name) = display {
-            names.insert(uid, name.to_owned());
-        }
-    }
-    names
 }
 async fn supplement(
     client: &GachaRankClient,

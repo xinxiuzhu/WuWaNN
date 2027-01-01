@@ -398,7 +398,12 @@ impl CardRenderer {
         let hero_artwork = if let Some(role_id) = reqs.hero_role_id
             && role_id > 0
         {
-            match self.artwork.prepare(role_id).await {
+            // 培养规划顶栏需要透明抠图立绘，固定读取官方默认 `role_pile`，不混用共享体力横图。
+            match self
+                .artwork
+                .prepare_default(crate::database::ArtworkKind::Panel, role_id)
+                .await
+            {
                 Ok(frame) => nuono_canvas::Image::from_rgba8(
                     frame.width(),
                     frame.height(),
@@ -475,7 +480,12 @@ impl CardRenderer {
 
         let artwork_fut = async {
             if data.role_id > 0 {
-                match self.artwork.prepare(data.role_id).await {
+                // 声骸评分卡破框人物需要透明底立绘，固定读取官方默认 `role_pile`，不混用共享体力横图。
+                match self
+                    .artwork
+                    .prepare_default(crate::database::ArtworkKind::Panel, data.role_id)
+                    .await
+                {
                     Ok(frame) => nuono_canvas::Image::from_rgba8(
                         frame.width(),
                         frame.height(),
