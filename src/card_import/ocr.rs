@@ -375,7 +375,7 @@ impl CloudOcr {
                         .text("OCREngine", self.config.engine.to_string())
                         .text("isOverlayRequired", "true")
                         .text("detectOrientation", "false")
-                        .text("scale", "false")
+                        .text("scale", "true")
                         .text("isCreateSearchablePdf", "false"),
                 )
         } else {
@@ -383,8 +383,14 @@ impl CloudOcr {
             request.json(&json!({
                 "file": STANDARD.encode(image), "fileType": 1,
                 "useDocOrientationClassify": false, "useDocUnwarping": false,
-                "useTextlineOrientation": false, "lang": self.config.language,
-                "textRecScoreThresh": 0.0
+                "useTextlineOrientation": false,
+                "textDetLimitSideLen": 1500,
+                "textDetLimitType": "max",
+                "textDetThresh": 0.3,
+                "textDetBoxThresh": 0.6,
+                "textDetUnclipRatio": 1.5,
+                "textRecScoreThresh": 0.5,
+                "lang": self.config.language
             }))
         };
         self.send_bounded(request).await
@@ -403,9 +409,9 @@ impl CloudOcr {
             .text(
                 "optionalPayload",
                 json!({
-                    "useDocOrientationClassify": false, "useDocUnwarping": false,
-                    "useTextlineOrientation": false, "lang": self.config.language,
-                    "textRecScoreThresh": 0.0
+                    "useDocOrientationClassify": false,
+                    "useDocUnwarping": false,
+                    "useTextlineOrientation": false
                 })
                 .to_string(),
             );
@@ -418,7 +424,11 @@ impl CloudOcr {
         check_business_code(&submitted, "code", "msg")?;
         let job_id = submitted
             .pointer("/data/jobId")
-            .and_then(Value::as_str)
+            .and_then(|v| {
+                v.as_str()
+                    .map(ToOwned::to_owned)
+                    .or_else(|| v.as_i64().map(|n| n.to_string()))
+            })
             .filter(|id| {
                 !id.is_empty()
                     && id.len() <= 200
@@ -432,7 +442,7 @@ impl CloudOcr {
             .path_segments_mut()
             .map_err(|_| OcrError::InvalidConfig("jobs 地址不能追加任务 ID"))?
             .pop_if_empty()
-            .push(job_id);
+            .push(&job_id);
         let submitted_at = std::time::Instant::now();
         let result_url = loop {
             let polled = self
@@ -683,38 +693,38 @@ pub fn normalize_response(
     if width == 0 || height == 0 || bytes.len() > 16 * 1024 * 1024 {
         return Err(OcrError::InvalidResponse("图片尺寸或响应大小无效"));
     }
-    let value = if provider == OcrProvider::PaddleJobs {
-        let text = std::str::from_utf8(bytes)
-            .map_err(|_| OcrError::InvalidResponse("jobs JSONL 非 UTF-8"))?;
-        let records: Vec<_> = text.lines().filter(|s| !s.trim().is_empty()).collect();
-        if records.len() != 1 {
-            return Err(OcrError::InvalidResponse(
-                "单张配装卡必须只返回一条 JSONL 记录",
-            ));
-        }
-        serde_json::from_str(records[0])
-    } else {
-        serde_json::from_slice(bytes)
-    }
-    .map_err(|_| OcrError::InvalidResponse("无效 JSON"))?;
     let mut document = OcrDocument {
         width,
         height,
         lines: Vec::new(),
     };
-    match provider {
-        OcrProvider::PaddleSync => {
-            check_business_code(&value, "errorCode", "errorMsg")?;
-            parse_paddle(&value, &mut document)?;
+    if provider == OcrProvider::PaddleJobs {
+        let text = std::str::from_utf8(bytes)
+            .map_err(|_| OcrError::InvalidResponse("jobs JSONL 非 UTF-8"))?;
+        let records: Vec<_> = text.lines().filter(|s| !s.trim().is_empty()).collect();
+        if records.is_empty() {
+            return Err(OcrError::InvalidResponse("jobs JSONL 为空"));
         }
-        OcrProvider::PaddleJobs => {
+        for record in records {
+            let value: Value =
+                serde_json::from_str(record).map_err(|_| OcrError::InvalidResponse("无效 JSON"))?;
             if value.get("errorCode").is_some() {
                 check_business_code(&value, "errorCode", "errorMsg")?;
             }
             parse_paddle(&value, &mut document)?;
         }
-        OcrProvider::PaddleLegacy => parse_legacy(&value, &mut document)?,
-        OcrProvider::OcrSpace => parse_space(&value, &mut document)?,
+    } else {
+        let value: Value =
+            serde_json::from_slice(bytes).map_err(|_| OcrError::InvalidResponse("无效 JSON"))?;
+        match provider {
+            OcrProvider::PaddleSync => {
+                check_business_code(&value, "errorCode", "errorMsg")?;
+                parse_paddle(&value, &mut document)?;
+            }
+            OcrProvider::PaddleJobs => unreachable!(),
+            OcrProvider::PaddleLegacy => parse_legacy(&value, &mut document)?,
+            OcrProvider::OcrSpace => parse_space(&value, &mut document)?,
+        }
     }
     if document.lines.is_empty() {
         return Err(OcrError::NoPositionedText);
@@ -770,39 +780,41 @@ fn parse_paddle(value: &Value, document: &mut OcrDocument) -> OcrResult<()> {
         .pointer("/result/ocrResults")
         .and_then(Value::as_array)
         .ok_or(OcrError::InvalidResponse("缺少 result.ocrResults"))?;
-    if pages.len() != 1 {
-        return Err(OcrError::InvalidResponse("单张配装卡必须只返回一页"));
+    if pages.is_empty() {
+        return Err(OcrError::NoPositionedText);
     }
-    let page = pages[0]
-        .get("prunedResult")
-        .ok_or(OcrError::InvalidResponse("缺少 prunedResult"))?;
-    let texts = page
-        .get("rec_texts")
-        .and_then(Value::as_array)
-        .ok_or(OcrError::InvalidResponse("缺少 rec_texts"))?;
-    let boxes = page
-        .get("rec_polys")
-        .and_then(Value::as_array)
-        .ok_or(OcrError::NoPositionedText)?;
-    if texts.len() != boxes.len() {
-        return Err(OcrError::InvalidResponse("文字与坐标数量不一致"));
-    }
-    let scores = match page.get("rec_scores") {
-        None | Some(Value::Null) => None,
-        Some(value) => Some(
-            value
-                .as_array()
-                .filter(|scores| scores.len() == texts.len())
-                .ok_or(OcrError::InvalidResponse("文字与置信度数量不一致"))?,
-        ),
-    };
-    for (index, text) in texts.iter().enumerate() {
-        let text = text
-            .as_str()
-            .ok_or(OcrError::InvalidResponse("文字必须为字符串"))?;
-        let bbox = polygon_bbox(&boxes[index])?;
-        let confidence = confidence(scores.map(|s| &s[index]))?;
-        push_line(document, text, bbox, confidence)?;
+    for item in pages {
+        let page = item
+            .get("prunedResult")
+            .ok_or(OcrError::InvalidResponse("缺少 prunedResult"))?;
+        let texts = page
+            .get("rec_texts")
+            .and_then(Value::as_array)
+            .ok_or(OcrError::InvalidResponse("缺少 rec_texts"))?;
+        let boxes = page
+            .get("rec_polys")
+            .and_then(Value::as_array)
+            .ok_or(OcrError::NoPositionedText)?;
+        if texts.len() != boxes.len() {
+            return Err(OcrError::InvalidResponse("文字与坐标数量不一致"));
+        }
+        let scores = match page.get("rec_scores") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(
+                value
+                    .as_array()
+                    .filter(|scores| scores.len() == texts.len())
+                    .ok_or(OcrError::InvalidResponse("文字与置信度数量不一致"))?,
+            ),
+        };
+        for (index, text) in texts.iter().enumerate() {
+            let text = text
+                .as_str()
+                .ok_or(OcrError::InvalidResponse("文字必须为字符串"))?;
+            let bbox = polygon_bbox(&boxes[index])?;
+            let confidence = confidence(scores.map(|s| &s[index]))?;
+            push_line(document, text, bbox, confidence)?;
+        }
     }
     Ok(())
 }
@@ -842,68 +854,96 @@ fn parse_space(value: &Value, document: &mut OcrDocument) -> OcrResult<()> {
         .get("OCRExitCode")
         .and_then(code)
         .ok_or(OcrError::InvalidResponse("缺少 OCRExitCode"))?;
-    if value.get("IsErroredOnProcessing").and_then(Value::as_bool) != Some(false) || exit != 1 {
+    if value.get("IsErroredOnProcessing").and_then(Value::as_bool) != Some(false)
+        || !matches!(exit, 1 | 2)
+    {
         return Err(OcrError::ProviderRejected { code: Some(exit) });
     }
     let pages = value
         .get("ParsedResults")
         .and_then(Value::as_array)
         .ok_or(OcrError::InvalidResponse("缺少 ParsedResults"))?;
-    if pages.len() != 1 {
-        return Err(OcrError::InvalidResponse("单张配装卡必须只返回一页"));
-    }
-    let page = &pages[0];
-    let exit = page
-        .get("FileParseExitCode")
-        .and_then(code)
-        .ok_or(OcrError::InvalidResponse("缺少 FileParseExitCode"))?;
-    if exit != 1 {
-        return Err(OcrError::ProviderRejected { code: Some(exit) });
-    }
-    if page
-        .pointer("/TextOverlay/HasOverlay")
-        .and_then(Value::as_bool)
-        != Some(true)
-    {
+    if pages.is_empty() {
         return Err(OcrError::NoPositionedText);
     }
-    let lines = page
-        .pointer("/TextOverlay/Lines")
-        .and_then(Value::as_array)
-        .ok_or(OcrError::NoPositionedText)?;
-    for line in lines {
-        let words = line
-            .get("Words")
-            .and_then(Value::as_array)
-            .ok_or(OcrError::InvalidResponse("overlay 缺少 Words"))?;
-        // Keep word boxes: joining an OCR.space line can collapse all five echo
-        // columns into one box and destroy the card parser's spatial evidence.
-        for word in words {
-            let text = word
-                .get("WordText")
-                .and_then(Value::as_str)
-                .ok_or(OcrError::InvalidResponse("overlay 缺少 WordText"))?;
-            // OCR.space Engine 2 emits explicit separator words (`" "`) with
-            // zero rectangles. They are not recognition evidence. Nonempty
-            // words must still have valid positions; never invent a box.
-            if text.trim().is_empty() {
-                continue;
-            }
-            let left = number(word.get("Left"))?;
-            let top = number(word.get("Top"))?;
-            let width = number(word.get("Width"))?;
-            let height = number(word.get("Height"))?;
-            if width <= 0.0 || height <= 0.0 {
-                return Err(OcrError::InvalidResponse("overlay 矩形为空"));
-            }
-            // OCR.space's documented overlay does not supply confidence.
-            push_line(
-                document,
-                text,
-                [left, top, left + width, top + height],
-                None,
-            )?;
+
+    let mut raw_words: Vec<(String, [f64; 4])> = Vec::new();
+    for page in pages {
+        if let Some(exit) = page.get("FileParseExitCode").and_then(code)
+            && !matches!(exit, 1 | 2)
+        {
+            continue;
         }
+        if page
+            .pointer("/TextOverlay/HasOverlay")
+            .and_then(Value::as_bool)
+            != Some(true)
+        {
+            continue;
+        }
+        let Some(lines) = page.pointer("/TextOverlay/Lines").and_then(Value::as_array) else {
+            continue;
+        };
+        for line in lines {
+            let Some(words) = line.get("Words").and_then(Value::as_array) else {
+                continue;
+            };
+            for word in words {
+                let Some(text) = word.get("WordText").and_then(Value::as_str) else {
+                    continue;
+                };
+                if text.trim().is_empty() {
+                    continue;
+                }
+                let Ok(left) = number(word.get("Left")) else {
+                    continue;
+                };
+                let Ok(top) = number(word.get("Top")) else {
+                    continue;
+                };
+                let Ok(width) = number(word.get("Width")) else {
+                    continue;
+                };
+                let Ok(height) = number(word.get("Height")) else {
+                    continue;
+                };
+                if width <= 0.0 || height <= 0.0 {
+                    continue;
+                }
+                raw_words.push((text.to_owned(), [left, top, left + width, top + height]));
+            }
+        }
+    }
+
+    if raw_words.is_empty() {
+        return Err(OcrError::NoPositionedText);
+    }
+
+    // 开启 `scale=true` 时，部分低分辨率图片在 OCR.space 内部会被等比放大并返回放大坐标系；
+    // 若最大坐标明显超出原图尺寸，则按统一比例折算回原图像素坐标。
+    let doc_w = f64::from(document.width);
+    let doc_h = f64::from(document.height);
+    let max_right = raw_words
+        .iter()
+        .map(|(_, b)| b[2])
+        .fold(0.0_f64, f64::max);
+    let max_bottom = raw_words
+        .iter()
+        .map(|(_, b)| b[3])
+        .fold(0.0_f64, f64::max);
+    let scale_down = if max_right > doc_w * 1.08 || max_bottom > doc_h * 1.08 {
+        (max_right / doc_w).max(max_bottom / doc_h).max(1.0)
+    } else {
+        1.0
+    };
+
+    for (text, mut bbox) in raw_words {
+        if scale_down > 1.0 {
+            for coord in &mut bbox {
+                *coord /= scale_down;
+            }
+        }
+        push_line(document, &text, bbox, None)?;
     }
     Ok(())
 }
@@ -977,19 +1017,22 @@ fn push_line(
     if text.len() > 8192 || document.lines.len() >= 8192 {
         return Err(OcrError::InvalidResponse("文字条目过多或过长"));
     }
-    if bbox.iter().any(|n| !n.is_finite())
-        || bbox[0] < 0.0
-        || bbox[1] < 0.0
-        || bbox[2] <= bbox[0]
-        || bbox[3] <= bbox[1]
-        || bbox[2] > f64::from(document.width)
-        || bbox[3] > f64::from(document.height)
-    {
-        return Err(OcrError::InvalidResponse("文字框超出图片或没有面积"));
+    if bbox.iter().any(|n| !n.is_finite()) {
+        return Err(OcrError::InvalidResponse("文字框坐标非法"));
+    }
+    // PaddleOCR 边缘外扩或 OCR.space 放大会偶尔让文字框超出画布几像素，直接裁剪到图内而非整页报废。
+    let max_w = f64::from(document.width);
+    let max_h = f64::from(document.height);
+    let x0 = bbox[0].clamp(0.0, max_w);
+    let y0 = bbox[1].clamp(0.0, max_h);
+    let x1 = bbox[2].clamp(0.0, max_w);
+    let y1 = bbox[3].clamp(0.0, max_h);
+    if x1 <= x0 || y1 <= y0 {
+        return Ok(());
     }
     document.lines.push(OcrLine {
         text: text.trim().to_owned(),
-        bbox,
+        bbox: [x0, y0, x1, y1],
         confidence,
     });
     Ok(())

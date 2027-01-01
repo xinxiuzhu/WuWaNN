@@ -283,7 +283,7 @@ fn merge_adjacent_word_boxes(lines: &[OcrLine]) -> Vec<OcrLine> {
                 let threshold = if prev_is_cjk && curr_is_num {
                     max_h * 0.45
                 } else {
-                    max_h * 1.15
+                    max_h * 1.25
                 };
                 if gap <= threshold && gap >= -max_h * 0.5 {
                     prev_group.push(item);
@@ -410,15 +410,15 @@ fn cluster_echo_panels(lines: &[OcrLine], img_width: f64) -> Vec<Vec<OcrLine>> {
 
     // 3. 每个纵向区域内部，基于属性名 X 坐标间隙做左右并排列拆分
     let mut panels: Vec<Vec<OcrLine>> = Vec::new();
-    let x_gap_threshold = (img_width * 0.08).max(110.0);
+    let x_gap_threshold = (img_width * 0.06).max(100.0);
 
     for region in echo_regions {
         let mut name_blocks: Vec<&TextBlock> = region.iter().filter(|b| b.is_stat_name).collect();
-        name_blocks.sort_by(|a, b| a.left.total_cmp(&b.left));
+        name_blocks.sort_by(|a, b| a.x.total_cmp(&b.x));
 
         let mut col_splits = vec![0usize];
         for j in 0..name_blocks.len().saturating_sub(1) {
-            if name_blocks[j + 1].left - name_blocks[j].left > x_gap_threshold {
+            if name_blocks[j + 1].x - name_blocks[j].x > x_gap_threshold {
                 col_splits.push(j + 1);
             }
         }
@@ -437,24 +437,21 @@ fn cluster_echo_panels(lines: &[OcrLine], img_width: f64) -> Vec<Vec<OcrLine>> {
             continue;
         }
 
-        // 计算每列的水平边界，将所有文本块（含声骸名、COST、数值、合鸣）分配至所属列
-        let col_lefts: Vec<f64> = valid_cols
-            .iter()
-            .map(|col| col.iter().map(|b| b.left).fold(f64::INFINITY, f64::min))
-            .collect();
+        // 先将属性名放入各自所属列，再按二维归一化距离（Y 优先、X 辅以 1/3 权重）分配其余文本块，
+        // 避免手持斜拍双声骸时垂直切线把数值错分到相邻列。
         let mut col_buckets: Vec<Vec<OcrLine>> = vec![Vec::new(); valid_cols.len()];
+        for (ci, col) in valid_cols.iter().enumerate() {
+            for nb in col {
+                col_buckets[ci].push(text_block_to_ocr_line(nb));
+            }
+        }
         for block in &region {
-            let assigned = assign_block_to_column(block, &col_lefts);
-            col_buckets[assigned].push(OcrLine {
-                text: block.text.clone(),
-                bbox: [
-                    block.left,
-                    block.y - block.height * 0.5,
-                    block.right,
-                    block.y + block.height * 0.5,
-                ],
-                confidence: Some(block.confidence),
-            });
+            if block.is_stat_name {
+                continue;
+            }
+            if let Some(assigned) = assign_block_to_nearest_column(block, &valid_cols) {
+                col_buckets[assigned].push(text_block_to_ocr_line(block));
+            }
         }
         for bucket in col_buckets {
             if bucket.len() >= 6 {
@@ -470,19 +467,30 @@ fn cluster_echo_panels(lines: &[OcrLine], img_width: f64) -> Vec<Vec<OcrLine>> {
     }
 }
 
-fn assign_block_to_column(block: &TextBlock, col_lefts: &[f64]) -> usize {
-    // 每一列的管辖范围从略微偏左（容忍图标/装饰）延伸至下一列属性名左侧
-    for idx in (0..col_lefts.len()).rev() {
-        let boundary = if idx == 0 {
-            f64::NEG_INFINITY
-        } else {
-            col_lefts[idx] - block.height.max(18.0) * 1.4
-        };
-        if block.left >= boundary {
-            return idx;
+fn text_block_to_ocr_line(b: &TextBlock) -> OcrLine {
+    OcrLine {
+        text: b.text.clone(),
+        bbox: [b.left, b.y - b.height * 0.5, b.right, b.y + b.height * 0.5],
+        confidence: Some(b.confidence),
+    }
+}
+
+fn assign_block_to_nearest_column(block: &TextBlock, valid_cols: &[Vec<&TextBlock>]) -> Option<usize> {
+    let mut best: Option<(f64, usize)> = None;
+    for (ci, col) in valid_cols.iter().enumerate() {
+        for nb in col {
+            let y_diff = (block.y - nb.y).abs();
+            let x_diff = block.x - nb.x;
+            if x_diff < -nb.height.max(20.0) * 2.0 {
+                continue;
+            }
+            let dist = y_diff.hypot(x_diff.abs() / 3.0);
+            if best.is_none_or(|(prev, _)| dist < prev) {
+                best = Some((dist, ci));
+            }
         }
     }
-    0
+    best.map(|(_, ci)| ci)
 }
 
 fn region_to_ocr_lines(region: &[TextBlock]) -> Vec<OcrLine> {
@@ -501,10 +509,10 @@ fn build_text_blocks(lines: &[OcrLine]) -> Vec<TextBlock> {
         .iter()
         .filter_map(|line| {
             let conf = line.confidence.unwrap_or(1.0);
-            if conf <= 0.65 {
+            if conf <= 0.45 {
                 return None;
             }
-            let cleaned = strip_leading_decorations(line.text.trim());
+            let cleaned = strip_ui_decorations(line.text.trim());
             if cleaned.is_empty() || is_ignored_noise(cleaned) {
                 return None;
             }
@@ -512,7 +520,7 @@ fn build_text_blocks(lines: &[OcrLine]) -> Vec<TextBlock> {
                 return None;
             }
             let normalized = normalize_stat_alias(cleaned);
-            let is_stat_name = fuzzy_match_stat(&normalized, 0.72).is_some()
+            let is_stat_name = fuzzy_match_stat(&normalized, 0.70).is_some()
                 || split_inline_prop(cleaned).is_some();
             Some(TextBlock {
                 text: cleaned.to_owned(),
@@ -614,18 +622,20 @@ fn parse_single_panel(
 
 fn detect_ocr_cost(lines: &[OcrLine]) -> Option<u8> {
     for line in lines {
-        if line.confidence.unwrap_or(1.0) <= 0.7 {
+        if line.confidence.unwrap_or(1.0) <= 0.50 {
             continue;
         }
         let upper = line.text.to_ascii_uppercase();
-        if let Some(pos) = upper.find("COST") {
-            let rest = upper[pos + 4..].trim_start_matches([' ', ':', '：', '.']);
-            if let Some(first) = rest.chars().next() {
-                match first {
-                    '1' => return Some(1),
-                    '3' => return Some(3),
-                    '4' => return Some(4),
-                    _ => {}
+        for tag in ["COST", "C0ST", "SOST"] {
+            if let Some(pos) = upper.find(tag) {
+                let rest = upper[pos + 4..].trim_start_matches([' ', ':', '：', '.']);
+                if let Some(first) = rest.chars().next() {
+                    match first {
+                        '1' => return Some(1),
+                        '3' => return Some(3),
+                        '4' => return Some(4),
+                        _ => {}
+                    }
                 }
             }
         }
@@ -656,7 +666,7 @@ fn detect_echo_and_sonata(
 
     for line in lines {
         let cy = (line.bbox[1] + line.bbox[3]) * 0.5;
-        let trimmed = strip_leading_decorations(line.text.trim());
+        let trimmed = strip_ui_decorations(line.text.trim());
         if trimmed.is_empty() {
             continue;
         }
@@ -747,10 +757,10 @@ fn extract_panel_props(lines: &[OcrLine]) -> Vec<RawPropPair> {
     let mut blocks: Vec<TextBlock> = Vec::new();
     for line in lines {
         let conf = line.confidence.unwrap_or(1.0);
-        if conf <= 0.65 {
+        if conf <= 0.45 {
             continue;
         }
-        let cleaned = strip_leading_decorations(line.text.trim());
+        let cleaned = strip_ui_decorations(line.text.trim());
         if cleaned.is_empty() || is_ignored_noise(cleaned) {
             continue;
         }
@@ -799,6 +809,32 @@ fn extract_panel_props(lines: &[OcrLine]) -> Vec<RawPropPair> {
 
     blocks.sort_by(|a, b| a.y.total_cmp(&b.y));
 
+    // 预合并被 OCR 拆成两段的等号数值（如 `"9.4"` 与 `"=10.5%"` 位于同一视觉行）。
+    let mut premerged: Vec<TextBlock> = Vec::with_capacity(blocks.len());
+    let mut skip_idx = vec![false; blocks.len()];
+    for i in 0..blocks.len() {
+        if skip_idx[i] {
+            continue;
+        }
+        if blocks[i].text.chars().all(|c| c.is_ascii_digit())
+            && i + 1 < blocks.len()
+            && !skip_idx[i + 1]
+            && (blocks[i].y - blocks[i + 1].y).abs() < blocks[i].height * 0.6
+            && let Some(rhs) = blocks[i + 1].text.strip_prefix('=')
+            && rhs.ends_with('%')
+        {
+            let mut merged = blocks[i].clone();
+            merged.text = normalize_ocr_value(rhs);
+            merged.right = merged.right.max(blocks[i + 1].right);
+            premerged.push(merged);
+            skip_idx[i] = true;
+            skip_idx[i + 1] = true;
+            continue;
+        }
+        premerged.push(blocks[i].clone());
+    }
+    let blocks = premerged;
+
     // 截断到“声骸技能 / 合鸣效果”之前，避免把技能描述中的百分比误当副词条
     let mut y_cutoff = f64::INFINITY;
     for b in &blocks {
@@ -833,53 +869,144 @@ fn extract_panel_props(lines: &[OcrLine]) -> Vec<RawPropPair> {
         }
     }
 
-    // 估算手机翻拍造成的微小水平倾角 slope = dy / dx（中位数稳健估计）
-    let slope = estimate_horizontal_tilt(&name_blocks, &value_blocks);
+    let pair_group = |group_names: &[&TextBlock],
+                      group_val_indices: &[usize],
+                      value_blocks: &[TextBlock],
+                      used: &mut [bool],
+                      pairs: &mut Vec<RawPropPair>| {
+        let group_vals: Vec<&TextBlock> = group_val_indices
+            .iter()
+            .map(|&idx| &value_blocks[idx])
+            .collect();
+        let slope = estimate_horizontal_tilt_refs(group_names, &group_vals);
+
+        for &nb in group_names {
+            let y_threshold = (nb.height * 1.65).max(20.0);
+            let mut candidates: Vec<(f64, f64, usize)> = Vec::new();
+            for &idx in group_val_indices {
+                if used[idx] {
+                    continue;
+                }
+                let vb = &value_blocks[idx];
+                let dx = vb.x - nb.x;
+                if dx < -nb.height * 1.5 {
+                    continue;
+                }
+                let expected_y = nb.y + slope * dx;
+                let dy = (vb.y - expected_y).abs();
+                if dy <= y_threshold {
+                    candidates.push((dy, dx.abs(), idx));
+                }
+            }
+            let mut chosen = if !candidates.is_empty() {
+                if prefer_right_value {
+                    candidates.sort_by(|a, b| value_blocks[b.2].x.total_cmp(&value_blocks[a.2].x));
+                } else {
+                    candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+                }
+                Some(candidates[0].2)
+            } else {
+                None
+            };
+
+            // 水平未命中时回退向下寻找同列数值（适配紧凑卡片上下排布）
+            if chosen.is_none() {
+                let mut down_cands: Vec<(f64, f64, usize)> = Vec::new();
+                for &idx in group_val_indices {
+                    if used[idx] {
+                        continue;
+                    }
+                    let vb = &value_blocks[idx];
+                    let dx = (nb.x - vb.x).abs();
+                    let dy = vb.y - nb.y;
+                    if dx <= nb.height * 1.5 && dy > 0.0 && dy <= nb.height * 3.0 {
+                        down_cands.push((dy, dx, idx));
+                    }
+                }
+                if !down_cands.is_empty() {
+                    down_cands.sort_by(|a, b| a.0.total_cmp(&b.0));
+                    chosen = Some(down_cands[0].2);
+                }
+            }
+
+            if let Some(idx) = chosen {
+                used[idx] = true;
+                pairs.push(RawPropPair {
+                    name: nb.text.clone(),
+                    value: value_blocks[idx].text.clone(),
+                    y: nb.y,
+                });
+            }
+        }
+    };
 
     let mut pairs = Vec::new();
     let mut used = vec![false; value_blocks.len()];
-    for nb in &name_blocks {
-        let y_threshold = (nb.height * 1.65).max(20.0);
-        let mut candidates: Vec<(f64, f64, usize)> = Vec::new();
-        for (idx, vb) in value_blocks.iter().enumerate() {
-            if used[idx] {
-                continue;
-            }
-            let dx = vb.x - nb.x;
-            if dx < -nb.height * 1.2 {
-                continue;
-            }
-            let expected_y = nb.y + slope * dx;
-            let dy = (vb.y - expected_y).abs();
-            if dy <= y_threshold {
-                candidates.push((dy, dx.abs(), idx));
+
+    // 当面板内属性名在 X 方向存在明显断层（>= 200px）时，拆成左右两组各自配对，避免并排面板串行。
+    let mut split_x = None;
+    if name_blocks.len() >= 6 {
+        let mut xs: Vec<f64> = name_blocks.iter().map(|b| b.x).collect();
+        xs.sort_by(f64::total_cmp);
+        let mut max_gap = 0.0;
+        for w in xs.windows(2) {
+            let gap = w[1] - w[0];
+            if gap > max_gap {
+                max_gap = gap;
+                if gap >= 200.0 {
+                    split_x = Some((w[0] + w[1]) * 0.5);
+                }
             }
         }
-        if !candidates.is_empty() {
-            if prefer_right_value {
-                candidates.sort_by(|a, b| value_blocks[b.2].x.total_cmp(&value_blocks[a.2].x));
-            } else {
-                candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
-            }
-            let chosen = candidates[0].2;
-            used[chosen] = true;
-            pairs.push(RawPropPair {
-                name: nb.text.clone(),
-                value: value_blocks[chosen].text.clone(),
-                y: nb.y,
-            });
+    }
+
+    if let Some(sx) = split_x {
+        let left_names: Vec<&TextBlock> = name_blocks.iter().filter(|b| b.x <= sx).collect();
+        let right_names: Vec<&TextBlock> = name_blocks.iter().filter(|b| b.x > sx).collect();
+        let left_vals: Vec<usize> = value_blocks
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.x <= sx)
+            .map(|(i, _)| i)
+            .collect();
+        let right_vals: Vec<usize> = value_blocks
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.x > sx)
+            .map(|(i, _)| i)
+            .collect();
+        pair_group(&left_names, &left_vals, &value_blocks, &mut used, &mut pairs);
+        pair_group(
+            &right_names,
+            &right_vals,
+            &value_blocks,
+            &mut used,
+            &mut pairs,
+        );
+        // 兜底：若仍有未配对属性名，在剩余全局数值中尝试补配
+        let unpaired: Vec<&TextBlock> = name_blocks
+            .iter()
+            .filter(|nb| !pairs.iter().any(|p| (p.y - nb.y).abs() < 1e-3 && p.name == nb.text))
+            .collect();
+        if !unpaired.is_empty() {
+            let rem_vals: Vec<usize> = (0..value_blocks.len()).filter(|&i| !used[i]).collect();
+            pair_group(&unpaired, &rem_vals, &value_blocks, &mut used, &mut pairs);
         }
+    } else {
+        let all_names: Vec<&TextBlock> = name_blocks.iter().collect();
+        let all_vals: Vec<usize> = (0..value_blocks.len()).collect();
+        pair_group(&all_names, &all_vals, &value_blocks, &mut used, &mut pairs);
     }
 
     pairs.sort_by(|a, b| a.y.total_cmp(&b.y));
     pairs
 }
 
-fn estimate_horizontal_tilt(name_blocks: &[TextBlock], value_blocks: &[TextBlock]) -> f64 {
+fn estimate_horizontal_tilt_refs(name_blocks: &[&TextBlock], value_blocks: &[&TextBlock]) -> f64 {
     let mut slopes = Vec::new();
-    for nb in name_blocks {
+    for &nb in name_blocks {
         let mut best: Option<(f64, f64)> = None;
-        for vb in value_blocks {
+        for &vb in value_blocks {
             let dx = vb.x - nb.x;
             if dx <= nb.height * 2.0 {
                 continue;
@@ -1102,11 +1229,16 @@ fn snap_to_pool(ocr_value: &str, pool: &[&str]) -> Option<(String, f64)> {
 
 // ──────────────────────────── 文本清洗与模糊匹配 ────────────────────────────
 
-fn strip_leading_decorations(text: &str) -> &str {
+const UI_DECORATION_CHARS: &[char] = &[
+    '·', '•', '・', '*', '-', '+', '＋', '>', '»', ' ', '\t', '★', '☆', '◆', '◇', '※', '♥', '❤',
+    '×', '✕', '✖', '©', '®', '①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '／', '/', '「',
+    '」', '【', '】', '(', ')', '（', '）', '.', '。', ':', '：',
+];
+
+fn strip_ui_decorations(text: &str) -> &str {
     text.trim()
-        .trim_start_matches([
-            '·', '•', '*', '-', '+', '>', '»', ' ', '\t', '★', '☆', '◆', '◇',
-        ])
+        .trim_start_matches(UI_DECORATION_CHARS)
+        .trim_end_matches(UI_DECORATION_CHARS)
         .trim()
 }
 
@@ -1117,43 +1249,97 @@ fn is_ignored_noise(text: &str) -> bool {
     )
 }
 
+/// 将鸣潮繁简字体与常见 OCR 易混字统一规整，确保词条模糊匹配命中率。
 fn normalize_stat_alias(text: &str) -> String {
-    let trimmed = text.trim();
+    let simplified: String = strip_ui_decorations(text)
+        .chars()
+        .map(|c| match c {
+            '擊' => '击',
+            '傷' => '伤',
+            '禦' => '御',
+            '鳴' => '鸣',
+            '療' => '疗',
+            '氣' => '气',
+            '動' => '动',
+            '熱' => '热',
+            '導' => '导',
+            '電' => '电',
+            '滅' => '灭',
+            '無' => '无',
+            '術' => '术',
+            '帶' => '带',
+            _ => c,
+        })
+        .collect();
+    let fixed = simplified
+        .replace("政击", "攻击")
+        .replace("玫击", "攻击")
+        .replace("斑击", "攻击")
+        .replace("攻声", "攻击")
+        .replace("普政", "普攻")
+        .replace("黎击", "暴击")
+        .replace("景击", "暴击")
+        .replace("暴声", "暴击")
+        .replace("防脚", "防御")
+        .replace("防卸", "防御")
+        .replace("共购效带", "共鸣效率")
+        .replace("共鸭效", "共鸣效率")
+        .replace("共的解放", "共鸣解放")
+        .replace("共鹏技能", "共鸣技能");
+    let trimmed = fixed.trim();
     match trimmed {
-        "暴击率" | "暴擊" | "暴擊率" => "暴击".into(),
-        "暴擊傷害" | "爆伤" | "暴伤" => "暴击伤害".into(),
-        "攻擊" | "攻击力" => "攻击".into(),
+        "暴击率" => "暴击".into(),
+        "爆伤" | "暴伤" => "暴击伤害".into(),
+        "攻击力" => "攻击".into(),
         "生命值" => "生命".into(),
-        "防禦" | "防御力" => "防御".into(),
-        "共鳴效率" => "共鸣效率".into(),
-        "治疗加成" | "治療效果加成" => "治疗效果加成".into(),
-        "普攻加成" | "普攻伤害" | "普攻傷害加成" => "普攻伤害加成".into(),
-        "重击加成" | "重击伤害" | "重擊傷害加成" => "重击伤害加成".into(),
-        "共鸣技能伤害" | "共鸣技能加成" | "共鳴技能傷害加成" => {
+        "防御力" => "防御".into(),
+        "治疗加成" => "治疗效果加成".into(),
+        "普攻加成" | "普攻伤害" => "普攻伤害加成".into(),
+        "重击加成" | "重击伤害" => "重击伤害加成".into(),
+        "共鸣技能伤害" | "共鸣技能加成" | "鸣技能伤害加成" | "鸣技能伤害" => {
             "共鸣技能伤害加成".into()
         }
-        "共鸣解放伤害" | "共鸣解放加成" | "共鳴解放傷害加成" => {
-            "共鸣解放伤害加成".into()
-        }
-        "气动伤害" | "氣動傷害加成" => "气动伤害加成".into(),
-        "冷凝伤害" | "冷凝傷害加成" => "冷凝伤害加成".into(),
-        "热熔伤害" | "熱熔傷害加成" => "热熔伤害加成".into(),
-        "导电伤害" | "導電傷害加成" => "导电伤害加成".into(),
-        "衍射伤害" | "衍射傷害加成" => "衍射伤害加成".into(),
-        "湮灭伤害" | "湮滅傷害加成" => "湮灭伤害加成".into(),
+        "共鸣解放伤害" | "共鸣解放加成" => "共鸣解放伤害加成".into(),
+        "气动伤害" => "气动伤害加成".into(),
+        "冷凝伤害" => "冷凝伤害加成".into(),
+        "热熔伤害" => "热熔伤害加成".into(),
+        "导电伤害" => "导电伤害加成".into(),
+        "衍射伤害" => "衍射伤害加成".into(),
+        "湮灭伤害" => "湮灭伤害加成".into(),
         other => other.to_owned(),
     }
 }
 
 fn normalize_ocr_value(text: &str) -> String {
-    let t = text.trim().replace('％', "%");
+    let mut t = text.trim().replace('％', "%");
     if let Some((_, right)) = t.rsplit_once('=') {
-        let r = right.trim();
-        if is_numeric_token(r) {
-            return r.to_owned();
+        let r = clean_numeric_candidate(right);
+        if is_numeric_token(&r) {
+            return r;
         }
     }
+    let cleaned = clean_numeric_candidate(&t);
+    if is_numeric_token(&cleaned) {
+        return cleaned;
+    }
+    t = t.trim().to_owned();
     t
+}
+
+/// 剥离游戏界面中紧贴在数值前后的噪点字符（如 `*2280`、`7.9%新`、`8.6%L`、`21.0%M`、`18.6%-`、`40新`、`10.5 %`）。
+fn clean_numeric_candidate(raw: &str) -> String {
+    let trimmed = raw
+        .trim()
+        .trim_start_matches(['*', '+', '＋', '·', '•', ' '])
+        .trim_end_matches([' ', '-', '」', ']', ')', '）', '新', 'L', 'M', 'l', 'm'])
+        .trim();
+    // 把数字与 `%` 之间的多余空格去掉，并将小数逗号规整为小数点
+    let compact: String = trimmed.chars().filter(|c| !c.is_whitespace()).collect();
+    if let Some(pct_pos) = compact.find('%') {
+        let head = compact[..pct_pos].replace(',', ".");
+        return format!("{head}%");
+    }
+    compact.replace(',', ".")
 }
 
 fn split_inline_prop(text: &str) -> Option<(String, String)> {
@@ -1162,9 +1348,7 @@ fn split_inline_prop(text: &str) -> Option<(String, String)> {
     if value_start == 0 {
         return None;
     }
-    let raw_name = t[..value_start]
-        .trim()
-        .trim_end_matches([':', '：', '+', ' ']);
+    let raw_name = strip_ui_decorations(&t[..value_start]);
     let raw_val = normalize_ocr_value(&t[value_start..]);
     if !is_numeric_token(&raw_val) {
         return None;
@@ -1200,7 +1384,46 @@ fn fuzzy_match_stat(text: &str, cutoff: f64) -> Option<&'static str> {
             best = Some((candidate, sim));
         }
     }
-    best.map(|(name, _)| name)
+    if let Some((name, _)) = best {
+        return Some(name);
+    }
+
+    // 鸣潮词条行左侧带有属性小图标，OCR 常把图标误识为 1 个前导字符粘在词条名前
+    // （如 `K政击`、`父攻击`、`火政击`、`Q生命`、`焱暴击`、`器暴击伤害`、`收导电伤害加成`）。
+    // 剥离 1 个前导字符后再严格校验：2 字词条要求精确命中且排除常见中文修饰前缀，长词条要求高相似度。
+    let mut chars = cleaned.chars();
+    let Some(first) = chars.next() else {
+        return None;
+    };
+    let tail = normalize_stat_alias(chars.as_str());
+    if tail.is_empty() {
+        return None;
+    }
+    const REAL_CN_MODIFIER_PREFIXES: &[char] = &[
+        '总', '全', '每', '对', '的', '使', '该', '为', '加', '减', '无', '非', '提', '降', '双',
+    ];
+    for &candidate in ALL_STAT_NAMES {
+        if tail == candidate {
+            if candidate.chars().count() <= 2 && REAL_CN_MODIFIER_PREFIXES.contains(&first) {
+                continue;
+            }
+            return Some(candidate);
+        }
+    }
+    if tail.chars().count() >= 4 {
+        let mut suffix_best: Option<(&'static str, f64)> = None;
+        for &candidate in ALL_STAT_NAMES {
+            if candidate.chars().count() < 4 {
+                continue;
+            }
+            let sim = normalized_similarity(&tail, candidate);
+            if sim >= 0.80 && suffix_best.is_none_or(|(_, prev)| sim > prev) {
+                suffix_best = Some((candidate, sim));
+            }
+        }
+        return suffix_best.map(|(name, _)| name);
+    }
+    None
 }
 
 fn normalized_similarity(a: &str, b: &str) -> f64 {
@@ -1417,5 +1640,54 @@ mod tests {
         assert_eq!(echo.sub_props[2].attribute_value, "8.7%");
         assert_eq!(echo.sub_props[3].attribute_value, "7.1%");
         assert_eq!(echo.sub_props[4].attribute_value, "8.6%");
+    }
+
+    #[test]
+    fn parses_real_world_icon_prefix_typos_traditional_and_number_badges() {
+        // 复现真实截图常见噪声：图标粘连前导字（K政击/ズ攻击/收導電傷害加成/×攻擊/Q生命/※政击）、
+        // 繁体字、以及重构界面尾部徽标（7.9%新、21.0%M、18.6%-、*2280）。
+        let lines = vec![
+            line("解形煞", 40.0, 20.0, 120.0, 30.0),
+            line("COST3", 40.0, 62.0, 100.0, 24.0),
+            line("收導電傷害加成", 45.0, 118.0, 180.0, 26.0),
+            line("30.0%", 360.0, 118.0, 90.0, 26.0),
+            line("×攻擊", 45.0, 160.0, 90.0, 26.0),
+            line("100", 385.0, 160.0, 60.0, 26.0),
+            line("K政击", 45.0, 202.0, 90.0, 26.0),
+            line("8.6%L", 360.0, 202.0, 90.0, 26.0),
+            line("＋暴擊", 45.0, 244.0, 90.0, 26.0),
+            line("8.7%", 360.0, 244.0, 80.0, 26.0),
+            line("器暴击伤害", 45.0, 286.0, 140.0, 26.0),
+            line("21.0%M", 355.0, 286.0, 100.0, 26.0),
+            line("♥生命", 45.0, 328.0, 90.0, 26.0),
+            line("7.9%新", 360.0, 328.0, 95.0, 26.0),
+            line("图防御", 45.0, 370.0, 90.0, 26.0),
+            line("40新", 385.0, 370.0, 65.0, 26.0),
+        ];
+        let doc = OcrDocument {
+            width: 500,
+            height: 440,
+            lines,
+        };
+        let parsed = parse_echo_document(&doc, None, None);
+        assert_eq!(parsed.len(), 1);
+        let echo = &parsed[0];
+        assert_eq!(echo.cost, 3);
+        assert_eq!(echo.main_props.len(), 2);
+        assert_eq!(echo.main_props[0].attribute_name, "导电伤害加成");
+        assert_eq!(echo.main_props[0].attribute_value, "30%");
+        assert_eq!(echo.main_props[1].attribute_name, "攻击");
+        assert_eq!(echo.main_props[1].attribute_value, "100");
+        assert_eq!(echo.sub_props.len(), 5);
+        assert_eq!(echo.sub_props[0].attribute_name, "攻击");
+        assert_eq!(echo.sub_props[0].attribute_value, "8.6%");
+        assert_eq!(echo.sub_props[1].attribute_name, "暴击");
+        assert_eq!(echo.sub_props[1].attribute_value, "8.7%");
+        assert_eq!(echo.sub_props[2].attribute_name, "暴击伤害");
+        assert_eq!(echo.sub_props[2].attribute_value, "21%");
+        assert_eq!(echo.sub_props[3].attribute_name, "生命");
+        assert_eq!(echo.sub_props[3].attribute_value, "7.9%");
+        assert_eq!(echo.sub_props[4].attribute_name, "防御");
+        assert_eq!(echo.sub_props[4].attribute_value, "40");
     }
 }

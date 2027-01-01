@@ -49,7 +49,7 @@ pub(crate) fn render_character_panel_v2_with_fonts(
     let section_header_h = 60.0;
 
     let header_top = 38.0;
-    let hero_y = 194.0;
+    let hero_y = 208.0; // 与顶部玩家胶囊（底边 170）拉开 38px 呼吸间距，与顶边距对齐并避开胶囊下投影
     let hero_h = 880.0; // 标准 9:16 立绘（495 × 880）
 
     let echo_section_y = hero_y + hero_h + 36.0;

@@ -214,7 +214,7 @@ impl CommandHandler for PublicReportHandler {
                 event.command_prefix(),
             )
             .unwrap_or_else(|| {
-                tracing::warn!("公开内容查询未完成");
+                tracing::warn!(%error, "公开内容查询未完成");
                 "公开内容暂不可用，请稍后重试。".into()
             });
             let bot = bot.clone();

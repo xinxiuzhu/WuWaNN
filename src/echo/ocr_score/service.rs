@@ -240,21 +240,35 @@ impl EchoOcrScoreService {
         let mut parsed_echoes: Vec<ParsedEchoScreenshot> = Vec::new();
 
         for img_bytes in raw_images.iter().take(4) {
-            let slices = self
+            let (slices, is_wide_split) = self
                 .tasks
                 .render("echo-ocr-preprocess", {
                     let bytes = img_bytes.clone();
                     move || Ok(preprocess_image(&bytes))
                 })
                 .await?;
-            for slice in slices {
-                let (doc, _provider_label) = self.recognize_with_fallback(&slice).await?;
-                let mut found = parse_echo_document(&doc, cost_hint, Some(&catalog));
-                if !found.is_empty() {
-                    parsed_echoes.append(&mut found);
+            let mut image_echoes = Vec::new();
+            for (idx, slice) in slices.iter().enumerate() {
+                // 极宽截图前两段为左右切分，第三段为整图兜底；前两段已识别到声骸则跳过整图兜底。
+                if is_wide_split && idx >= 2 && !image_echoes.is_empty() {
                     break;
                 }
+                let (doc, provider_label) = self.recognize_with_fallback(slice).await?;
+                let mut found = parse_echo_document(&doc, cost_hint, Some(&catalog));
+                tracing::info!(
+                    provider = %provider_label,
+                    ocr_lines = doc.lines.len(),
+                    parsed_echoes = found.len(),
+                    "声骸截图 OCR 解析完成"
+                );
+                if !found.is_empty() {
+                    image_echoes.append(&mut found);
+                    if !is_wide_split {
+                        break;
+                    }
+                }
             }
+            parsed_echoes.append(&mut image_echoes);
         }
 
         user_ensure!(
@@ -525,25 +539,58 @@ fn provider_display_name(provider: OcrProvider) -> &'static str {
     }
 }
 
-/// 预处理截图：中低分辨率 (<800px) 执行 2 倍放大提升细小数字识别率；极宽横屏按左右切分补救。
-fn preprocess_image(image_bytes: &[u8]) -> Vec<Vec<u8>> {
-    let Ok(decoded) = image::load_from_memory(image_bytes) else {
-        return vec![image_bytes.to_vec()];
+/// 预处理截图：中低分辨率 (<800px) 执行 2 倍放大，四周补充 5px 黑边防边缘字截断；极宽横屏按左右两段切分并附整图兜底。
+fn preprocess_image(image_bytes: &[u8]) -> (Vec<Vec<u8>>, bool) {
+    let Ok(mut img) = image::load_from_memory(image_bytes) else {
+        return (vec![image_bytes.to_vec()], false);
     };
-    let (w, h) = (decoded.width(), decoded.height());
+    let (mut w, mut h) = (img.width(), img.height());
     if w == 0 || h == 0 {
-        return vec![image_bytes.to_vec()];
+        return (vec![image_bytes.to_vec()], false);
     }
-    let upscaled = if w < 800 && w * 2 <= 3800 && h * 2 <= 3800 {
-        decoded.resize(w * 2, h * 2, image::imageops::FilterType::Lanczos3)
-    } else {
-        return vec![image_bytes.to_vec()];
+    if w < 800 && w * 2 <= 3800 && h * 2 <= 3800 {
+        img = img.resize(w * 2, h * 2, image::imageops::FilterType::Lanczos3);
+        w = img.width();
+        h = img.height();
+    }
+
+    let pad_and_encode = |src: &image::DynamicImage| -> Option<Vec<u8>> {
+        let pad = 5u32;
+        let rgb = src.to_rgb8();
+        let mut padded = image::RgbImage::from_pixel(
+            rgb.width() + pad * 2,
+            rgb.height() + pad * 2,
+            image::Rgb([0, 0, 0]),
+        );
+        image::imageops::overlay(&mut padded, &rgb, i64::from(pad), i64::from(pad));
+        let mut out = Cursor::new(Vec::new());
+        padded.write_to(&mut out, image::ImageFormat::Png).ok()?;
+        Some(out.into_inner())
     };
-    let mut out = Cursor::new(Vec::new());
-    if upscaled.write_to(&mut out, image::ImageFormat::Png).is_ok() {
-        vec![out.into_inner()]
+
+    if w > h.saturating_mul(3) {
+        let strip_w = w / 2;
+        let left = img.crop_imm(0, 0, strip_w, h);
+        let right = img.crop_imm(strip_w, 0, w - strip_w, h);
+        let mut slices = Vec::with_capacity(3);
+        if let Some(bytes) = pad_and_encode(&left) {
+            slices.push(bytes);
+        }
+        if let Some(bytes) = pad_and_encode(&right) {
+            slices.push(bytes);
+        }
+        if let Some(bytes) = pad_and_encode(&img) {
+            slices.push(bytes);
+        }
+        if !slices.is_empty() {
+            return (slices, true);
+        }
+    }
+
+    if let Some(bytes) = pad_and_encode(&img) {
+        (vec![bytes], false)
     } else {
-        vec![image_bytes.to_vec()]
+        (vec![image_bytes.to_vec()], false)
     }
 }
 
