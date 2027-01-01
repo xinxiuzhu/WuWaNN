@@ -85,7 +85,7 @@ pub(crate) fn render_character_panel_v2_with_fonts(
     paint_portrait_ambient_bleed(&mut canvas, data.portrait.as_ref());
 
     // 1. 顶栏：液态玻璃玩家胶囊 + 实时刷新状态徽章 + 暖白鸣潮标志。
-    let _ = draw_player_capsule_header_on_warm_backdrop(
+    let header = draw_player_capsule_header_on_warm_backdrop(
         &mut canvas,
         fonts,
         &palette,
@@ -95,9 +95,8 @@ pub(crate) fn render_character_panel_v2_with_fonts(
         CONTENT_W,
     );
     if let Some(badge) = &data.freshness_badge {
-        let has_levels = data.player.union_level.is_some() || data.player.world_level.is_some();
-        if has_levels {
-            // 存在联觉/世界等级时，状态胶囊紧凑内嵌在玩家胶囊 UID 右侧、等级分隔线左侧，既完整保留等级又不丢刷新提示。
+        if let Some(div_x) = header.levels_div_x {
+            // 存在联觉/世界等级时，状态胶囊紧跟在实测 UID 右侧、等级分隔线左侧，绝不与 UID 重叠。
             let (ink, bg, border) = if badge.freshly_refreshed {
                 (
                     Color::rgb(112, 240, 178),
@@ -111,28 +110,32 @@ pub(crate) fn render_character_panel_v2_with_fonts(
                     Color::rgba(255, 255, 255, 48),
                 )
             };
-            let label_w: f32 = badge
-                .label
-                .chars()
-                .map(|c| if c.is_ascii() || c == '·' { 8.8 } else { 15.5 })
-                .sum();
-            let pill_w = (label_w + 34.0).clamp(132.0, 198.0);
-            let pill_h = 28.0;
-            let pill_right = MARGIN_X + 502.0;
-            let pill_cy = header_top + 96.0;
-            let pill_rect = Rect::new(pill_right - pill_w, pill_cy - pill_h / 2.0, pill_w, pill_h);
-            canvas.fill_rounded_rect(pill_rect, Radius::uniform(14.0), bg);
-            canvas.stroke_rounded_rect(pill_rect, Radius::uniform(14.0), Stroke::new(1.0, border));
-            canvas.fill_circle(pill_rect.x + 13.0, pill_cy, 3.6, ink);
-            canvas.draw_text_fast(
-                fonts,
-                &badge.label,
-                pill_rect.x + 23.0,
-                pill_cy,
-                &TextStyle::new(15.5, ink)
-                    .weight(FontWeight::SemiBold)
-                    .anchor(TextAnchor::LeftCenter),
-            );
+            let label_style = TextStyle::new(15.0, ink)
+                .weight(FontWeight::SemiBold)
+                .anchor(TextAnchor::LeftCenter);
+            let pill_x = header.uid_right + 16.0;
+            let max_w = div_x - 16.0 - pill_x;
+            if let Some((fitted_label, pill_w)) =
+                fit_freshness_badge_label(fonts, &badge.label, badge.freshly_refreshed, &label_style, max_w)
+            {
+                let pill_h = 28.0;
+                let pill_cy = header.uid_center_y;
+                let pill_rect = Rect::new(pill_x, pill_cy - pill_h / 2.0, pill_w, pill_h);
+                canvas.fill_rounded_rect(pill_rect, Radius::uniform(14.0), bg);
+                canvas.stroke_rounded_rect(
+                    pill_rect,
+                    Radius::uniform(14.0),
+                    Stroke::new(1.0, border),
+                );
+                canvas.fill_circle(pill_rect.x + 12.0, pill_cy, 3.4, ink);
+                canvas.draw_text_fast(
+                    fonts,
+                    &fitted_label,
+                    pill_rect.x + 21.0,
+                    pill_cy,
+                    &label_style,
+                );
+            }
         } else {
             let (ink, bg, border) = if badge.freshly_refreshed {
                 (
@@ -147,18 +150,11 @@ pub(crate) fn render_character_panel_v2_with_fonts(
                     Color::rgba(255, 255, 255, 66),
                 )
             };
-            let label_w: f32 = badge
-                .label
-                .chars()
-                .map(|c| {
-                    if c.is_ascii() || c == '·' {
-                        10.5
-                    } else {
-                        19.0
-                    }
-                })
-                .sum();
-            let pill_w = (label_w + 46.0).clamp(176.0, 272.0);
+            let label_style = TextStyle::new(18.5, ink)
+                .weight(FontWeight::SemiBold)
+                .anchor(TextAnchor::LeftCenter);
+            let label_w = fonts.measure_fast(&badge.label, &label_style).width;
+            let pill_w = (label_w + 46.0).clamp(148.0, 290.0);
             let pill_h = 38.0;
             let pill_right = MARGIN_X + CONTENT_W - 210.0;
             let pill_cy = header_top + 66.0;
@@ -171,9 +167,7 @@ pub(crate) fn render_character_panel_v2_with_fonts(
                 &badge.label,
                 pill_rect.x + 31.0,
                 pill_cy,
-                &TextStyle::new(18.5, ink)
-                    .weight(FontWeight::SemiBold)
-                    .anchor(TextAnchor::LeftCenter),
+                &label_style,
             );
         }
     }
@@ -223,6 +217,41 @@ pub(crate) fn render_character_panel_v2_with_fonts(
     draw_nuono_footer_on_warm_backdrop(&mut canvas, MARGIN_X, footer_y, CONTENT_W);
 
     Ok(canvas)
+}
+
+/// 在可用宽度内为顶栏状态胶囊选择不溢出的展示文案，并按真实字宽返回胶囊总宽。
+fn fit_freshness_badge_label(
+    fonts: &FontBook,
+    raw_label: &str,
+    freshly_refreshed: bool,
+    style: &TextStyle,
+    max_w: f32,
+) -> Option<(String, f32)> {
+    const PILL_CHROME_W: f32 = 34.0;
+    if max_w < 60.0 {
+        return None;
+    }
+
+    let mut candidates = Vec::with_capacity(3);
+    candidates.push(raw_label.to_owned());
+    if let Some((prefix, rest)) = raw_label.split_once('·')
+        && let Some((_, time_part)) = rest.trim().split_once(' ')
+    {
+        candidates.push(format!("{} · {}", prefix.trim(), time_part.trim()));
+    }
+    candidates.push(if freshly_refreshed {
+        "已刷新".to_owned()
+    } else {
+        "已缓存".to_owned()
+    });
+
+    for text in candidates {
+        let pill_w = fonts.measure_fast(&text, style).width + PILL_CHROME_W;
+        if pill_w <= max_w {
+            return Some((text, pill_w));
+        }
+    }
+    None
 }
 
 /// 绘制首屏左 9:16 立绘 + 右属性/武器双栏。

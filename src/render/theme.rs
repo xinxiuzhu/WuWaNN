@@ -1613,6 +1613,15 @@ pub(crate) fn player_capsule_header_height(content_width: f32) -> f32 {
     }
 }
 
+/// 顶栏玩家胶囊绘制完成后的关键布局锚点，供调用方紧邻放置状态徽章而不重叠。
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct PlayerCapsuleHeaderLayout {
+    pub bottom_y: f32,
+    pub uid_right: f32,
+    pub uid_center_y: f32,
+    pub levels_div_x: Option<f32>,
+}
+
 /// 绘制顶栏（含下方香槟金居中菱形分割线）。
 pub(crate) fn draw_player_capsule_header(
     canvas: &mut Canvas,
@@ -1634,6 +1643,7 @@ pub(crate) fn draw_player_capsule_header(
         true,
         BackdropChrome::Light,
     )
+    .bottom_y
 }
 
 /// 绘制深空暗底上的顶栏（左侧仍为纯白圆角胶囊，右侧「鸣潮」标志与分割线改用亮白星辉配色）。
@@ -1657,6 +1667,7 @@ pub(crate) fn draw_player_capsule_header_on_dark(
         true,
         BackdropChrome::StarlightDark,
     )
+    .bottom_y
 }
 
 /// 绘制顶栏（不附带底部裸分割线，供紧接自带分节标题线的卡片使用，避免双线重叠）。
@@ -1680,6 +1691,7 @@ pub(crate) fn draw_player_capsule_header_without_divider(
         false,
         BackdropChrome::Light,
     )
+    .bottom_y
 }
 
 /// 绘制暖金彩色/深色纹样底图上的顶栏（胶囊跟随色板底面，右侧「鸣潮」标志与分割线采用象牙暖白与香槟金）。
@@ -1691,7 +1703,7 @@ pub(crate) fn draw_player_capsule_header_on_warm_backdrop(
     margin_x: f32,
     top_y: f32,
     content_width: f32,
-) -> f32 {
+) -> PlayerCapsuleHeaderLayout {
     draw_player_capsule_header_impl(
         canvas,
         fonts,
@@ -1723,16 +1735,17 @@ fn draw_player_capsule_header_impl(
     content_width: f32,
     draw_divider: bool,
     chrome: BackdropChrome,
-) -> f32 {
+) -> PlayerCapsuleHeaderLayout {
     let has_levels = info.union_level.is_some() || info.world_level.is_some();
     let compact = content_width < 1140.0;
+    let is_dark_narrow_panel = palette.is_dark() && content_width <= 1160.0;
     let capsule_h = if compact { 104.0 } else { 132.0 };
     let capsule_w = if has_levels {
         if compact {
             (content_width - 184.0).clamp(720.0, 848.0)
-        } else if palette.is_dark() && content_width <= 1160.0 {
-            // 1200px 宽面板上为右侧「鸣潮」标志留出宽裕呼吸间距，避免玻璃胶囊阴影与标志相撞
-            882.0
+        } else if is_dark_narrow_panel {
+            // 1200px 宽暗透玻璃面板兼顾左侧 UID+状态胶囊空间与右侧「鸣潮」标志呼吸间距
+            908.0
         } else {
             928.0
         }
@@ -1742,6 +1755,27 @@ fn draw_player_capsule_header_impl(
         580.0
     };
     let capsule_rect = Rect::new(margin_x, top_y, capsule_w, capsule_h);
+    let levels_layout = has_levels.then(|| {
+        let col_span = if compact {
+            154.0
+        } else if is_dark_narrow_panel {
+            148.0
+        } else if capsule_w < 900.0 {
+            174.0
+        } else {
+            190.0
+        };
+        let div_x = if compact {
+            capsule_rect.x + capsule_w - 308.0
+        } else if is_dark_narrow_panel {
+            capsule_rect.x + capsule_w - col_span * 2.0 - 22.0
+        } else if capsule_w < 900.0 {
+            capsule_rect.x + capsule_w - col_span * 2.0 - 16.0
+        } else {
+            capsule_rect.x + 544.0
+        };
+        (col_span, div_x)
+    });
 
     let capsule_shadow = match chrome {
         BackdropChrome::Light => Color::rgba(20, 24, 30, 14),
@@ -1829,11 +1863,13 @@ fn draw_player_capsule_header_impl(
 
     // 昵称、可选国际服区服标签与 UID。
     let text_x = avatar_x + avatar_d as f32 + if compact { 20.0 } else { 26.0 };
-    let name_max_w = if has_levels {
+    let has_region_badge = info.region_badge.as_deref().is_some_and(|s| !s.is_empty());
+    let name_max_w = if let Some((_, div_x)) = levels_layout {
         if compact {
             (capsule_w - 436.0).max(190.0)
         } else {
-            330.0
+            let region_extra = if has_region_badge { 80.0 } else { 0.0 };
+            (div_x - text_x - 24.0 - region_extra).max(260.0)
         }
     } else {
         400.0
@@ -1882,33 +1918,22 @@ fn draw_player_capsule_header_impl(
         );
     }
 
-    draw_text_with(
+    let uid_top = capsule_rect.y + if compact { 63.0 } else { 82.0 };
+    let uid_metrics = draw_text_with(
         canvas,
         fonts,
         &format!("UID  {}", info.uid),
         text_x,
-        capsule_rect.y + if compact { 63.0 } else { 82.0 },
+        uid_top,
         &TextStyle::new(if compact { 21.0 } else { 26.0 }, palette.text_muted)
             .family(NUM_FONT_FAMILY)
             .weight(FontWeight::Medium),
     );
+    let uid_right = text_x + uid_metrics.width;
+    let uid_center_y = uid_top + uid_metrics.height * 0.5;
 
     // 胶囊右侧并排显示联觉等级与世界等级。
-    if has_levels {
-        let col_span = if compact {
-            154.0
-        } else if capsule_w < 900.0 {
-            174.0
-        } else {
-            190.0
-        };
-        let div_x = if compact {
-            capsule_rect.x + capsule_w - 308.0
-        } else if capsule_w < 900.0 {
-            capsule_rect.x + capsule_w - col_span * 2.0 - 16.0
-        } else {
-            capsule_rect.x + 544.0
-        };
+    if let Some((col_span, div_x)) = levels_layout {
         let label_size = if compact { 17.5 } else { 21.0 };
         let lv_font_size = if compact { 34.0 } else { 42.0 };
         let label_y = capsule_rect.y + if compact { 18.0 } else { 24.0 };
@@ -1985,7 +2010,7 @@ fn draw_player_capsule_header_impl(
     let right_edge = margin_x + content_width;
     let (logo_w, logo_h) = if compact {
         (156, 86)
-    } else if capsule_w < 900.0 {
+    } else if is_dark_narrow_panel || capsule_w < 900.0 {
         (186, 102)
     } else {
         (196, 108)
@@ -2001,34 +2026,43 @@ fn draw_player_capsule_header_impl(
         canvas.paste(&tinted, lx, ly);
     }
 
-    if !draw_divider {
-        return top_y + capsule_h;
-    }
+    let bottom_y = if !draw_divider {
+        top_y + capsule_h
+    } else {
+        // 顶栏下方细金/星辉分割线 + 中心菱形（上下等距，确保菱形居中悬浮在胶囊与状态条正中）。
+        let half_gap = if compact { 24.0 } else { 26.0 };
+        let line_y = top_y + capsule_h + half_gap;
+        let mid_x = margin_x + content_width / 2.0;
+        let (line_col, diamond_col) = match chrome {
+            BackdropChrome::Light => (Color::rgba(184, 146, 82, 82), palette.gold),
+            BackdropChrome::StarlightDark => {
+                (Color::rgba(218, 204, 255, 118), Color::from_hex(0xE8D6FF))
+            }
+            BackdropChrome::WarmDark => {
+                (Color::rgba(242, 206, 134, 142), Color::from_hex(0xF5D48A))
+            }
+        };
+        canvas.stroke_line(
+            Point::new(margin_x, line_y),
+            Point::new(mid_x - 20.0, line_y),
+            Stroke::new(1.2, line_col),
+        );
+        canvas.stroke_line(
+            Point::new(mid_x + 20.0, line_y),
+            Point::new(right_edge, line_y),
+            Stroke::new(1.2, line_col),
+        );
+        draw_diamond(canvas, mid_x, line_y, 5.0, diamond_col);
 
-    // 顶栏下方细金/星辉分割线 + 中心菱形（上下等距，确保菱形居中悬浮在胶囊与状态条正中）。
-    let half_gap = if compact { 24.0 } else { 26.0 };
-    let line_y = top_y + capsule_h + half_gap;
-    let mid_x = margin_x + content_width / 2.0;
-    let (line_col, diamond_col) = match chrome {
-        BackdropChrome::Light => (Color::rgba(184, 146, 82, 82), palette.gold),
-        BackdropChrome::StarlightDark => {
-            (Color::rgba(218, 204, 255, 118), Color::from_hex(0xE8D6FF))
-        }
-        BackdropChrome::WarmDark => (Color::rgba(242, 206, 134, 142), Color::from_hex(0xF5D48A)),
+        line_y + half_gap
     };
-    canvas.stroke_line(
-        Point::new(margin_x, line_y),
-        Point::new(mid_x - 20.0, line_y),
-        Stroke::new(1.2, line_col),
-    );
-    canvas.stroke_line(
-        Point::new(mid_x + 20.0, line_y),
-        Point::new(right_edge, line_y),
-        Stroke::new(1.2, line_col),
-    );
-    draw_diamond(canvas, mid_x, line_y, 5.0, diamond_col);
 
-    line_y + half_gap
+    PlayerCapsuleHeaderLayout {
+        bottom_y,
+        uid_right,
+        uid_center_y,
+        levels_div_x: levels_layout.map(|(_, div_x)| div_x),
+    }
 }
 
 /// 绘制统一分区标题栏（左侧墨色大标题 + 鎏金竖条 + 右侧辅助标注与图标 + 渐变底线）。

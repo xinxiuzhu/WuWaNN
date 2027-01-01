@@ -1482,3 +1482,98 @@ fn render_element_silk_panel_previews() -> Result<()> {
 
     Ok(())
 }
+
+#[test]
+fn header_freshness_badge_clears_uid_and_level_divider() -> Result<()> {
+    let fonts = crate::render::theme::wuwann_font_book();
+    let palette = crate::render::theme::ElementPalette::for_character_panel_liquid_glass(3);
+    let mut canvas = crate::render::theme::new_element_silk_canvas_dark(CANVAS_WIDTH, 220, 3)?;
+    let player = PlayerCapsuleInfo {
+        nickname: "小杨小杨喜气洋洋".to_owned(),
+        uid: "106673484".to_owned(),
+        region_badge: None,
+        union_level: Some(80),
+        world_level: Some(8),
+        avatar: None,
+    };
+    let header = crate::render::theme::draw_player_capsule_header_on_warm_backdrop(
+        &mut canvas,
+        fonts,
+        &palette,
+        &player,
+        MARGIN_X,
+        38.0,
+        CONTENT_W,
+    );
+    let div_x = header
+        .levels_div_x
+        .expect("存在联觉与世界等级时应返回等级分隔线横坐标");
+
+    let label = "缓存 · 01-01 16:53";
+    let style = nuono_canvas::TextStyle::new(15.0, palette.text_muted)
+        .weight(nuono_canvas::FontWeight::SemiBold)
+        .anchor(nuono_canvas::TextAnchor::LeftCenter);
+    let label_w = crate::render::theme::FastFontMeasure::measure_fast(fonts, label, &style).width;
+    let pill_w = label_w + 34.0;
+    let pill_x = header.uid_right + 16.0;
+    assert!(
+        pill_x + pill_w <= div_x - 16.0,
+        "状态胶囊右边界 {} 超出等级分隔线左侧安全区 {}（uid_right={}, pill_w={}, div_x={}）",
+        pill_x + pill_w,
+        div_x - 16.0,
+        header.uid_right,
+        pill_w,
+        div_x
+    );
+
+    if let Ok(out) = std::env::var("WUWANN_HEADER_PREVIEW_OUT")
+        && !out.trim().is_empty()
+    {
+        let sample = CharacterPanelData {
+            player,
+            freshness_badge: Some(PanelFreshnessBadge {
+                freshly_refreshed: false,
+                label: label.to_owned(),
+            }),
+            character_name: "相里要".to_owned(),
+            character_subtitle: "X I A N G L I   Y A O".to_owned(),
+            level: 90,
+            stars: 5,
+            attribute_id: 3,
+            weapon_type_name: "臂铠".to_owned(),
+            portrait: None,
+            portrait_is_full_bleed: false,
+            element_icon: crate::render::theme::element_badge_image(3),
+            stats: vec![],
+            weapon: WeaponPanelInfo {
+                name: "诸方玄枢".to_owned(),
+                level: 90,
+                max_level: 90,
+                stars: 5,
+                refinement: 1,
+                main_stat_label: "攻击".to_owned(),
+                main_stat_value: "587".to_owned(),
+                sub_stat_label: "暴击率".to_owned(),
+                sub_stat_value: "24.3%".to_owned(),
+                icon: None,
+            },
+            echo_total_score: 0.0,
+            echo_total_grade: "C".to_owned(),
+            echo_sets: vec![],
+            echo_summary_stats: vec![],
+            echoes: vec![],
+            chains: vec![],
+            core_skills: vec![],
+            inherent_skills: vec![],
+            damage_rows: vec![],
+            damage_note: String::new(),
+            ranking: None,
+        };
+        let full = render_character_panel_v2_with_fonts(&sample, fonts)?;
+        let mut header_canvas = nuono_canvas::Canvas::new(CANVAS_WIDTH, 220, nuono_canvas::Color::TRANSPARENT)?;
+        header_canvas.paste(&full.into_image(), 0, 0);
+        std::fs::write(out.trim(), header_canvas.encode_png()?)?;
+    }
+
+    Ok(())
+}
