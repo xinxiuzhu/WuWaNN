@@ -39,7 +39,11 @@ impl AtDelegateMode {
 
     pub fn from_config(config: &PluginConfigHandle) -> Self {
         let snapshot = config.snapshot();
-        Self::from_config_str(snapshot.get(CONFIG_AT_DELEGATE_MODE).and_then(|v| v.as_str()))
+        Self::from_config_str(
+            snapshot
+                .get(CONFIG_AT_DELEGATE_MODE)
+                .and_then(|v| v.as_str()),
+        )
     }
 
     pub fn label(self) -> &'static str {
@@ -131,8 +135,14 @@ mod tests {
 
     #[test]
     fn delegate_mode_resolution_respects_policy_and_personal_preference() {
-        assert_eq!(AtDelegateMode::from_config_str(None), AtDelegateMode::AllowOptOut);
-        assert_eq!(AtDelegateMode::from_config_str(Some("off")), AtDelegateMode::Off);
+        assert_eq!(
+            AtDelegateMode::from_config_str(None),
+            AtDelegateMode::AllowOptOut
+        );
+        assert_eq!(
+            AtDelegateMode::from_config_str(Some("off")),
+            AtDelegateMode::Off
+        );
         assert_eq!(
             AtDelegateMode::from_config_str(Some("deny_opt_in")),
             AtDelegateMode::DenyOptIn

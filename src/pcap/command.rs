@@ -209,7 +209,9 @@ fn format_outcome_reply(outcome: &PcapUploadOutcome) -> String {
             outcome.skipped_characters
         ));
     }
-    lines.push("已导入角色面板，现在可直接查询，后续也可发 ww刷新全部面板 重新恢复这份数据。".into());
+    lines.push(
+        "已导入角色面板，现在可直接查询，后续也可发 ww刷新全部面板 重新恢复这份数据。".into(),
+    );
     lines.join("\n")
 }
 

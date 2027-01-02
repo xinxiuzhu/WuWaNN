@@ -20,8 +20,9 @@ pub enum ChallengeScope {
 #[derive(Clone, Debug)]
 pub struct ChallengeRankQuery {
     pub scope: ChallengeScope,
+    pub scope_explicit: bool,
     pub selection: ChallengeRankSelection,
-    /// Source response page, distinct from the PNG pages of a complete report.
+    /// 远端接口页码，与完整战报自动分页后的图片页数不同。
     pub legacy_remote_page: Option<u8>,
 }
 
@@ -89,11 +90,7 @@ fn roster_icon(role: &CharacterSummary) -> Option<&str> {
 }
 
 fn icon_filename(url: &str) -> Option<&str> {
-    let stripped = url
-        .trim()
-        .split(['?', '#'])
-        .next()
-        .unwrap_or_default();
+    let stripped = url.trim().split(['?', '#']).next().unwrap_or_default();
     let name = stripped.rsplit('/').next().unwrap_or_default();
     (!name.is_empty()).then_some(name)
 }

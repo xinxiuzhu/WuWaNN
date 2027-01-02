@@ -323,7 +323,8 @@ impl CommandHandler for BindingCommandHandler {
             return Ok(());
         }
 
-        let result = if command.contains("删除全部特征码") || command.contains("删除全部UID") {
+        let result = if command.contains("删除全部特征码") || command.contains("删除全部UID")
+        {
             if !args.is_empty() {
                 format!("用法：{prefix}删除全部特征码 / {prefix}删除全部UID")
             } else {

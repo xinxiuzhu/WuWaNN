@@ -171,22 +171,28 @@ impl TrainingService {
             }
             _ => None,
         };
-        let group = if matches!(
-            query,
+        let mut query = query;
+        let group = match &mut query {
             TrainingQuery::Rank {
-                scope: TrainingScope::Group
+                scope,
+                scope_explicit,
+            } if *scope == TrainingScope::Group => {
+                if crate::database::group_conversation(&target).is_ok() {
+                    Some(target.clone())
+                } else if !*scope_explicit {
+                    // 私聊未显式指定「群」时自动切换为本机 Bot 练度排行。
+                    *scope = TrainingScope::Bot;
+                    None
+                } else {
+                    return Err(TrainingUserError(
+                        "群练度排行请在群聊或频道查询，私聊可使用 ww练度bot排行".into(),
+                    )
+                    .into());
+                }
             }
-        ) {
-            let g = target.clone();
-            ensure!(
-                crate::database::group_conversation(&g).is_ok(),
-                TrainingUserError("群练度排行请在群聊或频道查询".into())
-            );
-            Some(g)
-        } else {
-            crate::database::group_conversation(&target)
+            _ => crate::database::group_conversation(&target)
                 .is_ok()
-                .then(|| target.clone())
+                .then(|| target.clone()),
         };
         let group_id = event.group_id();
         let caller_name = event
@@ -377,7 +383,7 @@ impl TrainingService {
                 self.ensure_current(&result).await?;
                 Ok(result)
             }
-            TrainingQuery::Rank { scope } => {
+            TrainingQuery::Rank { scope, .. } => {
                 let mut group_nicknames = BTreeMap::new();
                 let rank_scope = match scope {
                     TrainingScope::Group => {
@@ -411,9 +417,7 @@ impl TrainingService {
                 let mut actor_proof = None;
                 // 先为同群中已有本地面板缓存、但尚未生成或已更新面板的成员静默补齐练度记录（纯本地计算，无网络请求）。
                 let actor_key = owner.storage_key();
-                for (member_owner, member_binding) in
-                    first.uncomputed_bindings.iter().take(64)
-                {
+                for (member_owner, member_binding) in first.uncomputed_bindings.iter().take(64) {
                     if member_owner.storage_key() == actor_key
                         && first.eligible_actor_binding.as_ref() == Some(member_binding)
                     {
@@ -489,7 +493,10 @@ impl TrainingService {
                         )?;
                         let mut proof = read.proof;
                         self.ensure_personal(&owner, &proof).await?;
-                        ensure!(self.requires_login() == requires_login, "练度排行策略已变化");
+                        ensure!(
+                            self.requires_login() == requires_login,
+                            "练度排行策略已变化"
+                        );
                         match self
                             .repository
                             .save_training_group_refresh(
@@ -571,10 +578,17 @@ impl TrainingService {
         let config = configuration.clone();
         let details = batch.details().to_vec();
         let queried_at = batch.queried_at();
-        let mut inventory = self.tasks.render("guest-training-score", move || {
-            model::score_details(&scoring, &config, details, queried_at)
-                .map_err(|_| TrainingUserError("对方角色数据拉取不完整，暂时无法生成练度图，请稍后重试。".into()).into())
-        }).await?;
+        let mut inventory = self
+            .tasks
+            .render("guest-training-score", move || {
+                model::score_details(&scoring, &config, details, queried_at).map_err(|_| {
+                    TrainingUserError(
+                        "对方角色数据拉取不完整，暂时无法生成练度图，请稍后重试。".into(),
+                    )
+                    .into()
+                })
+            })
+            .await?;
         inventory.sort();
         inventory
             .notes
@@ -632,11 +646,26 @@ impl TrainingService {
                 .panels
                 .refresh(owner, &read.proof.binding.game_uid, None)
                 .await;
-            let note=match refreshed{
-                Ok(r)=>{
-                    let mut n=format!("本次本人列表刷新：更新{}项、未变{}项；",r.updated.len(),r.unchanged.len());
-                    if r.superseded{n.push_str("关联或任务已变化，剩余请求取消；");}
-                    if !r.failed.is_empty(){n.push_str("失败角色原面板保留：");n.push_str(&r.failed.iter().map(|f|format!("{} · {}",f.name,f.character_id)).collect::<Vec<_>>().join("、"));}
+            let note = match refreshed {
+                Ok(r) => {
+                    let mut n = format!(
+                        "本次本人列表刷新：更新{}项、未变{}项；",
+                        r.updated.len(),
+                        r.unchanged.len()
+                    );
+                    if r.superseded {
+                        n.push_str("关联或任务已变化，剩余请求取消；");
+                    }
+                    if !r.failed.is_empty() {
+                        n.push_str("失败角色原面板保留：");
+                        n.push_str(
+                            &r.failed
+                                .iter()
+                                .map(|f| format!("{} · {}", f.name, f.character_id))
+                                .collect::<Vec<_>>()
+                                .join("、"),
+                        );
+                    }
                     n
                 }
                 Err(_) => "暂时无法刷新最新面板（可能在冷却中），已使用已保存的数据展示。".into(),

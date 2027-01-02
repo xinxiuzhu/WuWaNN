@@ -23,8 +23,7 @@ use crate::{
     integrations::kuro::{KuroDailyInfo, KuroSlashRecord, KuroTowerRecord},
     render::theme::{
         NUM_FONT_FAMILY, ShadowSpec, cached_nine_slice_shadow, cached_nuono_wordmark,
-        draw_text_with, raw_rgba_fast_fingerprint, tint_alpha_mask,
-        wuwann_font_book,
+        draw_text_with, raw_rgba_fast_fingerprint, tint_alpha_mask, wuwann_font_book,
     },
     stamina::presentation::DailyPresentation,
     user_avatar::AvatarFrame,
@@ -762,7 +761,7 @@ fn cached_custom_daily_bundle(artwork: &RgbaImage) -> DailyBackdropBundle {
         artwork.height()
     );
     let mut images =
-        crate::render::disk_cache::get_or_bake_template_pack("daily_bg_v2", &key, 14, || {
+        crate::render::disk_cache::get_or_bake_template_pack("daily_bg_v3", &key, 14, || {
             let templates = &*DAILY_TEMPLATES;
             let assets = &*DAILY_KIT_ASSETS;
             let wallpaper_img = rgba_to_canvas_image(artwork);
@@ -1023,22 +1022,44 @@ fn render_daily_l_canvas(data: &DailyLCardData, fonts: &FontBook) -> Result<Canv
     Ok(canvas)
 }
 
-/// 铺设全幅 `1600 × 1080` 壁纸（横图直接 Cover 满铺；竖版官方透明立绘自动配暗景右侧装裱）。
+/// 判断图片是否为带透明底的角色立绘抠图（四个角至少两角全透明即视作抠图）。
+fn is_transparent_cutout(img: &Image) -> bool {
+    let w = img.width() as usize;
+    let h = img.height() as usize;
+    if w < 2 || h < 2 {
+        return false;
+    }
+    let bytes = img.as_premultiplied_rgba8();
+    let corners = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)];
+    let transparent_corners = corners
+        .into_iter()
+        .filter(|&(x, y)| bytes[(y * w + x) * 4 + 3] < 16)
+        .count();
+    transparent_corners >= 2
+}
+
+/// 铺设全幅 `1600 × 1080` 壁纸：
+/// - 竖图或透明角色立绘：直接铺设深炭黑纯净暗景并右侧装裱角色，绝不叠加默认卡提希娅壁纸避免双角色冲突；
+/// - 自定义横图壁纸：居中 Cover 满铺；
+/// - 未指定角色且无共享图时：回退内置默认横图壁纸。
 fn draw_wallpaper(canvas: &mut Canvas, wallpaper: Option<&Image>, assets: &DailyKitAssets) {
     let w = DAILY_CARD_WIDTH;
     let h = DAILY_CARD_HEIGHT;
-    let use_vertical_portrait = wallpaper.is_some_and(|img| img.height() > img.width());
+    let use_portrait_stage =
+        wallpaper.is_some_and(|img| img.height() > img.width() || is_transparent_cutout(img));
 
-    if use_vertical_portrait {
-        if let Some(default_bg) = assets.default_bg.as_ref()
-            && let Ok(fitted) = default_bg.resize_fit(w, h, FitMode::Cover, ResizeFilter::Lanczos3)
-        {
-            canvas.paste(&fitted, 0, 0);
-            canvas.fill_rect(
-                Rect::new(0.0, 0.0, w as f32, h as f32),
-                Color::rgba(14, 18, 24, 165),
-            );
-        }
+    if use_portrait_stage {
+        let dark_bg =
+            LinearGradient::new(Point::new(0.0, 0.0), Point::new(w as f32 * 0.35, h as f32))
+                .stop(0.0, Color::from_hex(0x161B24))
+                .stop(0.55, Color::from_hex(0x0E1219))
+                .stop(1.0, Color::from_hex(0x090C11));
+        canvas.fill_linear_gradient(
+            Rect::new(0.0, 0.0, w as f32, h as f32),
+            Radius::ZERO,
+            &dark_bg,
+        );
+
         if let Some(portrait) = wallpaper
             && let Ok(fitted) =
                 portrait.resize_fit(980, 960, FitMode::Contain, ResizeFilter::Lanczos3)

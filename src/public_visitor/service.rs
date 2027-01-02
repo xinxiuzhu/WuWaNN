@@ -278,13 +278,11 @@ impl VisitorService {
         };
         target.ensure_current(&self.repository, &caller).await?;
         if let Some((target_owner, _)) = target.mentioned_owner()
-            && self
-                .repository
-                .peer_lookup_preference(target_owner)
-                .await?
-                == Some(false)
+            && self.repository.peer_lookup_preference(target_owner).await? == Some(false)
         {
-            return Err(error("对方已开启防被查（ww禁止被查），无法通过 @ 查看对方资料"));
+            return Err(error(
+                "对方已开启防被查（ww禁止被查），无法通过 @ 查看对方资料",
+            ));
         }
         let snapshot = self
             .login
@@ -408,10 +406,7 @@ impl VisitorService {
         };
         target.ensure_current(&self.repository, &caller).await?;
         if let Some((target_owner, _)) = target.mentioned_owner() {
-            let target_pref = self
-                .repository
-                .peer_lookup_preference(target_owner)
-                .await?;
+            let target_pref = self.repository.peer_lookup_preference(target_owner).await?;
             ensure!(
                 target_pref != Some(false),
                 VisitorUserError("对方已开启防被查（ww禁止被查），无法通过 @ 查看对方战绩".into())
@@ -711,7 +706,10 @@ impl VisitorService {
             .as_ref()
             .and_then(|handle| handle.lock().unwrap_or_else(|p| p.into_inner()).clone());
         match store {
-            Some(store) => store.for_native_owner(bot, owner.native(), false).await.ok(),
+            Some(store) => store
+                .for_native_owner(bot, owner.native(), false)
+                .await
+                .ok(),
             None => None,
         }
     }
@@ -764,10 +762,7 @@ impl VisitorService {
                 );
                 target.ensure_current(&self.repository, caller).await?;
                 if let Some((target_owner, _)) = target.mentioned_owner() {
-                    let pref = self
-                        .repository
-                        .peer_lookup_preference(target_owner)
-                        .await?;
+                    let pref = self.repository.peer_lookup_preference(target_owner).await?;
                     ensure!(
                         pref != Some(false) && self.delegate_mode().allows_delegated_lookup(pref),
                         VisitorUserError("对方已关闭允许被 @ 查询，本次结果已取消发送".into())
@@ -814,7 +809,8 @@ impl VisitorService {
                 bot.send_native_routed_notify(&target.route, &target.target, vec![segment])
                     .await?;
                 delivered.store(true, Ordering::Release);
-                if !continuation.is_empty() && service.ensure_page_current(&page.proof).await.is_ok()
+                if !continuation.is_empty()
+                    && service.ensure_page_current(&page.proof).await.is_ok()
                 {
                     target.validate_for_owner(page.proof.caller())?;
                     if bot

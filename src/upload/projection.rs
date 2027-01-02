@@ -80,9 +80,7 @@ pub(super) fn characters(
             };
             ensure!(
                 expected.is_finite() && (0.0..=9_000_000_000_000_000.0).contains(&expected),
-                UploadUserError(format!(
-                    "{name}的排行期望超出可靠数值范围，本次未上传。"
-                ))
+                UploadUserError(format!("{name}的排行期望超出可靠数值范围，本次未上传。"))
             );
             let expected = format!("{expected:.0}").parse::<f64>()?;
             // The producer rounds the sum of already floor-two-decimal echo scores.

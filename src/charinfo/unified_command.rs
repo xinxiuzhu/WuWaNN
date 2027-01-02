@@ -360,14 +360,7 @@ async fn deliver(
         )
         .await?;
     service
-        .deliver_ranked_panel_pages_with_notice(
-            bot,
-            target,
-            prepared,
-            configuration,
-            pages,
-            None,
-        )
+        .deliver_ranked_panel_pages_with_notice(bot, target, prepared, configuration, pages, None)
         .await
 }
 

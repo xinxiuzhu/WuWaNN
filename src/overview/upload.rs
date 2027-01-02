@@ -24,8 +24,7 @@ use crate::{
     charinfo::CharacterSummary,
     identity::ResolvedOwner,
     integrations::public_content::{
-        challenge_rank::ChallengeRankClient,
-        character_rank::validate_source,
+        challenge_rank::ChallengeRankClient, character_rank::validate_source,
     },
 };
 

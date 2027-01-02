@@ -1686,8 +1686,7 @@ fn draw_score_column(
                     Stroke::new(1.5, matrix_tier.badge_rim),
                 );
                 let ex = (badge_rect.x + (badge_sz - resized.width() as f32) * 0.5).round() as i32;
-                let ey =
-                    (badge_rect.y + (badge_sz - resized.height() as f32) * 0.5).round() as i32;
+                let ey = (badge_rect.y + (badge_sz - resized.height() as f32) * 0.5).round() as i32;
                 canvas.paste(&resized, ex, ey);
             }
         }
@@ -2021,9 +2020,7 @@ mod tests {
         let out_dir = std::path::Path::new(
             "/Users/nuono/.gemini/antigravity/brain/3cf98482-0b77-440f-8dc9-f628455f598f",
         );
-        let avatar_root = std::path::Path::new(
-            "data/wuwann/resources/waves_avatar",
-        );
+        let avatar_root = std::path::Path::new("data/wuwann/resources/waves_avatar");
 
         let role_ids = [
             1409_u32, 1505, 1506, 1507, 1304, 1205, 1603, 1107, 1503, 1207,
@@ -2223,7 +2220,13 @@ mod tests {
                             ChallengeRoleBadge {
                                 role_id: Some(1409),
                                 name: "卡提希娅".to_owned(),
-                                chain: Some(if i == 0 { 6 } else if i == 1 { 4 } else { 2 }),
+                                chain: Some(if i == 0 {
+                                    6
+                                } else if i == 1 {
+                                    4
+                                } else {
+                                    2
+                                }),
                             },
                             ChallengeRoleBadge {
                                 role_id: Some(1507),

@@ -1698,16 +1698,15 @@ mod tests {
     };
 
     fn load_preview_avatar(role_id: u32) -> Option<Image> {
-        let local_res = std::path::Path::new(
-            "data/wuwann/resources",
-        );
+        let local_res = std::path::Path::new("data/wuwann/resources");
         if let Ok(bytes) =
             std::fs::read(local_res.join(format!("waves_avatar/role_head_{role_id}.png")))
             && let Ok(img) = Image::decode(&bytes)
         {
             return Some(img);
         }
-        let bytes = std::fs::read(local_res.join(format!("role_pile/role_pile_{role_id}.png"))).ok()?;
+        let bytes =
+            std::fs::read(local_res.join(format!("role_pile/role_pile_{role_id}.png"))).ok()?;
         let rgba = image::load_from_memory(&bytes).ok()?.to_rgba8();
         let side = rgba.width().min(rgba.height());
         let x0 = (rgba.width() - side) / 2;

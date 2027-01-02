@@ -296,7 +296,7 @@ impl ChallengeRankService {
         self: &Arc<Self>,
         bot: &Bot,
         event: &Event<'_>,
-        query: ChallengeRankQuery,
+        mut query: ChallengeRankQuery,
     ) -> Result<ChallengeRankPages> {
         query.validate()?;
         let native = NativeOwner::from_event(event)?;
@@ -312,15 +312,21 @@ impl ChallengeRankService {
         let scope = match query.scope {
             ChallengeScope::Group => {
                 let group = target.clone();
-                ensure!(
-                    crate::database::group_conversation(&group).is_ok(),
-                    ChallengeRankUserError("挑战群排行请在群聊或频道中使用。".into())
-                );
-                ChallengeRankScope::Group(Box::new(group))
+                if crate::database::group_conversation(&group).is_ok() {
+                    ChallengeRankScope::Group(Box::new(group))
+                } else if !query.scope_explicit {
+                    // 私聊未显式指定「群」时自动切换为本机 Bot 排行。
+                    query.scope = ChallengeScope::Bot;
+                    ChallengeRankScope::Bot(native.route().clone())
+                } else {
+                    return Err(ChallengeRankUserError(
+                        "挑战群排行请在群聊或频道中使用，私聊可使用 bot排行。".into(),
+                    )
+                    .into());
+                }
             }
             ChallengeScope::Bot => ChallengeRankScope::Bot(native.route().clone()),
-            // Global uses no local group read; this value only carries a route
-            // through the managed query to the separate remote-only branch.
+            // 全服总榜不读取本地群范围，此处仅携带路由参数进入远端查询分支。
             ChallengeScope::Global => ChallengeRankScope::Bot(native.route().clone()),
         };
         let service = self.clone();
@@ -495,13 +501,15 @@ impl ChallengeRankService {
         binding: Option<Binding>,
         query: ChallengeRankQuery,
     ) -> Result<ChallengeRankPages> {
-        let remote = self.remote.as_ref().ok_or_else(|| {
-            ChallengeRankUserError("暂未开启全服挑战排行，可以先查群榜。".into())
-        })?;
+        let remote = self
+            .remote
+            .as_ref()
+            .ok_or_else(|| ChallengeRankUserError("暂未开启全服挑战排行，可以先查群榜。".into()))?;
         let identity = self.remote_identity().await?;
-        let token = self.token().await?.ok_or_else(|| {
-            ChallengeRankUserError("暂未开启全服挑战排行，可以先查群榜。".into())
-        })?;
+        let token = self
+            .token()
+            .await?
+            .ok_or_else(|| ChallengeRankUserError("暂未开启全服挑战排行，可以先查群榜。".into()))?;
         ensure!(
             identity.token_digest == Some(token_digest(&token)),
             "挑战排行授权在查询中已变化"

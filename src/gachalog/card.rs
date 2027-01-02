@@ -1820,12 +1820,8 @@ mod tests {
         let analysis = analyze_with_standard_ids(&pulls, &[1503, 1203, 1405]).unwrap();
 
         let mut media = GachaCardMedia::default();
-        let avatar_root = std::path::Path::new(
-            "data/wuwann/resources/waves_avatar",
-        );
-        let weapon_root = std::path::Path::new(
-            "data/wuwann/resources/waves_weapon",
-        );
+        let avatar_root = std::path::Path::new("data/wuwann/resources/waves_avatar");
+        let weapon_root = std::path::Path::new("data/wuwann/resources/waves_weapon");
         let reqs = collect_media_requests(&analysis);
         for (id, _) in reqs.characters {
             let p = avatar_root.join(format!("role_head_{id}.png"));
@@ -1872,12 +1868,8 @@ mod tests {
         let out_dir = std::path::Path::new(
             "/Users/nuono/.gemini/antigravity/brain/3cf98482-0b77-440f-8dc9-f628455f598f",
         );
-        let avatar_root = std::path::Path::new(
-            "data/wuwann/resources/waves_avatar",
-        );
-        let weapon_root = std::path::Path::new(
-            "data/wuwann/resources/waves_weapon",
-        );
+        let avatar_root = std::path::Path::new("data/wuwann/resources/waves_avatar");
+        let weapon_root = std::path::Path::new("data/wuwann/resources/waves_weapon");
         let catalog = crate::catalog::Catalog::bundled().unwrap();
 
         let standard_names = ["凌阳", "安可", "卡卡罗", "鉴心", "维里奈"];

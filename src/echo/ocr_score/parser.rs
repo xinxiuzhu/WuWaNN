@@ -475,7 +475,10 @@ fn text_block_to_ocr_line(b: &TextBlock) -> OcrLine {
     }
 }
 
-fn assign_block_to_nearest_column(block: &TextBlock, valid_cols: &[Vec<&TextBlock>]) -> Option<usize> {
+fn assign_block_to_nearest_column(
+    block: &TextBlock,
+    valid_cols: &[Vec<&TextBlock>],
+) -> Option<usize> {
     let mut best: Option<(f64, usize)> = None;
     for (ci, col) in valid_cols.iter().enumerate() {
         for nb in col {
@@ -637,6 +640,14 @@ fn detect_ocr_cost(lines: &[OcrLine]) -> Option<u8> {
                         _ => {}
                     }
                 }
+            }
+        }
+        for token in upper.split_whitespace() {
+            match strip_ui_decorations(token) {
+                "C1" | "1C" => return Some(1),
+                "C3" | "3C" => return Some(3),
+                "C4" | "4C" => return Some(4),
+                _ => {}
             }
         }
     }
@@ -902,7 +913,8 @@ fn extract_panel_props(lines: &[OcrLine]) -> Vec<RawPropPair> {
                 if prefer_right_value {
                     candidates.sort_by(|a, b| value_blocks[b.2].x.total_cmp(&value_blocks[a.2].x));
                 } else {
-                    candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+                    candidates
+                        .sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
                 }
                 Some(candidates[0].2)
             } else {
@@ -975,7 +987,13 @@ fn extract_panel_props(lines: &[OcrLine]) -> Vec<RawPropPair> {
             .filter(|(_, b)| b.x > sx)
             .map(|(i, _)| i)
             .collect();
-        pair_group(&left_names, &left_vals, &value_blocks, &mut used, &mut pairs);
+        pair_group(
+            &left_names,
+            &left_vals,
+            &value_blocks,
+            &mut used,
+            &mut pairs,
+        );
         pair_group(
             &right_names,
             &right_vals,
@@ -986,7 +1004,11 @@ fn extract_panel_props(lines: &[OcrLine]) -> Vec<RawPropPair> {
         // 兜底：若仍有未配对属性名，在剩余全局数值中尝试补配
         let unpaired: Vec<&TextBlock> = name_blocks
             .iter()
-            .filter(|nb| !pairs.iter().any(|p| (p.y - nb.y).abs() < 1e-3 && p.name == nb.text))
+            .filter(|nb| {
+                !pairs
+                    .iter()
+                    .any(|p| (p.y - nb.y).abs() < 1e-3 && p.name == nb.text)
+            })
             .collect();
         if !unpaired.is_empty() {
             let rem_vals: Vec<usize> = (0..value_blocks.len()).filter(|&i| !used[i]).collect();
@@ -1081,27 +1103,31 @@ fn match_props_for_cost(
     let mut main_props = Vec::new();
     let mut main_accuracy = 0.0;
 
-    // 1. 识别主词条（slot1）
+    // 1. 识别主词条（slot1：必须同时满足百分比形态与数值池校验，避免吞掉固定主词条或小攻击/小防御副词条）
     let mut main_idx = None;
     for (idx, pair) in pairs.iter().enumerate() {
-        if let Some(canonical) = fuzzy_match_stat(&pair.name, 0.72)
-            && main_slot1_values(cost, canonical).is_some()
-        {
+        let Some(canonical) = fuzzy_match_stat(&pair.name, 0.72) else {
+            continue;
+        };
+        let Some(pool) = main_slot1_values(cost, canonical) else {
+            continue;
+        };
+        let looks_percent = pair.value.contains('%')
+            || pair.value.contains('.')
+            || !matches!(canonical, "攻击" | "生命" | "防御");
+        if !looks_percent {
+            continue;
+        }
+        if let Some((corrected, acc)) = snap_to_pool(&pair.value, pool) {
             main_idx = Some((idx, canonical));
+            main_props.push(EchoProperty {
+                attribute_name: canonical.to_owned(),
+                attribute_value: corrected,
+                extra: Default::default(),
+            });
+            main_accuracy = acc;
             break;
         }
-    }
-
-    if let Some((idx, canonical)) = main_idx
-        && let Some(pool) = main_slot1_values(cost, canonical)
-        && let Some((corrected, acc)) = snap_to_pool(&pairs[idx].value, pool)
-    {
-        main_props.push(EchoProperty {
-            attribute_name: canonical.to_owned(),
-            attribute_value: corrected,
-            extra: Default::default(),
-        });
-        main_accuracy = acc;
     }
 
     // 2. 识别固定主词条（slot2：4C/3C 固定攻击，1C 固定生命）
@@ -1288,24 +1314,33 @@ fn normalize_stat_alias(text: &str) -> String {
         .replace("共鹏技能", "共鸣技能");
     let trimmed = fixed.trim();
     match trimmed {
-        "暴击率" => "暴击".into(),
-        "爆伤" | "暴伤" => "暴击伤害".into(),
+        "暴击率" | "爆击" | "爆击率" => "暴击".into(),
+        "爆伤" | "暴伤" | "爆击伤害" => "暴击伤害".into(),
         "攻击力" => "攻击".into(),
         "生命值" => "生命".into(),
         "防御力" => "防御".into(),
-        "治疗加成" => "治疗效果加成".into(),
+        "充能效率" => "共鸣效率".into(),
+        "治疗加成" | "治疗效果" => "治疗效果加成".into(),
         "普攻加成" | "普攻伤害" => "普攻伤害加成".into(),
         "重击加成" | "重击伤害" => "重击伤害加成".into(),
-        "共鸣技能伤害" | "共鸣技能加成" | "鸣技能伤害加成" | "鸣技能伤害" => {
-            "共鸣技能伤害加成".into()
-        }
-        "共鸣解放伤害" | "共鸣解放加成" => "共鸣解放伤害加成".into(),
-        "气动伤害" => "气动伤害加成".into(),
-        "冷凝伤害" => "冷凝伤害加成".into(),
-        "热熔伤害" => "热熔伤害加成".into(),
-        "导电伤害" => "导电伤害加成".into(),
-        "衍射伤害" => "衍射伤害加成".into(),
-        "湮灭伤害" => "湮灭伤害加成".into(),
+        "技能伤害"
+        | "技能加成"
+        | "共鸣技能伤害"
+        | "共鸣技能加成"
+        | "鸣技能伤害加成"
+        | "鸣技能伤害" => "共鸣技能伤害加成".into(),
+        "解放伤害"
+        | "解放加成"
+        | "共鸣解放伤害"
+        | "共鸣解放加成"
+        | "鸣解放伤害加成"
+        | "鸣解放伤害" => "共鸣解放伤害加成".into(),
+        "气动伤害" | "气动加成" => "气动伤害加成".into(),
+        "冷凝伤害" | "冷凝加成" => "冷凝伤害加成".into(),
+        "热熔伤害" | "热熔加成" => "热熔伤害加成".into(),
+        "导电伤害" | "导电加成" => "导电伤害加成".into(),
+        "衍射伤害" | "衍射加成" => "衍射伤害加成".into(),
+        "湮灭伤害" | "湮灭加成" => "湮灭伤害加成".into(),
         other => other.to_owned(),
     }
 }
@@ -1330,7 +1365,7 @@ fn normalize_ocr_value(text: &str) -> String {
 fn clean_numeric_candidate(raw: &str) -> String {
     let trimmed = raw
         .trim()
-        .trim_start_matches(['*', '+', '＋', '·', '•', ' '])
+        .trim_start_matches(['*', '+', '＋', '·', '•', ' ', '(', '（', '[', '「'])
         .trim_end_matches([' ', '-', '」', ']', ')', '）', '新', 'L', 'M', 'l', 'm'])
         .trim();
     // 把数字与 `%` 之间的多余空格去掉，并将小数逗号规整为小数点
@@ -1689,5 +1724,86 @@ mod tests {
         assert_eq!(echo.sub_props[3].attribute_value, "7.9%");
         assert_eq!(echo.sub_props[4].attribute_name, "防御");
         assert_eq!(echo.sub_props[4].attribute_value, "40");
+    }
+
+    #[test]
+    fn parses_panel_v2_echo_crop_with_short_labels_and_c3_badge() {
+        // 复现面板卡截图裁切：沉舰圣女 C3 + 短词条名（热熔加成 / 解放伤害）+ 满档胶囊括号 + 攻击100/50/10.1%
+        let lines = vec![
+            line("沉舰圣女", 50.0, 35.0, 140.0, 32.0),
+            line("42.42", 310.0, 35.0, 110.0, 32.0),
+            line("首位 Lv.25", 50.0, 440.0, 130.0, 24.0),
+            line("C3", 380.0, 440.0, 45.0, 24.0),
+            line("热熔加成", 90.0, 495.0, 110.0, 26.0),
+            line("30.0%", 320.0, 495.0, 95.0, 26.0),
+            line("攻击", 90.0, 540.0, 60.0, 26.0),
+            line("100", 360.0, 540.0, 55.0, 26.0),
+            line("暴击率", 90.0, 605.0, 85.0, 26.0),
+            line("8.1%", 340.0, 605.0, 75.0, 26.0),
+            line("解放伤害", 90.0, 650.0, 110.0, 26.0),
+            line("(11.6%)", 325.0, 650.0, 95.0, 26.0),
+            line("攻击", 90.0, 695.0, 60.0, 26.0),
+            line("50", 375.0, 695.0, 40.0, 26.0),
+            line("暴击伤害", 90.0, 740.0, 110.0, 26.0),
+            line("19.8%", 325.0, 740.0, 90.0, 26.0),
+            line("攻击", 90.0, 785.0, 60.0, 26.0),
+            line("10.1%", 330.0, 785.0, 85.0, 26.0),
+        ];
+        let doc = OcrDocument {
+            width: 460,
+            height: 860,
+            lines,
+        };
+        let parsed = parse_echo_document(&doc, None, None);
+        assert_eq!(parsed.len(), 1);
+        let echo = &parsed[0];
+        assert_eq!(echo.cost, 3);
+        assert_eq!(echo.cost_from_ocr, Some(3));
+        assert_eq!(echo.main_props.len(), 2);
+        assert_eq!(echo.main_props[0].attribute_name, "热熔伤害加成");
+        assert_eq!(echo.main_props[0].attribute_value, "30%");
+        assert_eq!(echo.main_props[1].attribute_name, "攻击");
+        assert_eq!(echo.main_props[1].attribute_value, "100");
+        assert_eq!(echo.sub_props.len(), 5);
+        assert_eq!(echo.sub_props[0].attribute_name, "暴击");
+        assert_eq!(echo.sub_props[0].attribute_value, "8.1%");
+        assert_eq!(echo.sub_props[1].attribute_name, "共鸣解放伤害加成");
+        assert_eq!(echo.sub_props[1].attribute_value, "11.6%");
+        assert_eq!(echo.sub_props[2].attribute_name, "攻击");
+        assert_eq!(echo.sub_props[2].attribute_value, "50");
+        assert_eq!(echo.sub_props[3].attribute_name, "暴击伤害");
+        assert_eq!(echo.sub_props[3].attribute_value, "19.8%");
+        assert_eq!(echo.sub_props[4].attribute_name, "攻击");
+        assert_eq!(echo.sub_props[4].attribute_value, "10.1%");
+    }
+
+    #[test]
+    fn missing_main_slot1_never_swallows_fixed_atk_or_flat_substat() {
+        // 即使主词条首行漏识，也不能把「攻击 100」误吞或把小攻击「攻击 30」误当 30% 主词条
+        let lines = vec![
+            line("C3", 380.0, 40.0, 45.0, 24.0),
+            line("攻击", 90.0, 100.0, 60.0, 26.0),
+            line("100", 360.0, 100.0, 55.0, 26.0),
+            line("暴击率", 90.0, 150.0, 85.0, 26.0),
+            line("8.1%", 340.0, 150.0, 75.0, 26.0),
+            line("攻击", 90.0, 200.0, 60.0, 26.0),
+            line("30", 375.0, 200.0, 40.0, 26.0),
+            line("暴击伤害", 90.0, 250.0, 110.0, 26.0),
+            line("19.8%", 325.0, 250.0, 90.0, 26.0),
+        ];
+        let doc = OcrDocument {
+            width: 460,
+            height: 320,
+            lines,
+        };
+        let parsed = parse_echo_document(&doc, Some(3), None);
+        assert_eq!(parsed.len(), 1);
+        let echo = &parsed[0];
+        assert_eq!(echo.main_props.len(), 1);
+        assert_eq!(echo.main_props[0].attribute_name, "攻击");
+        assert_eq!(echo.main_props[0].attribute_value, "100");
+        assert_eq!(echo.sub_props.len(), 3);
+        assert_eq!(echo.sub_props[1].attribute_name, "攻击");
+        assert_eq!(echo.sub_props[1].attribute_value, "30");
     }
 }

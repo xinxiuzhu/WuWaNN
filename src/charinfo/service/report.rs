@@ -407,13 +407,7 @@ impl PanelService {
         if let Some(binding) = self.repository.default_binding(owner).await? {
             return Ok(Some(binding));
         }
-        if self
-            .source
-            .sync_unlinked_accounts(owner)
-            .await
-            .unwrap_or(0)
-            > 0
-        {
+        if self.source.sync_unlinked_accounts(owner).await.unwrap_or(0) > 0 {
             return self.repository.default_binding(owner).await;
         }
         Ok(None)
@@ -483,7 +477,10 @@ impl PanelService {
                 .iter()
                 .filter_map(|id| owned.get(&(read_key, uid.into(), binding.server_id.clone(), *id)))
                 .collect::<Vec<_>>();
-            ensure!(current.len() <= 1, "角色名称对应多个面板，请使用更明确的角色名");
+            ensure!(
+                current.len() <= 1,
+                "角色名称对应多个面板，请使用更明确的角色名"
+            );
             let snapshot = if let Some(existing) = current.first() {
                 (*existing).clone()
             } else {

@@ -492,10 +492,7 @@ fn has_transparency(image: &image::DynamicImage) -> bool {
     if !image.color().has_alpha() {
         return false;
     }
-    image
-        .to_rgba8()
-        .pixels()
-        .any(|pixel| pixel.0[3] < u8::MAX)
+    image.to_rgba8().pixels().any(|pixel| pixel.0[3] < u8::MAX)
 }
 
 fn encode_webp(image: &image::DynamicImage) -> Result<Vec<u8>> {
@@ -536,27 +533,29 @@ fn normalize(original_bytes: Vec<u8>) -> Result<PreparedArtwork> {
     let decoded = decode_artwork_image(&original_bytes)?;
     let resized = decoded.width() > AUTO_RESIZE_MAX_EDGE || decoded.height() > AUTO_RESIZE_MAX_EDGE;
     let mut image = if resized {
-        decoded.resize(AUTO_RESIZE_MAX_EDGE, AUTO_RESIZE_MAX_EDGE, FilterType::Lanczos3)
+        decoded.resize(
+            AUTO_RESIZE_MAX_EDGE,
+            AUTO_RESIZE_MAX_EDGE,
+            FilterType::Lanczos3,
+        )
     } else {
         decoded
     };
     let transparent = has_transparency(&image);
 
     // 未缩放且原本就在落盘体积上限内的非 GIF 图，纳入候选集合避免压缩后反而变大。
-    let mut best: Option<(Vec<u8>, &'static str)> = if !resized
-        && format != ImageFormat::Gif
-        && original_bytes.len() <= MAX_IMAGE_BYTES
-    {
-        let media_type = match format {
-            ImageFormat::Png => "image/png",
-            ImageFormat::Jpeg => "image/jpeg",
-            ImageFormat::WebP => "image/webp",
-            _ => unreachable!(),
+    let mut best: Option<(Vec<u8>, &'static str)> =
+        if !resized && format != ImageFormat::Gif && original_bytes.len() <= MAX_IMAGE_BYTES {
+            let media_type = match format {
+                ImageFormat::Png => "image/png",
+                ImageFormat::Jpeg => "image/jpeg",
+                ImageFormat::WebP => "image/webp",
+                _ => unreachable!(),
+            };
+            Some((original_bytes, media_type))
+        } else {
+            None
         };
-        Some((original_bytes, media_type))
-    } else {
-        None
-    };
 
     fn consider(
         best: &mut Option<(Vec<u8>, &'static str)>,

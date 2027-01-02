@@ -1376,8 +1376,7 @@ mod tests {
 
     #[test]
     fn render_refresh_overview_preview() -> Result<()> {
-        let local_res =
-            Path::new("data/wuwann/resources");
+        let local_res = Path::new("data/wuwann/resources");
         let kit_assets = Path::new("/Users/nuono/nuonobot/ww-panel-arc-orbit-kit/assets");
         let load_elem = crate::render::theme::element_badge_image;
         let load_avatar = |id: u32| -> Option<Image> {
@@ -1662,8 +1661,7 @@ mod tests {
 
     #[test]
     fn render_refresh_overview_48_preview() -> Result<()> {
-        let local_res =
-            Path::new("data/wuwann/resources");
+        let local_res = Path::new("data/wuwann/resources");
         let kit_assets = Path::new("/Users/nuono/nuonobot/ww-panel-arc-orbit-kit/assets");
         let catalog = crate::utils::catalog::Catalog::bundled()?;
 

@@ -166,14 +166,9 @@ pub(crate) async fn read_equipment<T: KuroTransport>(
             unfinished("部分展示角色详情未返回", completed, total, error)
         })?;
         add_content(&mut payload_bytes, bytes)?;
-        detail.normalize(role).map_err(|error| {
-            unfinished(
-                "部分展示角色详情无法可靠核对",
-                completed,
-                total,
-                error,
-            )
-        })?;
+        detail
+            .normalize(role)
+            .map_err(|error| unfinished("部分展示角色详情无法可靠核对", completed, total, error))?;
         details.push(detail);
     }
     // 结束前复核一次公开展示名单，避免查询期间展示范围变化导致结果失真。

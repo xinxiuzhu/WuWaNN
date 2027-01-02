@@ -216,7 +216,8 @@ async fn fetch_overview_with_mode(
                     }
                 }
                 let mut upload_chains = BTreeMap::new();
-                if include_upload && matches!(&snapshot, ChallengeSnapshot::Matrix(_))
+                if include_upload
+                    && matches!(&snapshot, ChallengeSnapshot::Matrix(_))
                     && let Ok(Ok(chains)) = tokio::time::timeout(
                         Duration::from_secs(25),
                         fetch_challenge_upload_chains(session, &snapshot, &roster),

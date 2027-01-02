@@ -115,9 +115,13 @@ pub(crate) fn render_character_panel_v2_with_fonts(
                 .anchor(TextAnchor::LeftCenter);
             let pill_x = header.uid_right + 16.0;
             let max_w = div_x - 16.0 - pill_x;
-            if let Some((fitted_label, pill_w)) =
-                fit_freshness_badge_label(fonts, &badge.label, badge.freshly_refreshed, &label_style, max_w)
-            {
+            if let Some((fitted_label, pill_w)) = fit_freshness_badge_label(
+                fonts,
+                &badge.label,
+                badge.freshly_refreshed,
+                &label_style,
+                max_w,
+            ) {
                 let pill_h = 28.0;
                 let pill_cy = header.uid_center_y;
                 let pill_rect = Rect::new(pill_x, pill_cy - pill_h / 2.0, pill_w, pill_h);
@@ -408,7 +412,12 @@ fn draw_portrait_card(
         let chain_label = format!("{unlocked_chains}链");
         let pill_w = 64.0;
         let pill_h = 28.0;
-        let pill_rect = Rect::new(rect.width - 28.0 - pill_w, rect.height - 104.0, pill_w, pill_h);
+        let pill_rect = Rect::new(
+            rect.width - 28.0 - pill_w,
+            rect.height - 104.0,
+            pill_w,
+            pill_h,
+        );
         let (pill_bg, pill_border, pill_ink) = if unlocked_chains > 0 {
             (
                 Color::rgba(232, 184, 82, 54),
@@ -423,7 +432,11 @@ fn draw_portrait_card(
             )
         };
         card.fill_rounded_rect(pill_rect, Radius::uniform(14.0), pill_bg);
-        card.stroke_rounded_rect(pill_rect, Radius::uniform(14.0), Stroke::new(1.1, pill_border));
+        card.stroke_rounded_rect(
+            pill_rect,
+            Radius::uniform(14.0),
+            Stroke::new(1.1, pill_border),
+        );
         card.draw_text_fast(
             fonts,
             &chain_label,
@@ -695,7 +708,12 @@ fn draw_stats_and_weapon(
     // 底部双属性放入内凹蚀刻暗玻璃槽，与外层厚玻璃形成一凸一凹对比
     draw_recessed_glass_well(
         canvas,
-        Rect::new(weapon_rect.x + 16.0, sep_y + 4.0, weapon_rect.width - 32.0, 50.0),
+        Rect::new(
+            weapon_rect.x + 16.0,
+            sep_y + 4.0,
+            weapon_rect.width - 32.0,
+            50.0,
+        ),
         12.0,
     );
 
@@ -1231,7 +1249,12 @@ fn draw_compact_echo_card(
     let right_end = rect.x + rect.width - pad;
     draw_recessed_glass_well(
         canvas,
-        Rect::new(right_x - 2.0, slot.y + 34.0, right_end - right_x + 6.0, 76.0),
+        Rect::new(
+            right_x - 2.0,
+            slot.y + 34.0,
+            right_end - right_x + 6.0,
+            76.0,
+        ),
         10.0,
     );
     draw_cost_pill(
@@ -1507,7 +1530,12 @@ fn draw_skill_and_chain_section(
     );
     let pill_w = 152.0;
     let pill_h = 34.0;
-    let pill_rect = Rect::new(stage.x + stage.width - 24.0 - pill_w, stage.y + 21.0, pill_w, pill_h);
+    let pill_rect = Rect::new(
+        stage.x + stage.width - 24.0 - pill_w,
+        stage.y + 21.0,
+        pill_w,
+        pill_h,
+    );
     draw_recessed_glass_well(canvas, pill_rect, 17.0);
     canvas.draw_text_fast(
         fonts,
@@ -1566,13 +1594,9 @@ fn draw_skill_and_chain_section(
     let sw = stage.width.round() as u32;
     let sh = stage.height.round() as u32;
 
-    if let Some(bg_svg) = cached_constellation_stage(
-        sw,
-        sh,
-        scale_x,
-        unlocked_chains,
-        palette.glow_hex,
-    ) {
+    if let Some(bg_svg) =
+        cached_constellation_stage(sw, sh, scale_x, unlocked_chains, palette.glow_hex)
+    {
         canvas.paste_svg(&bg_svg, stage.x.round() as i32, stage.y.round() as i32);
     }
 
@@ -1826,11 +1850,7 @@ fn draw_skill_and_chain_section(
             let lv_w = 74.0;
             let lv_h = 25.0;
             let lv_rect = Rect::new(cx - lv_w / 2.0, cy + r - 13.0, lv_w, lv_h);
-            canvas.fill_rounded_rect(
-                lv_rect,
-                Radius::uniform(6.0),
-                Color::rgba(16, 22, 28, 232),
-            );
+            canvas.fill_rounded_rect(lv_rect, Radius::uniform(6.0), Color::rgba(16, 22, 28, 232));
             canvas.stroke_rounded_rect(
                 lv_rect,
                 Radius::uniform(6.0),
@@ -1997,10 +2017,17 @@ fn draw_damage_section(
         let (bar_start, bar_end) = if row.highlight {
             (Color::rgba(226, 166, 56, 170), Color::from_hex(0xFFF2BE))
         } else {
-            (Color::rgba(130, 174, 198, 105), Color::rgba(214, 240, 255, 220))
+            (
+                Color::rgba(130, 174, 198, 105),
+                Color::rgba(214, 240, 255, 220),
+            )
         };
-        let bar_grad =
-            LinearGradient::horizontal(left_col + 26.0, left_col + 26.0 + fill_w, bar_start, bar_end);
+        let bar_grad = LinearGradient::horizontal(
+            left_col + 26.0,
+            left_col + 26.0 + fill_w,
+            bar_start,
+            bar_end,
+        );
         canvas.fill_linear_gradient(
             Rect::new(left_col + 26.0, bar_y, fill_w, 5.0),
             Radius::uniform(2.5),

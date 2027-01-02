@@ -1221,9 +1221,7 @@ mod tests {
         let data = build_companion_card_data("100123456", &snap, catalog.as_deref());
 
         // 从本地素材目录加载真实头像与武器图标以还原实机视觉效果
-        let res_root = std::path::Path::new(
-            "data/wuwann/resources",
-        );
+        let res_root = std::path::Path::new("data/wuwann/resources");
         let mut portraits = BTreeMap::new();
         let mut weapons = BTreeMap::new();
         for entry in &data.entries {

@@ -974,8 +974,7 @@ mod tests {
 
     #[test]
     fn render_account_card_preview() -> Result<()> {
-        let local_res =
-            Path::new("data/wuwann/resources");
+        let local_res = Path::new("data/wuwann/resources");
         let kit_assets = Path::new("/Users/nuono/nuonobot/ww-panel-arc-orbit-kit/assets");
         let catalog = Catalog::bundled()?;
 

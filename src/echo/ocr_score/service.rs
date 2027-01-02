@@ -8,9 +8,7 @@ use std::{
 };
 
 use anyhow::Result;
-use nuono_plugin::{
-    Bot, Event, PluginHttpClient, PluginTaskScope, config::PluginConfigHandle,
-};
+use nuono_plugin::{Bot, Event, PluginHttpClient, PluginTaskScope, config::PluginConfigHandle};
 use tokio::sync::Semaphore;
 
 use super::parser::{

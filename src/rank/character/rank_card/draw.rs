@@ -123,6 +123,10 @@ fn render_character_rank_card_canvas(
                 "本群暂无可上榜的角色面板",
                 "群成员使用 ww刷新全部面板 保存该角色完整面板后，即可参与本群伤害与评分排行",
             ),
+            CharacterRankScope::Bot => (
+                "本机暂无可上榜的角色面板",
+                "在本机使用 ww刷新全部面板 或导入面板后，即可参与本机伤害与评分排行",
+            ),
             CharacterRankScope::All => (
                 "该页暂未返回公开排行数据",
                 "当前角色总榜此页为空，可尝试查询第 1 页或稍后重试",
@@ -141,6 +145,8 @@ fn render_character_rank_card_canvas(
         let sec_title = match (data.scope, data.metric) {
             (CharacterRankScope::Group, CharacterRankMetric::Damage) => "本群角色期望伤害榜",
             (CharacterRankScope::Group, CharacterRankMetric::Score) => "本群角色声骸评分榜",
+            (CharacterRankScope::Bot, CharacterRankMetric::Damage) => "本机角色期望伤害榜",
+            (CharacterRankScope::Bot, CharacterRankMetric::Score) => "本机角色声骸评分榜",
             (CharacterRankScope::All, CharacterRankMetric::Damage) => "全服角色期望伤害总榜",
             (CharacterRankScope::All, CharacterRankMetric::Score) => "全服角色声骸评分总榜",
         };
@@ -149,6 +155,21 @@ fn render_character_rank_card_canvas(
                 if let Some(total) = data.candidate_count {
                     format!(
                         "展示前 {} 名 · 本群共 {} 位候选共鸣者",
+                        data.rows.len(),
+                        total
+                    )
+                } else {
+                    format!(
+                        "展示前 {} 名 · 按{}降序排列",
+                        data.rows.len(),
+                        data.metric.label()
+                    )
+                }
+            }
+            CharacterRankScope::Bot => {
+                if let Some(total) = data.candidate_count {
+                    format!(
+                        "展示前 {} 名 · 本机共 {} 位候选共鸣者",
                         data.rows.len(),
                         total
                     )
@@ -174,6 +195,7 @@ fn render_character_rank_card_canvas(
         };
         let accent = match data.scope {
             CharacterRankScope::Group => Color::from_hex(0xD89618),
+            CharacterRankScope::Bot => Color::from_hex(0x2E7FD8),
             CharacterRankScope::All => Color::from_hex(0xC22D54),
         };
         draw_section_bar(&mut canvas, fonts, accent, sec_title, &right_note, y);
@@ -422,6 +444,18 @@ fn draw_rank_hero(
                 Color::from_hex(0x9FD2FF),
                 Color::from_hex(0xCBE7FF),
             ),
+            (CharacterRankScope::Bot, CharacterRankMetric::Damage) => (
+                "本机伤害榜",
+                Color::WHITE,
+                Color::from_hex(0x2268B8),
+                Color::from_hex(0x7CC0FF),
+            ),
+            (CharacterRankScope::Bot, CharacterRankMetric::Score) => (
+                "本机评分榜",
+                Color::WHITE,
+                Color::from_hex(0x4C56C8),
+                Color::from_hex(0xA6B0FF),
+            ),
             (CharacterRankScope::All, CharacterRankMetric::Damage) => (
                 "全服伤害总榜",
                 Color::WHITE,
@@ -505,6 +539,9 @@ fn draw_rank_hero(
             CharacterRankScope::Group => {
                 "入榜条件：本群内使用 ww刷新全部面板 刷新过角色面板，离线计算仅供参考".to_owned()
             }
+            CharacterRankScope::Bot => {
+                "入榜条件：在本机刷新或导入过角色面板（含国际服），离线计算仅供参考".to_owned()
+            }
             CharacterRankScope::All => {
                 let now_bj = chrono_tz::Asia::Shanghai
                     .from_utc_datetime(&Utc::now().naive_utc())
@@ -552,10 +589,10 @@ fn draw_hero_self_strip(
     w: f32,
     h: f32,
 ) {
-    let avg_label = if data.scope == CharacterRankScope::Group {
-        "群均"
-    } else {
-        "均线"
+    let avg_label = match data.scope {
+        CharacterRankScope::Group => "群均",
+        CharacterRankScope::Bot => "机均",
+        CharacterRankScope::All => "均线",
     };
     let telemetry = data.self_insight().map(|insight| RankSelfStripTelemetry {
         rank: insight.rank,
@@ -568,6 +605,12 @@ fn draw_hero_self_strip(
     let summary = match data.scope {
         CharacterRankScope::Group => format!(
             "本群候选共鸣者 {} 位 · 按{}降序展示前 {} 名",
+            data.candidate_count.unwrap_or(data.rows.len()),
+            data.metric.label(),
+            data.rows.len()
+        ),
+        CharacterRankScope::Bot => format!(
+            "本机候选共鸣者 {} 位 · 按{}降序展示前 {} 名",
             data.candidate_count.unwrap_or(data.rows.len()),
             data.metric.label(),
             data.rows.len()
@@ -686,6 +729,7 @@ fn draw_hero_telemetry_wing(
 
     let (avg_sc_title, avg_dm_title) = match data.scope {
         CharacterRankScope::Group => ("群平均声骸分", "群平均伤害"),
+        CharacterRankScope::Bot => ("本机平均声骸分", "本机平均伤害"),
         CharacterRankScope::All => ("本页平均声骸分", "本页平均伤害"),
     };
 

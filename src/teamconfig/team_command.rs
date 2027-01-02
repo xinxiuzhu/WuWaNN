@@ -331,9 +331,7 @@ impl TeamDamageService {
             }
             let (base_name, mode_override) = split_member_mode_suffix(token)?;
             let ids = self.names.resolve(base_name).await.map_err(|_| {
-                UserError(format!(
-                    "未能识别角色「{base_name}」，请检查角色名或别名"
-                ))
+                UserError(format!("未能识别角色「{base_name}」，请检查角色名或别名"))
             })?;
             user_ensure!(!ids.is_empty(), "未能识别角色「{base_name}」");
             out.push(ResolvedMemberSpec {

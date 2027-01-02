@@ -219,10 +219,11 @@ impl DevelopService {
         let mut seen_forms = BTreeSet::new();
         let pairs = [[1501, 1502], [1604, 1605], [1406, 1408], [1309, 1310]];
         for name in &request.names {
-            let ids =
-                self.names.resolve(name).await.map_err(|_| {
-                    DevelopUserError(format!("未找到角色“{name}”，请检查角色名称"))
-                })?;
+            let ids = self
+                .names
+                .resolve(name)
+                .await
+                .map_err(|_| DevelopUserError(format!("未找到角色“{name}”，请检查角色名称")))?;
             ensure!(
                 (1..=2).contains(&ids.len()),
                 DevelopUserError("请指定漂泊者的具体元素形态（如光主、暗主、风主、雷主）".into())

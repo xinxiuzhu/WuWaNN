@@ -923,14 +923,8 @@ fn parse_space(value: &Value, document: &mut OcrDocument) -> OcrResult<()> {
     // 若最大坐标明显超出原图尺寸，则按统一比例折算回原图像素坐标。
     let doc_w = f64::from(document.width);
     let doc_h = f64::from(document.height);
-    let max_right = raw_words
-        .iter()
-        .map(|(_, b)| b[2])
-        .fold(0.0_f64, f64::max);
-    let max_bottom = raw_words
-        .iter()
-        .map(|(_, b)| b[3])
-        .fold(0.0_f64, f64::max);
+    let max_right = raw_words.iter().map(|(_, b)| b[2]).fold(0.0_f64, f64::max);
+    let max_bottom = raw_words.iter().map(|(_, b)| b[3]).fold(0.0_f64, f64::max);
     let scale_down = if max_right > doc_w * 1.08 || max_bottom > doc_h * 1.08 {
         (max_right / doc_w).max(max_bottom / doc_h).max(1.0)
     } else {

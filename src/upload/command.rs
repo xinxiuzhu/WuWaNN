@@ -110,11 +110,16 @@ impl CommandHandler for UploadHandler {
 }
 
 pub fn commands(service: PersonalUploadServiceHandle) -> Vec<Command> {
-    vec![Command::new(
-        r"^上传(?P<kind>角色排行|面板排行|抽卡统计)(?:\s+(?P<params>[\s\S]*))?$",
-        Arc::new(UploadHandler { service }),
-    ).match_type(TriggerType::Regex).priority(11).block(true)
+    vec![
+        Command::new(
+            r"^上传(?P<kind>角色排行|面板排行|抽卡统计)(?:\s+(?P<params>[\s\S]*))?$",
+            Arc::new(UploadHandler { service }),
+        )
+        .match_type(TriggerType::Regex)
+        .priority(11)
+        .block(true)
         .description("手动上传本人角色评分或抽卡统计到全服排行")
         .usage("ww上传角色排行 [全部|角色名] / ww上传抽卡统计")
-        .hide_from_help()]
+        .hide_from_help(),
+    ]
 }

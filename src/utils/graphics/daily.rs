@@ -61,7 +61,11 @@ impl CardRenderer {
             }
         } else {
             // 未指定角色体力背景时，优先从全部已上传的共享体力图中随机挑一张，图库为空或读取失败时回退内置默认壁纸。
-            match self.artwork.prepare_random_shared(ArtworkKind::Stamina).await {
+            match self
+                .artwork
+                .prepare_random_shared(ArtworkKind::Stamina)
+                .await
+            {
                 Ok(Some(frame)) => (Some(frame), false),
                 Ok(None) => (None, false),
                 Err(error) => {

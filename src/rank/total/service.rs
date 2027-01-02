@@ -141,9 +141,10 @@ impl TotalRankService {
         target.validate_for_owner(&owner)?;
         let binding = self.repository.default_binding_for_owner(&owner).await?;
         let source = self.source()?;
-        let token = self.token().await?.ok_or_else(|| {
-            TotalRankUserError("暂未开启全服练度排行，请联系管理员开启。".into())
-        })?;
+        let token = self
+            .token()
+            .await?
+            .ok_or_else(|| TotalRankUserError("暂未开启全服练度排行，请联系管理员开启。".into()))?;
         let client = TotalRankClient::new(self.http.clone(), source.clone())?;
         let request = TotalRankRequest {
             page: query.page,

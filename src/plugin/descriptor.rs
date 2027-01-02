@@ -4,9 +4,7 @@ use nuono_host_ext::{
     DatabaseColumnPolicy, DatabaseTablePolicy, PluginDescriptorHostExt, PluginRole,
     storage_manifest::{AccountMergePolicy, AccountReference, PluginStorageDeclaration},
 };
-use nuono_plugin::{
-    PluginConfigField, SubscriptionTargetKind, SubscriptionTopicSpec, prelude::*,
-};
+use nuono_plugin::{PluginConfigField, SubscriptionTargetKind, SubscriptionTopicSpec, prelude::*};
 
 use crate::database::{TOPIC_ANNOUNCEMENT, TOPIC_MASTER, TOPIC_STAMINA};
 

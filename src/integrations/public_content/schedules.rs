@@ -219,12 +219,14 @@ fn parse_seasons(kind: ScheduleKind, value: &Value) -> Result<Vec<PublicSeason>>
     let mut seen = std::collections::BTreeSet::new();
     for row in rows {
         ensure!(row.is_object(), "公共排期条目不是对象");
-        let number = non_negative_id(if kind == ScheduleKind::Tower {
-            row.get("id")
-        } else {
-            field(row, "Season")
-        }
-        .ok_or_else(|| anyhow!("公共排期未返回期次"))?)?;
+        let number = non_negative_id(
+            if kind == ScheduleKind::Tower {
+                row.get("id")
+            } else {
+                field(row, "Season")
+            }
+            .ok_or_else(|| anyhow!("公共排期未返回期次"))?,
+        )?;
         // 上游会在深塔与海墟列表首条附带 0 期常驻/标准区条目（无起止日期），直接跳过以免阻断周期排期解析。
         if number == 0 {
             continue;

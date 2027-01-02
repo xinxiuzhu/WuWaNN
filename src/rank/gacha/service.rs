@@ -123,7 +123,7 @@ impl GachaRankService {
         self: &Arc<Self>,
         bot: &Bot,
         event: &Event<'_>,
-        query: GachaRankQuery,
+        mut query: GachaRankQuery,
     ) -> Result<GachaRankPages> {
         query.validate()?;
         let native = NativeOwner::from_event(event)?;
@@ -137,12 +137,18 @@ impl GachaRankService {
             .or_else(|| Some(event.sender_nick().trim()).filter(|s| !s.is_empty()))
             .map(ToOwned::to_owned);
         let group = if query.scope == GachaRankScope::Group {
-            let group = NativeNotificationTarget::from_event(event)?;
-            ensure!(
-                crate::database::group_conversation(&group).is_ok(),
-                GachaRankUserError("群抽卡排行请在群聊或频道中查询".into())
-            );
-            Some(group)
+            if crate::database::group_conversation(&target).is_ok() {
+                Some(target.clone())
+            } else if !query.scope_explicit {
+                // 私聊未显式指定「群」时自动切换为本机 Bot 抽卡排行。
+                query.scope = GachaRankScope::Bot;
+                None
+            } else {
+                return Err(GachaRankUserError(
+                    "群抽卡排行请在群聊或频道中查询，私聊可使用 bot欧狗榜".into(),
+                )
+                .into());
+            }
         } else {
             None
         };
@@ -400,9 +406,7 @@ impl GachaRankService {
                             notes.push("已补充部分全服数据，完整统计以本地记录为准。".into());
                         }
                     }
-                    Err(_) => {
-                        notes.push("全服数据拉取未完成，本次仅展示本地抽卡统计。".into())
-                    }
+                    Err(_) => notes.push("全服数据拉取未完成，本次仅展示本地抽卡统计。".into()),
                 }
             }
         } else {

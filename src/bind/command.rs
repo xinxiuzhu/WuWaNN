@@ -121,8 +121,7 @@ impl ExportTokenCommandHandler {
 impl CommandHandler for ExportTokenCommandHandler {
     async fn handle(&self, bot: &Bot, event: &Event<'_>, _data: MatchData) -> Result<()> {
         if !event.is_private() {
-            bot.send("为保护账号安全，请私聊机器人发送该指令。")
-                .await?;
+            bot.send("为保护账号安全，请私聊机器人发送该指令。").await?;
             return Ok(());
         }
         let Some(service) = self
@@ -147,8 +146,7 @@ impl CommandHandler for ExportTokenCommandHandler {
             }
         };
         if credentials.is_empty() {
-            bot.send("当前没有已登录的账号，请先发送 ww登录。")
-                .await?;
+            bot.send("当前没有已登录的账号，请先发送 ww登录。").await?;
             return Ok(());
         }
 

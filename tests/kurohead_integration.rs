@@ -1965,7 +1965,10 @@ async fn kurohead_base_url_drives_short_links_and_ten_minute_reuse_across_wuwann
         .clone()
         .with_kurohead(kurohead_bus.clone()),
     );
-    let cloud_first = cloud.create_login_url(owner.native(), None, None).await.unwrap();
+    let cloud_first = cloud
+        .create_login_url(owner.native(), None, None)
+        .await
+        .unwrap();
     assert!(
         cloud_first
             .url
@@ -1974,7 +1977,10 @@ async fn kurohead_base_url_drives_short_links_and_ten_minute_reuse_across_wuwann
         cloud_first.url
     );
     assert!(!cloud_first.reused);
-    let cloud_second = cloud.create_login_url(owner.native(), None, None).await.unwrap();
+    let cloud_second = cloud
+        .create_login_url(owner.native(), None, None)
+        .await
+        .unwrap();
     assert!(cloud_second.reused);
     assert_eq!(cloud_second.url, cloud_first.url);
 

@@ -120,12 +120,19 @@ impl CommandHandler for EchoHandler {
             Err(error) => Some(error),
         };
         if let Some(error) = failure {
-            let message = crate::utils::error_reply::public_error_message_with_prefix(&error, event.command_prefix())
-                .or_else(|| error.downcast_ref::<CachedTargetError>().map(ToString::to_string))
-                .unwrap_or_else(|| {
-                    tracing::warn!("声骸排行查询未完成");
-                    "声骸排行生成失败，请稍后重试。".into()
-                });
+            let message = crate::utils::error_reply::public_error_message_with_prefix(
+                &error,
+                event.command_prefix(),
+            )
+            .or_else(|| {
+                error
+                    .downcast_ref::<CachedTargetError>()
+                    .map(ToString::to_string)
+            })
+            .unwrap_or_else(|| {
+                tracing::warn!("声骸排行查询未完成");
+                "声骸排行生成失败，请稍后重试。".into()
+            });
             let bot = bot.clone();
             let proof = service.clone();
             service

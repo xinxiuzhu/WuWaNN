@@ -321,10 +321,17 @@ impl EchoService {
         let archive = self.renderer.scoring_archive();
         let configuration = scoring_configuration.clone();
         let details = batch.details().to_vec();
-        let mut inventory = self.tasks.render("guest-equipped-echo-score", move || {
-            super::model::score_details(&archive, &configuration, details)
-                .map_err(|_| EchoUserError("部分角色数据拉取不完整，暂时无法生成声骸排行，请稍后重试。".into()).into())
-        }).await?;
+        let mut inventory = self
+            .tasks
+            .render("guest-equipped-echo-score", move || {
+                super::model::score_details(&archive, &configuration, details).map_err(|_| {
+                    EchoUserError(
+                        "部分角色数据拉取不完整，暂时无法生成声骸排行，请稍后重试。".into(),
+                    )
+                    .into()
+                })
+            })
+            .await?;
         inventory.sort();
         let logical_pages = inventory.ranked.len().div_ceil(LOGICAL_PAGE_SIZE).max(1);
         let logical_page = request.logical_page.max(1).min(logical_pages);

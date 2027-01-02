@@ -77,8 +77,10 @@ pub fn request_from_match(data: &MatchData) -> Result<GachaRankQuery> {
             .parse::<u8>()
             .map_err(|_| GachaRankUserError("排行页码必须为1–10".into()))?
     };
+    let scope_explicit = !raw_scope.is_empty() || suffix_scope.is_some();
     let query = GachaRankQuery {
         scope,
+        scope_explicit,
         metric,
         page,
     };

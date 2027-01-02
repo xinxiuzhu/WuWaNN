@@ -57,7 +57,9 @@ fn usage_text(kind: ArtworkKind, action: Action, prefix: &str) -> String {
     let example = example_character(kind);
     match action {
         Action::Upload => format!("{prefix}上传<角色名>{noun}（如 {prefix}上传{example}{noun}）"),
-        Action::List => format!("{prefix}<角色名>{noun}列表 [页码]（如 {prefix}{example}{noun}列表）"),
+        Action::List => {
+            format!("{prefix}<角色名>{noun}列表 [页码]（如 {prefix}{example}{noun}列表）")
+        }
         Action::Delete => format!("{prefix}删除<角色名>{noun} <序号或短编号>"),
         Action::DeleteAll => format!("{prefix}删除全部<角色名>{noun}"),
         Action::Compress => format!("{prefix}压缩{noun} [角色名/全部]"),
@@ -173,7 +175,10 @@ async fn resolve_upload_sources(
         .take(MAX_UPLOAD_IMAGES)
         .collect();
     if !embedded.is_empty() {
-        return Ok((embedded, event.reply_id().or_else(|| event.message_id_str())));
+        return Ok((
+            embedded,
+            event.reply_id().or_else(|| event.message_id_str()),
+        ));
     }
 
     // OneBot 等平台未在事件中内嵌被回复消息图片时，调用 get_message 反查被回复消息。
@@ -251,7 +256,9 @@ impl GalleryHandler {
                     let (character, id) = text
                         .strip_prefix("删除")
                         .and_then(|s| s.split_once(noun))
-                        .ok_or_else(|| anyhow!("用法：{prefix}删除<角色名>{noun} <序号或短编号>"))?;
+                        .ok_or_else(|| {
+                            anyhow!("用法：{prefix}删除<角色名>{noun} <序号或短编号>")
+                        })?;
                     let character = character.trim();
                     let id = id.trim();
                     ensure!(!character.is_empty(), "请提供角色名");
@@ -397,12 +404,13 @@ impl GalleryHandler {
                         .parse::<usize>()
                         .ok()
                         .filter(|&n| n >= 1)
-                        .ok_or_else(|| anyhow!("页码请填写正整数，例如：{prefix}{example}{noun}列表 2"))?,
+                        .ok_or_else(|| {
+                            anyhow!("页码请填写正整数，例如：{prefix}{example}{noun}列表 2")
+                        })?,
                     None => 1,
                 };
-                let (total, current_page, total_pages, records) = service
-                    .list_page(self.kind, id, page, PAGE_SIZE)
-                    .await?;
+                let (total, current_page, total_pages, records) =
+                    service.list_page(self.kind, id, page, PAGE_SIZE).await?;
                 if total == 0 || records.is_empty() {
                     let (name, _) = service.character_meta(id);
                     bot.send(format!(

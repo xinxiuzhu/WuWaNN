@@ -136,9 +136,7 @@ async fn render_page_spec(
         || raw.len() > 32 * 1024 * 1024
         || format!("{:x}", Sha256::digest(&raw)) != image.sha256
     {
-        return Err(
-            WikiUserError("攻略图片校验未通过，请由管理员刷新资源后重试".into()).into(),
-        );
+        return Err(WikiUserError("攻略图片校验未通过，请由管理员刷新资源后重试".into()).into());
     }
     let bytes = if let Some((x, y, _, _)) = tile {
         tasks

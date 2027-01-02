@@ -19,10 +19,16 @@ use nuono_canvas::{
 };
 use nuono_plugin::help::NUONO_BRAND_WORDMARK_SVG;
 
-/// 裁剪版 MiSans 三字重字库（涵盖 GB2312 全字表与鸣潮全量专有名词，三文件合计约 5.1 MB）。
+/// MiSans 三字重主字库（覆盖 GB2312、Big5 常用繁体、JIS 常用日文汉字、全量假名、鸣潮专有名词与基础标点符号，约 11,080 字/字重）。
 const MISANS_DEMIBOLD_BYTES: &[u8] = include_bytes!("../../assets/fonts/MiSans-Demibold.ttf");
 const MISANS_SEMIBOLD_BYTES: &[u8] = include_bytes!("../../assets/fonts/MiSans-Semibold.ttf");
 const MISANS_BOLD_BYTES: &[u8] = include_bytes!("../../assets/fonts/MiSans-Bold.ttf");
+
+/// MiSans GB18030 扩展字库（Semibold 字重，补齐 GB18030-2022 全量汉字、CJK Ext-A/Ext-B 与二三级繁日汉字，约 18,491 字）。
+const MISANS_SUPPLEMENT_BYTES: &[u8] = include_bytes!("../../assets/fonts/MiSans-Supplement.ttf");
+
+/// 昵称装饰符号与日文补充字库（SIL OFL Noto 系列裁剪，补齐 `・`/`〜`、半角片假名、爱心/星芒/花草/音符/序号等常见昵称符号，约 197 KB）。
+const WUWA_SYMBOLS_BYTES: &[u8] = include_bytes!("../../assets/fonts/WuWa-Symbols.ttf");
 
 /// 裁剪版 Saira 数字与拉丁专用字库（SIL OFL 开源，三档字重合计约 39 KB，用于数值与指标排版）。
 const SAIRA_MEDIUM_BYTES: &[u8] = include_bytes!("../../assets/fonts/Saira-Medium.ttf");
@@ -42,12 +48,14 @@ const SILK_BACKDROP_BYTES: &[u8] = include_bytes!("../../assets/panel_ui/silk_ba
 static WUWA_OFFICIAL_LOGO: LazyLock<Option<Image>> =
     LazyLock::new(|| Image::decode(WUWA_OFFICIAL_LOGO_BYTES).ok());
 
-/// 全插件新版卡片共用字体库：统一加载 MiSans（正文）与 Saira（数字与拉丁标识）。
+/// 全插件新版卡片共用字体库：统一加载 MiSans（三字重主字库 + GB18030 扩展字库）、昵称符号补充与 Saira（数字与拉丁标识）。
 static WUWANN_FONTS: LazyLock<FontBook> = LazyLock::new(|| {
     let mut fonts = FontBook::new();
     fonts.load_bytes(MISANS_DEMIBOLD_BYTES);
     fonts.load_bytes(MISANS_SEMIBOLD_BYTES);
     fonts.load_bytes(MISANS_BOLD_BYTES);
+    fonts.load_bytes(MISANS_SUPPLEMENT_BYTES);
+    fonts.load_bytes(WUWA_SYMBOLS_BYTES);
     fonts.load_bytes(SAIRA_MEDIUM_BYTES);
     fonts.load_bytes(SAIRA_SEMIBOLD_BYTES);
     fonts.load_bytes(SAIRA_BOLD_BYTES);
@@ -106,7 +114,7 @@ pub(crate) fn wuwann_font_book() -> &'static FontBook {
     &WUWANN_FONTS
 }
 
-/// 线程内常驻的 `TextContext` 缓存：避免每张画布或每次测量重复解析 5.1 MB 字体库，
+/// 线程内常驻的 `TextContext` 缓存：避免每张画布或每次测量重复解析内置字体库，
 /// 并跨画布复用高频汉字与数字的 `SwashCache` 光栅化字形；每累计一定调用次数清空一次字形缓存以限制常驻内存。
 const TEXT_CACHE_RESET_INTERVAL: u32 = 8_192;
 
@@ -433,16 +441,28 @@ impl NineSliceShadow {
             let cw_right = sw.saturating_sub(cw_left).max(1);
             let ch_top = (sh / 2).max(1);
             let ch_bot = sh.saturating_sub(ch_top).max(1);
-            if let Ok(tl) = self.tl.resize_exact(cw_left, ch_top, ResizeFilter::Bilinear) {
+            if let Ok(tl) = self
+                .tl
+                .resize_exact(cw_left, ch_top, ResizeFilter::Bilinear)
+            {
                 canvas.paste(&tl, ox, oy);
             }
-            if let Ok(tr) = self.tr.resize_exact(cw_right, ch_top, ResizeFilter::Bilinear) {
+            if let Ok(tr) = self
+                .tr
+                .resize_exact(cw_right, ch_top, ResizeFilter::Bilinear)
+            {
                 canvas.paste(&tr, ox + cw_left as i32, oy);
             }
-            if let Ok(bl) = self.bl.resize_exact(cw_left, ch_bot, ResizeFilter::Bilinear) {
+            if let Ok(bl) = self
+                .bl
+                .resize_exact(cw_left, ch_bot, ResizeFilter::Bilinear)
+            {
                 canvas.paste(&bl, ox, oy + ch_top as i32);
             }
-            if let Ok(br) = self.br.resize_exact(cw_right, ch_bot, ResizeFilter::Bilinear) {
+            if let Ok(br) = self
+                .br
+                .resize_exact(cw_right, ch_bot, ResizeFilter::Bilinear)
+            {
                 canvas.paste(&br, ox + cw_left as i32, oy + ch_top as i32);
             }
             return;
@@ -854,11 +874,7 @@ pub(crate) fn element_silk_tone(attribute_id: u32) -> ElementSilkTone {
 }
 
 /// 生成并硬盘缓存指定属性与尺寸的无外框暗调影棚丝绸波纹底图（零常驻内存）。
-fn cached_element_silk_background(
-    width: u32,
-    height: u32,
-    attribute_id: u32,
-) -> Option<Image> {
+fn cached_element_silk_background(width: u32, height: u32, attribute_id: u32) -> Option<Image> {
     if u64::from(width) * u64::from(height) > 6_000_000 {
         return None;
     }
@@ -1348,11 +1364,7 @@ pub(crate) fn draw_glass_panel(
 
     if let Some(shadow) = cached_nine_slice_shadow(spec) {
         // 暗透玻璃统一配合顶部俯角主光源向下投射柔和阴影，避免顶部胶囊阴影反向朝上或侧溢撞到右侧标志
-        let (shadow_sx, shadow_sy) = if is_dark_glass {
-            (0.0, 7.0)
-        } else {
-            (sx, sy)
-        };
+        let (shadow_sx, shadow_sy) = if is_dark_glass { (0.0, 7.0) } else { (sx, sy) };
         shadow.draw_opaque_overlay(canvas, rect, shadow_sx, shadow_sy);
     }
 
@@ -1575,9 +1587,11 @@ fn bake_liquid_glass_refraction(
                 let u2 = u * u;
                 let bend = u2 * u;
                 let disp = max_disp * bend;
-                let pr = sample_bilinear(sx_base - nx * (disp * 1.14), sy_base - ny * (disp * 1.14));
+                let pr =
+                    sample_bilinear(sx_base - nx * (disp * 1.14), sy_base - ny * (disp * 1.14));
                 let pg = sample_bilinear(sx_base - nx * disp, sy_base - ny * disp);
-                let pb = sample_bilinear(sx_base - nx * (disp * 0.86), sy_base - ny * (disp * 0.86));
+                let pb =
+                    sample_bilinear(sx_base - nx * (disp * 0.86), sy_base - ny * (disp * 0.86));
                 // 仅在紧贴外沿的极窄弧面微弱聚光提亮（u^4），彻底消除内侧宽亮带轮廓
                 (pr[0], pg[1], pb[2], 1.0 + 0.18 * u2 * u2)
             } else {
@@ -3298,5 +3312,69 @@ mod tests {
                 "字重 {weight:?} 缺少「瑠」字形：w_ai={w_ai}, w_ai_liu={w_ai_liu}"
             );
         }
+    }
+
+    #[test]
+    fn bundled_fonts_cover_gb18030_traditional_kana_and_symbols() -> anyhow::Result<()> {
+        let fonts = wuwann_font_book();
+        let samples = [
+            ("简体与人名", "爱瑠 · 守岸人 · 喆淼垚焱犇朤曦瑾璇"),
+            ("常用繁体", "愛瑠夢龍風雲華國語書體臺灣繁體聲骸共鳴鏈"),
+            ("GB18030扩展", "㐀㐁㕥䶵龥 𠂇𠂉𠃌𠅤𠙶𠳐"),
+            (
+                "日文假名汉字",
+                "シロコ・テラー あいうえお アイウエオ 桜〜駅 ｱｲｳｴｵ ﾉﾍ ゕゖ",
+            ),
+            ("常见昵称符号", "★☆♡♥❤♪♫♬✿❀✦✧❄☀☾☽♛♚♠♣♦✞✔✘⑪⑳㉑㊿↔⇒◡◠⋆"),
+        ];
+
+        let ink = Color::from_hex(0x1C1E26);
+        for weight in [FontWeight::Regular, FontWeight::SemiBold, FontWeight::Bold] {
+            let style = TextStyle::new(30.0, ink).weight(weight);
+            for (label, text) in samples {
+                let metrics = fonts.measure_fast(text, &style);
+                assert!(
+                    metrics.width > 120.0,
+                    "字重 {weight:?} 下「{label}」渲染宽度异常：{}",
+                    metrics.width
+                );
+            }
+        }
+
+        if let Ok(out) = std::env::var("WUWANN_FONT_COVERAGE_PREVIEW_OUT")
+            && !out.trim().is_empty()
+        {
+            let mut canvas = Canvas::new(1320, 760, Color::from_hex(0xF8F7F4))?;
+            let weights = [
+                ("Regular/Demibold (450)", FontWeight::Regular),
+                ("SemiBold (520)", FontWeight::SemiBold),
+                ("Bold (630)", FontWeight::Bold),
+            ];
+            let mut y = 36.0;
+            for (w_label, weight) in weights {
+                canvas.draw_text(
+                    fonts,
+                    w_label,
+                    40.0,
+                    y,
+                    &TextStyle::new(18.0, Color::from_hex(0x8C7346)).weight(FontWeight::Bold),
+                );
+                y += 30.0;
+                for (label, text) in samples {
+                    canvas.draw_text(
+                        fonts,
+                        &format!("{label}：{text}"),
+                        40.0,
+                        y,
+                        &TextStyle::new(26.0, ink).weight(weight),
+                    );
+                    y += 38.0;
+                }
+                y += 24.0;
+            }
+            std::fs::write(out, canvas.encode_png()?)?;
+        }
+
+        Ok(())
     }
 }

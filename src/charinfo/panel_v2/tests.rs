@@ -646,6 +646,8 @@ fn render_cartethyia_v2_preview() -> Result<()> {
             "MiSans-Demibold.ttf",
             "MiSans-Semibold.ttf",
             "MiSans-Bold.ttf",
+            "MiSans-Supplement.ttf",
+            "WuWa-Symbols.ttf",
         ] {
             let p = dir.join(file);
             if p.exists() {
@@ -1570,7 +1572,8 @@ fn header_freshness_badge_clears_uid_and_level_divider() -> Result<()> {
             ranking: None,
         };
         let full = render_character_panel_v2_with_fonts(&sample, fonts)?;
-        let mut header_canvas = nuono_canvas::Canvas::new(CANVAS_WIDTH, 220, nuono_canvas::Color::TRANSPARENT)?;
+        let mut header_canvas =
+            nuono_canvas::Canvas::new(CANVAS_WIDTH, 220, nuono_canvas::Color::TRANSPARENT)?;
         header_canvas.paste(&full.into_image(), 0, 0);
         std::fs::write(out.trim(), header_canvas.encode_png()?)?;
     }

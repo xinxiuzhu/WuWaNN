@@ -9,7 +9,7 @@ use crate::{
     },
     database::{
         AvatarIdentity, Binding, WwRepository,
-        character_rank::{CharacterRankProof, ScopedCharacterSnapshot},
+        character_rank::{CharacterRankProof, CharacterRankReadScope, ScopedCharacterSnapshot},
     },
     graphics::CardRenderer,
     identity::{NativeOwner, ResolvedOwner},
@@ -123,18 +123,24 @@ impl CharacterRankService {
         self: &Arc<Self>,
         bot: &Bot,
         event: &Event<'_>,
-        query: CharacterRankQuery,
+        mut query: CharacterRankQuery,
     ) -> Result<CharacterRankPages> {
         query.validate()?;
         let native = NativeOwner::from_event(event)?;
         let target = NativeNotificationTarget::from_event(event)?;
         let group = if query.scope == CharacterRankScope::Group {
-            let group = NativeNotificationTarget::from_event(event)?;
-            ensure!(
-                crate::database::group_conversation(&group).is_ok(),
-                CharacterRankUserError("角色群排行请在群聊或频道查询".into())
-            );
-            Some(group)
+            if crate::database::group_conversation(&target).is_ok() {
+                Some(target.clone())
+            } else if !query.scope_explicit {
+                // 私聊未显式指定「群」时自动切换为本机 Bot 排行，方便私聊直接查榜。
+                query.scope = CharacterRankScope::Bot;
+                None
+            } else {
+                return Err(CharacterRankUserError(
+                    "角色群排行请在群聊或频道查询，私聊可使用 bot排行".into(),
+                )
+                .into());
+            }
         } else {
             None
         };
@@ -246,20 +252,31 @@ impl CharacterRankService {
                 self_prev_gap: None,
             }
         } else {
-            let group = group.ok_or_else(|| anyhow!("群排行目标缺失"))?;
-            let _ = self
-                .repository
-                .auto_enroll_owner_bindings_in_group(&proof.owner, &group)
-                .await;
-            let directory = crate::rank::fetch_group_member_directory(&bot, group_id).await;
-            let _ = self
-                .repository
-                .sync_group_members_from_platform_ids(&proof.owner, &group, &directory.user_ids)
-                .await;
-            group_nicknames = directory.nicknames;
+            let read_scope = match query.scope {
+                CharacterRankScope::Group => {
+                    let group = group.ok_or_else(|| anyhow!("群排行目标缺失"))?;
+                    let _ = self
+                        .repository
+                        .auto_enroll_owner_bindings_in_group(&proof.owner, &group)
+                        .await;
+                    let directory = crate::rank::fetch_group_member_directory(&bot, group_id).await;
+                    let _ = self
+                        .repository
+                        .sync_group_members_from_platform_ids(
+                            &proof.owner,
+                            &group,
+                            &directory.user_ids,
+                        )
+                        .await;
+                    group_nicknames = directory.nicknames;
+                    CharacterRankReadScope::Group(Box::new(group))
+                }
+                CharacterRankScope::Bot => CharacterRankReadScope::Bot(native.route().clone()),
+                CharacterRankScope::All => unreachable!("全服总榜已由上方分支处理"),
+            };
             let read = self
                 .repository
-                .character_rank_read(&proof.owner, &group, Some(&role_ids), requires_login)
+                .character_rank_read(&proof.owner, &read_scope, Some(&role_ids), requires_login)
                 .await?;
             let configuration = self.scoring_configuration.snapshot().await?;
             let report = self
@@ -279,7 +296,7 @@ impl CharacterRankService {
         };
         drop(token);
         self.ensure_current(&proof).await?;
-        if query.scope == CharacterRankScope::Group {
+        if query.scope != CharacterRankScope::All {
             Self::apply_group_nicknames(
                 &group_nicknames,
                 &proof.owner,
@@ -639,7 +656,7 @@ fn ranking_ids(catalog: &Catalog, resolved: &[u32], scope: CharacterRankScope) -
             .all(|id| catalog.entry_for(CatalogKind::Character, *id).is_some()),
         CharacterRankUserError("当前目录尚未收录该角色，不能可靠建立排行".into())
     );
-    if scope == CharacterRankScope::Group {
+    if scope != CharacterRankScope::All {
         Ok(pair.map_or_else(|| resolved.to_vec(), |p| p.to_vec()))
     } else {
         Ok(vec![resolved[0]])

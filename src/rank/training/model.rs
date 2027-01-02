@@ -57,6 +57,7 @@ pub enum TrainingQuery {
     },
     Rank {
         scope: TrainingScope,
+        scope_explicit: bool,
     },
 }
 
@@ -345,12 +346,8 @@ fn score_detail(
         .as_ref()
         .and_then(|p| p.equip_phantom_list.as_ref());
     // 库街区未调谐（+0）声骸的 subProps 为 null，属于正常的 0 条副词条；仅主词条缺失视为数据不完整。
-    let missing_main_props = known.is_some_and(|slots| {
-        slots
-            .iter()
-            .flatten()
-            .any(|e| e.main_props.is_none())
-    });
+    let missing_main_props =
+        known.is_some_and(|slots| slots.iter().flatten().any(|e| e.main_props.is_none()));
     if missing_main_props {
         entry.issue =
             Some("声骸主词条没有完整返回，评分未知；已返回明细保留，本次不提交该角色练度。");
@@ -368,8 +365,9 @@ fn score_detail(
                     .collect();
             }
             Err(_) => {
-                entry.issue =
-                    Some("角色、装备或评分条件所需资料不完整或未适配，评分未知；本次不提交该角色练度。")
+                entry.issue = Some(
+                    "角色、装备或评分条件所需资料不完整或未适配，评分未知；本次不提交该角色练度。",
+                )
             }
         }
     }

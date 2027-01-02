@@ -122,8 +122,7 @@ impl CardImportContext {
             .clone()
             .try_acquire_owned()
             .map_err(|_| anyhow!("识图正忙，请稍等几秒再试"))?;
-        let image_source = image_source(event)?
-            .ok_or_else(|| anyhow!("请附一张配装图再发送"))?;
+        let image_source = image_source(event)?.ok_or_else(|| anyhow!("请附一张配装图再发送"))?;
         let route = event
             .route()
             .ok_or_else(|| anyhow!("当前消息环境异常，请稍后再试"))?;

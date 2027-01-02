@@ -89,6 +89,7 @@ impl GachaRankMetric {
 #[derive(Clone, Debug)]
 pub struct GachaRankQuery {
     pub scope: GachaRankScope,
+    pub scope_explicit: bool,
     pub metric: GachaRankMetric,
     pub page: u8,
 }

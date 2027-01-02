@@ -38,9 +38,7 @@ fn sample_roles(base: f64, count: usize, with_chain: bool) -> Vec<TrainingRankRo
 
 fn load_local_char_portraits(ids: &[u32]) -> BTreeMap<u32, Image> {
     let mut map = BTreeMap::new();
-    let root = std::path::Path::new(
-        "data/wuwann/resources/waves_avatar",
-    );
+    let root = std::path::Path::new("data/wuwann/resources/waves_avatar");
     for &id in ids {
         let path = root.join(format!("role_head_{id}.png"));
         if let Ok(bytes) = std::fs::read(&path)

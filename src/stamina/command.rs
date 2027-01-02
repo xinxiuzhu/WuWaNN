@@ -155,10 +155,9 @@ impl StaminaSettings {
                         ids.iter().all(|id| catalog.is_traveler(*id)),
                         user_error("角色名称不明确，请使用更完整的角色名")
                     );
-                    let resolver = self
-                        .traveler_background
-                        .as_ref()
-                        .ok_or_else(|| user_error("漂泊者角色查询尚未初始化，请指定具体元素（如光主、暗主）"))?;
+                    let resolver = self.traveler_background.as_ref().ok_or_else(|| {
+                        user_error("漂泊者角色查询尚未初始化，请指定具体元素（如光主、暗主）")
+                    })?;
                     let revision = self
                         .repository
                         .user_preferences(&owner, uid)

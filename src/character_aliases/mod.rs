@@ -49,9 +49,10 @@ impl CharacterNameResolver {
             return Ok(target);
         }
         let key = normalize_alias(query);
-        let row = self.lookup(key).await?.ok_or_else(|| {
-            crate::utils::error_reply::user_error("未找到该角色，请检查角色名称")
-        })?;
+        let row = self
+            .lookup(key)
+            .await?
+            .ok_or_else(|| crate::utils::error_reply::user_error("未找到该角色，请检查角色名称"))?;
         catalog.resolve_alias_target(&row.target)?;
         Ok(row.target)
     }

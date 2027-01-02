@@ -1330,9 +1330,7 @@ mod tests {
         .expect("汇总角色未复刻失败");
 
         // 本地先读 WWUID 头像，缺失的（如 4.0 新角色安娜、莉莉）从库洛 Wiki 1105 自动补全
-        let local_avatar_dir = Path::new(
-            "data/wuwann/resources/waves_avatar",
-        );
+        let local_avatar_dir = Path::new("data/wuwann/resources/waves_avatar");
         let mut icons = BTreeMap::new();
         let mut missing_names = Vec::new();
         for entry in summary.all_entries() {

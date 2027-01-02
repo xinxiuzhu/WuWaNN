@@ -1862,9 +1862,7 @@ mod tests {
         let out_dir = std::path::Path::new(
             "/Users/nuono/.gemini/antigravity/brain/3cf98482-0b77-440f-8dc9-f628455f598f",
         );
-        let res_root = std::path::Path::new(
-            "data/wuwann/resources",
-        );
+        let res_root = std::path::Path::new("data/wuwann/resources");
         let data = sample_online_data();
         let reqs = data.media_requests();
         let mut media = DevelopCardMedia::default();

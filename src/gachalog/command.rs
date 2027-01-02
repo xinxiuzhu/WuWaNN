@@ -234,8 +234,8 @@ async fn execute(
     event: &Event<'_>,
     data: &MatchData,
 ) -> Result<()> {
-    let owner = owner_from_event(event)
-        .map_err(|_| invalid("暂时无法识别你的账号，请稍后再试。"))?;
+    let owner =
+        owner_from_event(event).map_err(|_| invalid("暂时无法识别你的账号，请稍后再试。"))?;
     if !event.is_private()
         && let Ok(native) = NativeOwner::from_event(event)
         && let Ok(resolved) = context.repository.resolve_owner(&native).await
@@ -521,7 +521,17 @@ async fn selected_uid(
         .repository
         .resolve_owner(&NativeOwner::from_event(event)?)
         .await?;
-    context.repository.default_binding(&owner).await?.map(|binding| binding.server_id.map_or(binding.game_uid.clone(), |server| format!("{}@{server}",binding.game_uid)))
+    context
+        .repository
+        .default_binding(&owner)
+        .await?
+        .map(|binding| {
+            binding
+                .server_id
+                .map_or(binding.game_uid.clone(), |server| {
+                    format!("{}@{server}", binding.game_uid)
+                })
+        })
         .ok_or_else(|| invalid("还没绑定账号，请先发送 ww登录，或直接附带 UID 再试。"))
 }
 

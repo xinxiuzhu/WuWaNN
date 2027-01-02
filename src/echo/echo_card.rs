@@ -983,8 +983,7 @@ mod tests {
 
     #[test]
     fn render_echo_ranking_preview() -> Result<()> {
-        let local_res =
-            Path::new("data/wuwann/resources");
+        let local_res = Path::new("data/wuwann/resources");
         let kit_assets = Path::new("/Users/nuono/nuonobot/ww-panel-arc-orbit-kit/assets");
         let panel_ui = PanelUi::bundled()?;
 

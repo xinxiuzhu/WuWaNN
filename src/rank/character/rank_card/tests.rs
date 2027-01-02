@@ -315,6 +315,7 @@ fn preview_live_character_rank_cards() {
         query: CharacterRankQuery {
             character: "卡提希娅".into(),
             scope: CharacterRankScope::Group,
+            scope_explicit: false,
             metric: CharacterRankMetric::Damage,
             page: 1,
         },
@@ -415,6 +416,7 @@ fn preview_live_character_rank_cards() {
         query: CharacterRankQuery {
             character: "卡提希娅".into(),
             scope: CharacterRankScope::All,
+            scope_explicit: true,
             metric: CharacterRankMetric::Damage,
             page: 1,
         },

@@ -511,12 +511,10 @@ fn render_wiki_previews_to_artifacts() {
             std::fs::write(format!("{out_dir}/{filename}"), page.bytes).unwrap();
         };
 
-    let jinhsi_portrait = std::fs::read(
-        "data/wuwann/resources/role_pile/role_pile_1304.png",
-    )
-    .ok()
-    .and_then(|bytes| image::load_from_memory(&bytes).ok())
-    .map(|i| Arc::new(i.to_rgba8()));
+    let jinhsi_portrait = std::fs::read("data/wuwann/resources/role_pile/role_pile_1304.png")
+        .ok()
+        .and_then(|bytes| image::load_from_memory(&bytes).ok())
+        .map(|i| Arc::new(i.to_rgba8()));
 
     render_with_plan(
         &archive.chains(1304).unwrap(),

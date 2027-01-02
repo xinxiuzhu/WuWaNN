@@ -4,6 +4,7 @@ use anyhow::{Result, ensure};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CharacterRankScope {
     Group,
+    Bot,
     All,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,6 +30,7 @@ impl CharacterRankMetric {
 pub struct CharacterRankQuery {
     pub character: String,
     pub scope: CharacterRankScope,
+    pub scope_explicit: bool,
     pub metric: CharacterRankMetric,
     pub page: u8,
 }
@@ -46,7 +48,7 @@ impl CharacterRankQuery {
         );
         ensure!(
             self.scope == CharacterRankScope::All || self.page == 1,
-            CharacterRankUserError("群榜展示前20名与本人；只有总排行接收页码".into())
+            CharacterRankUserError("群榜与本机榜展示前20名与本人；只有总排行接收页码".into())
         );
         Ok(())
     }

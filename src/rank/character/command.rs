@@ -10,12 +10,19 @@ use std::sync::Arc;
 
 pub fn request_from_match(data: &MatchData) -> Result<CharacterRankQuery> {
     let raw = data.named("character").unwrap_or("").trim();
-    let scope = match data.named("scope") {
-        Some("总排行") => CharacterRankScope::All,
-        Some("排行") => CharacterRankScope::Group,
+    let raw_scope = data
+        .named("scope")
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    let (mut scope, mut scope_explicit) = match raw_scope.as_str() {
+        "总排行" => (CharacterRankScope::All, true),
+        "群排行" => (CharacterRankScope::Group, true),
+        "bot排行" | "本bot排行" | "机器人排行" => (CharacterRankScope::Bot, true),
+        "排行" => (CharacterRankScope::Group, false),
         _ => {
             return Err(CharacterRankUserError(
-                "角色榜仅支持 排行 / 评分排行 / 总排行 / 评分总排行".into(),
+                "角色榜仅支持 排行 / 群排行 / bot排行 / 总排行（可加「评分」查声骸评分）".into(),
             )
             .into());
         }
@@ -25,32 +32,59 @@ pub fn request_from_match(data: &MatchData) -> Result<CharacterRankQuery> {
     } else {
         (raw.to_owned(), CharacterRankMetric::Damage)
     };
-    let raw_page = data.named("params").unwrap_or("").trim();
+    let raw_params = data.named("params").unwrap_or("").trim();
     ensure!(
-        raw_page.len() <= 32,
-        CharacterRankUserError("页码参数过长".into())
+        raw_params.len() <= 64,
+        CharacterRankUserError("排行参数过长".into())
     );
-    let number = raw_page
-        .strip_prefix('第')
-        .and_then(|s| s.strip_suffix('页'))
-        .unwrap_or(raw_page)
-        .trim();
-    let page = if raw_page.is_empty() {
-        1
-    } else {
-        ensure!(
-            !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()),
-            CharacterRankUserError("角色总排行页码请写作1–5或第N页".into())
-        );
-        number
-            .parse::<u8>()
-            .map_err(|_| CharacterRankUserError("角色总排行页码支持1–5".into()))?
-    };
+    let mut page: Option<u8> = None;
+    for token in raw_params.split_whitespace() {
+        let lower = token.to_ascii_lowercase();
+        match lower.as_str() {
+            "bot" | "本bot" | "机器人" => {
+                ensure!(
+                    !scope_explicit,
+                    CharacterRankUserError("排行范围不能重复或冲突指定".into())
+                );
+                scope = CharacterRankScope::Bot;
+                scope_explicit = true;
+            }
+            "群" | "group" => {
+                ensure!(
+                    !scope_explicit,
+                    CharacterRankUserError("排行范围不能重复或冲突指定".into())
+                );
+                scope = CharacterRankScope::Group;
+                scope_explicit = true;
+            }
+            _ => {
+                let number = token
+                    .strip_prefix('第')
+                    .and_then(|s| s.strip_suffix('页'))
+                    .unwrap_or(token)
+                    .trim();
+                ensure!(
+                    page.is_none()
+                        && !number.is_empty()
+                        && number.bytes().all(|b| b.is_ascii_digit()),
+                    CharacterRankUserError(
+                        "角色总排行页码请写作1–5或第N页；查本机榜请加 bot".into()
+                    )
+                );
+                page = Some(
+                    number
+                        .parse::<u8>()
+                        .map_err(|_| CharacterRankUserError("角色总排行页码支持1–5".into()))?,
+                );
+            }
+        }
+    }
     let query = CharacterRankQuery {
         character,
         scope,
+        scope_explicit,
         metric,
-        page,
+        page: page.unwrap_or(1),
     };
     query.validate()?;
     Ok(query)
@@ -99,15 +133,15 @@ impl CommandHandler for CharacterRankHandler {
 pub fn commands(service: CharacterRankServiceHandle) -> Vec<Command> {
     vec![
         Command::new(
-            r"^(?P<character>.+?)(?P<scope>总排行|排行)(?P<params>[\s\S]*)$",
+            r"^(?i:(?P<character>.+?)(?P<scope>总排行|群排行|本bot排行|bot排行|机器人排行|排行))(?P<params>[\s\S]*)$",
             Arc::new(CharacterRankHandler { service }),
         )
         .match_type(TriggerType::Regex)
         .priority(30)
         .block(true)
         .display_name("角色伤害 / 评分榜")
-        .description("角色群排行与全服总排行（默认伤害，加「评分」查声骸评分）")
-        .usage("ww今汐排行 / ww今汐总排行"),
+        .description("角色群排行、本机 Bot 排行与全服总排行（默认伤害，加「评分」查声骸评分）")
+        .usage("ww今汐排行 / ww今汐bot排行 / ww今汐总排行"),
     ]
 }
 
@@ -125,10 +159,11 @@ mod tests {
     }
 
     #[test]
-    fn parses_exact_four_rank_commands_only() {
+    fn parses_character_rank_group_bot_and_all_scopes() {
         let q1 = request_from_match(&matched("卡提希娅", "排行", "")).unwrap();
         assert_eq!(q1.character, "卡提希娅");
         assert_eq!(q1.scope, CharacterRankScope::Group);
+        assert!(!q1.scope_explicit);
         assert_eq!(q1.metric, CharacterRankMetric::Damage);
 
         let q2 = request_from_match(&matched("卡提希娅评分", "排行", "")).unwrap();
@@ -139,6 +174,7 @@ mod tests {
         let q3 = request_from_match(&matched("卡提希娅", "总排行", "2")).unwrap();
         assert_eq!(q3.character, "卡提希娅");
         assert_eq!(q3.scope, CharacterRankScope::All);
+        assert!(q3.scope_explicit);
         assert_eq!(q3.metric, CharacterRankMetric::Damage);
         assert_eq!(q3.page, 2);
 
@@ -148,7 +184,24 @@ mod tests {
         assert_eq!(q4.metric, CharacterRankMetric::Score);
         assert_eq!(q4.page, 3);
 
-        assert!(request_from_match(&matched("卡提希娅", "群排行", "")).is_err());
+        let q5 = request_from_match(&matched("卡提希娅", "BOT排行", "")).unwrap();
+        assert_eq!(q5.character, "卡提希娅");
+        assert_eq!(q5.scope, CharacterRankScope::Bot);
+        assert!(q5.scope_explicit);
+        assert_eq!(q5.metric, CharacterRankMetric::Damage);
+
+        let q6 = request_from_match(&matched("卡提希娅评分", "排行", " bot")).unwrap();
+        assert_eq!(q6.character, "卡提希娅");
+        assert_eq!(q6.scope, CharacterRankScope::Bot);
+        assert!(q6.scope_explicit);
+        assert_eq!(q6.metric, CharacterRankMetric::Score);
+
+        let q7 = request_from_match(&matched("卡提希娅", "群排行", "")).unwrap();
+        assert_eq!(q7.scope, CharacterRankScope::Group);
+        assert!(q7.scope_explicit);
+
+        assert!(request_from_match(&matched("卡提希娅", "总排行", "bot")).is_err());
+        assert!(request_from_match(&matched("卡提希娅", "bot排行", "2")).is_err());
         assert!(request_from_match(&matched("卡提希娅", "排名", "")).is_err());
         assert!(request_from_match(&matched("卡提希娅", "总排名", "")).is_err());
     }

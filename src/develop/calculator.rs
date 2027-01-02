@@ -236,10 +236,7 @@ fn materials(catalog: &Catalog, bucket: &Bucket) -> Vec<DevelopMaterialCost> {
             DevelopMaterialCost {
                 id,
                 quantity,
-                name: material.map_or_else(
-                    || "未收录材料".into(),
-                    |entry| entry.name.clone(),
-                ),
+                name: material.map_or_else(|| "未收录材料".into(), |entry| entry.name.clone()),
                 quality: material
                     .and_then(|entry| entry.data.get("rarity")?.as_u64())
                     .and_then(|value| u32::try_from(value).ok()),
@@ -528,11 +525,14 @@ pub fn online_plan(
             .map(|entry| entry.name.as_str())
             .unwrap_or("该角色");
         if role_id != input.role_id {
-            plan.notes.push(format!("已按本人拥有的同形态角色（{role_name}）进行规划。"));
+            plan.notes
+                .push(format!("已按本人拥有的同形态角色（{role_name}）进行规划。"));
         }
         let is_owned = owned.contains(&role_id);
         if !is_owned {
-            plan.notes.push(format!("{role_name} 不在本人拥有列表中，按角色和五项技能 1 级规划；不表示已拥有该角色。"));
+            plan.notes.push(format!(
+                "{role_name} 不在本人拥有列表中，按角色和五项技能 1 级规划；不表示已拥有该角色。"
+            ));
         }
         let status = if is_owned {
             let matches: Vec<_> = statuses
@@ -662,7 +662,9 @@ pub fn online_plan(
                 }
             }
         } else if is_owned {
-            plan.notes.push(format!("{role_name} 没有已存装备面板，本次不指定武器、不包含武器培养成本。"));
+            plan.notes.push(format!(
+                "{role_name} 没有已存装备面板，本次不指定武器、不包含武器培养成本。"
+            ));
         } else {
             plan.notes.push(format!(
                 "{role_name} 没有明确武器信息或专武映射，在线请求不指定武器。"

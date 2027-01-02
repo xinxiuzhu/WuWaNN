@@ -293,7 +293,11 @@ impl WikiService {
             _ => {
                 let candidates = ids
                     .iter()
-                    .filter_map(|id| catalog.entry_for(kind, *id).map(|entry| entry.name.as_str()))
+                    .filter_map(|id| {
+                        catalog
+                            .entry_for(kind, *id)
+                            .map(|entry| entry.name.as_str())
+                    })
                     .collect::<std::collections::BTreeSet<_>>()
                     .into_iter()
                     .collect::<Vec<_>>();

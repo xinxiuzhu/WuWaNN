@@ -496,8 +496,7 @@ fn select_superseded_mcgf_fillers(
                 .iter()
                 .filter(|&&(_, d_idx)| document.pulls[d_idx].same_content(target))
                 .count();
-            let chosen_cycle =
-                matching_cycles[matching_cycles.len().saturating_sub(inc_same_cnt)];
+            let chosen_cycle = matching_cycles[matching_cycles.len().saturating_sub(inc_same_cnt)];
             anchor = Some((chosen_cycle, inc_pos));
             break;
         }

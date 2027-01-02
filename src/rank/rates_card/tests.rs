@@ -38,8 +38,7 @@ fn renders_empty_hold_and_appear_cards_without_panic() {
 fn preview_live_hold_and_appear_cards() {
     let brain = "/Users/nuono/.gemini/antigravity/brain/3cf98482-0b77-440f-8dc9-f628455f598f";
     let catalog = Catalog::bundled().expect("bundled catalog");
-    let avatar_dir =
-        "data/wuwann/resources/waves_avatar";
+    let avatar_dir = "data/wuwann/resources/waves_avatar";
 
     let total_players = 148_620u64;
     let samples: &[(u32, f64, [f64; 7])] = &[

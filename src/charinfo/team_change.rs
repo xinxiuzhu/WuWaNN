@@ -285,7 +285,10 @@ async fn dynamic_member<'a>(
     }
     // The closed suffix grammar yields at most four candidates, preventing
     // arbitrary substring database searches while allowing names ending digits.
-    ensure!(candidates.len() <= 3, "队友后缀有歧义，请使用更明确的角色名");
+    ensure!(
+        candidates.len() <= 3,
+        "队友后缀有歧义，请使用更明确的角色名"
+    );
     for (candidate, suffix) in candidates {
         if candidate.chars().count() > MAX_NAME_CHARACTERS {
             continue;

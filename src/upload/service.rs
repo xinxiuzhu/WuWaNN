@@ -324,9 +324,7 @@ impl PersonalUploadService {
                                 && row.rules_version == NORMALIZATION_RULE_VERSION
                                 && (row.resource_version == catalog_version
                                     || row.resource_version.starts_with("legacy:")),
-                            UploadUserError(format!(
-                                "{role_name}缓存来源版本不兼容，本次未上传。"
-                            ))
+                            UploadUserError(format!("{role_name}缓存来源版本不兼容，本次未上传。"))
                         );
                         let (_, byte_len) =
                             crate::database::panels::canonical_panel_hash(&row.detail)?;
@@ -507,9 +505,7 @@ impl PersonalUploadService {
                     }
                     return Ok(format!(
                         "UID {} 的{}上传未完成（{}），请稍后查看榜单后再决定是否重试。",
-                        proof.binding.game_uid,
-                        description,
-                        message,
+                        proof.binding.game_uid, description, message,
                     ));
                 }
             }

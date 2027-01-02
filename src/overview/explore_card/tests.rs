@@ -207,9 +207,7 @@ fn preview_live_explore_atlas() {
     data.player.nickname = "千秋".to_owned();
     data.player.union_level = Some(80);
     data.player.world_level = Some(8);
-    let avatar_path = Path::new(
-        "data/wuwann/resources/waves_avatar/1409.png",
-    );
+    let avatar_path = Path::new("data/wuwann/resources/waves_avatar/1409.png");
     if avatar_path.exists()
         && let Ok(av) = Image::open(avatar_path)
     {

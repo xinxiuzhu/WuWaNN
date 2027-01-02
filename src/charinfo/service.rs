@@ -657,12 +657,24 @@ impl PanelService {
                 .await
                 .is_ok()
         {
-            let _ = managed_delivery(&self.tasks,"refreshed-roster-partial-notice",async move {
-                target.validate_for_owner(&notice_owner)?;
-                bot.send_native_routed_notify(&target.route,&target.target,
-                    format!("已发送 {sent}/{total} 页，其余页面发送失败，可用 ww面板 翻页查看。")).await?;
-                Ok(())
-            },None).await;
+            let _ = managed_delivery(
+                &self.tasks,
+                "refreshed-roster-partial-notice",
+                async move {
+                    target.validate_for_owner(&notice_owner)?;
+                    bot.send_native_routed_notify(
+                        &target.route,
+                        &target.target,
+                        format!(
+                            "已发送 {sent}/{total} 页，其余页面发送失败，可用 ww面板 翻页查看。"
+                        ),
+                    )
+                    .await?;
+                    Ok(())
+                },
+                None,
+            )
+            .await;
         }
         result
     }
@@ -723,9 +735,7 @@ impl PanelService {
                     bot.send_native_routed_notify(
                         &target.route,
                         &target.target,
-                        format!(
-                            "已发送 {sent}/{total} 页，其余页面发送失败，请稍后重试。"
-                        ),
+                        format!("已发送 {sent}/{total} 页，其余页面发送失败，请稍后重试。"),
                     )
                     .await?;
                     Ok(())
@@ -1029,9 +1039,9 @@ impl PanelService {
     /// 将角色名/别名解析为单个目标角色 ID（漂泊者男女同属性变体默认取首个 ID，跨角色歧义明确提示）。
     pub async fn resolve_single_character_id(&self, query: &str) -> Result<u32> {
         let ids = self.names.resolve(query).await?;
-        let first = *ids.first().ok_or_else(|| {
-            crate::utils::error_reply::user_error("未找到该角色，请检查角色名称")
-        })?;
+        let first = *ids
+            .first()
+            .ok_or_else(|| crate::utils::error_reply::user_error("未找到该角色，请检查角色名称"))?;
         if ids.len() > 1 {
             let catalog = self.catalog.get();
             let first_name = catalog
