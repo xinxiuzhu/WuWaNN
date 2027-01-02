@@ -1,7 +1,7 @@
 //! 各类排行榜高定卡片共用的 Hero 顶栏本人排名条、区服/来源机器人标签、榜首皇冠与默认头像配色组件。
 
 use crate::render::theme::{FastCanvasText, FastFontMeasure};
-use chrono::{NaiveDateTime, TimeZone, Utc};
+use chrono::{DateTime, NaiveDateTime, TimeZone, Utc};
 use std::sync::OnceLock;
 
 use nuono_canvas::{
@@ -257,10 +257,32 @@ pub(crate) fn valid_remote_qq_id(raw: Option<&str>) -> Option<String> {
     }
 }
 
-/// 计算奇点矩阵距离本期刷新的剩余时间文本（优先采用真实结束时间戳，否则回退当前协议版本截止时间）。
-pub(crate) fn format_matrix_countdown(source_end_time: Option<i64>) -> Option<String> {
+/// 计算奇点矩阵距离本期刷新的剩余时间文本（正确换算库洛返回的剩余毫秒数，异常时回退当前协议版本截止时间）。
+pub(crate) fn format_matrix_countdown(
+    source_end_time: Option<(i64, DateTime<Utc>)>,
+) -> Option<String> {
     let now_ts = Utc::now().timestamp();
-    let end_ts = source_end_time.filter(|&ts| ts > 0).or_else(|| {
+    let max_valid_end = now_ts + 180 * 86_400;
+    let min_valid_end = now_ts - 365 * 86_400;
+
+    let resolved_from_source = source_end_time.and_then(|(raw, observed_at)| {
+        if raw <= 0 {
+            return None;
+        }
+        let candidate = if raw >= 1_000_000_000_000 {
+            // 毫秒级 Unix 绝对时间戳
+            raw / 1000
+        } else if (min_valid_end..=max_valid_end).contains(&raw) {
+            // 秒级 Unix 绝对时间戳
+            raw
+        } else {
+            // 库洛 akiBox 接口惯例：相对 observed_at 的剩余毫秒数
+            observed_at.timestamp().saturating_add(raw / 1000)
+        };
+        (candidate <= max_valid_end).then_some(candidate)
+    });
+
+    let end_ts = resolved_from_source.or_else(|| {
         let naive =
             NaiveDateTime::parse_from_str(SOURCE_RANK_VERSION_END_AT, "%Y-%m-%d %H:%M:%S").ok()?;
         let dt = chrono_tz::Asia::Shanghai

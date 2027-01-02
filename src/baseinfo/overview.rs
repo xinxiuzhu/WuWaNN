@@ -370,6 +370,7 @@ impl CommandHandler for AccountOverviewHandler {
             if let Some(visitor) = service.visitor()
                 && let Some(page) = visitor
                     .query_if_public(
+                        bot,
                         event,
                         crate::public_visitor::VisitorKind::Account,
                         request.uid.as_deref(),

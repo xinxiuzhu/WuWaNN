@@ -1218,7 +1218,7 @@ mod tests {
             "/Users/nuono/.gemini/antigravity/brain/3cf98482-0b77-440f-8dc9-f628455f598f",
         );
         let avatar_root = std::path::Path::new(
-            "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource/waves_avatar",
+            "data/wuwann/resources/waves_avatar",
         );
         let role_ids = [1409_u32, 1505, 1506, 1304, 1205, 1603, 1107, 1503];
         let mut player_avatars = BTreeMap::new();
@@ -1245,7 +1245,7 @@ mod tests {
             (
                 "今汐护体",
                 "700881234",
-                "早柚Bot",
+                "星声Bot",
                 46.5,
                 39.2,
                 1120,

@@ -35,7 +35,7 @@ pub fn format_codes_text(codes: &[RedemptionCode], now: DateTime<Utc>) -> String
             .or_else(|| {
                 item.expires_at.map(|ts| {
                     format!(
-                        "有效期截止至 {}（北京时间）",
+                        "有效期截止至 {}",
                         ts.with_timezone(&Shanghai).format("%Y-%m-%d %H:%M")
                     )
                 })

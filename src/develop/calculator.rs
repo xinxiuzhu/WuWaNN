@@ -649,9 +649,9 @@ pub fn online_plan(
                     || "时间未记录".into(),
                     |time| {
                         time.with_timezone(
-                            &chrono::FixedOffset::east_opt(8 * 3600).expect("valid Beijing offset"),
+                            &chrono::FixedOffset::east_opt(8 * 3600).expect("valid UTC+8 offset"),
                         )
-                        .format("%Y-%m-%d %H:%M:%S 北京时间")
+                        .format("%Y-%m-%d %H:%M:%S")
                         .to_string()
                     },
                 );

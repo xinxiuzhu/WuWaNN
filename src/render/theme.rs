@@ -1861,18 +1861,26 @@ fn draw_player_capsule_header_impl(
         ),
     );
 
-    // 昵称、可选国际服区服标签与 UID。
+    // 昵称、可选国际服区服/公开访客标签与 UID。
     let text_x = avatar_x + avatar_d as f32 + if compact { 20.0 } else { 26.0 };
-    let has_region_badge = info.region_badge.as_deref().is_some_and(|s| !s.is_empty());
+    let region_badge = info.region_badge.as_deref().filter(|s| !s.is_empty());
+    let badge_style = TextStyle::new(if compact { 15.0 } else { 17.0 }, palette.gold_bright)
+        .weight(FontWeight::Bold)
+        .anchor(TextAnchor::Center);
+    let badge_w = region_badge.map(|region| {
+        let min_w = if compact { 60.0 } else { 68.0 };
+        let measured = fonts.measure_fast(region, &badge_style).width;
+        (measured + if compact { 20.0 } else { 24.0 }).max(min_w)
+    });
+    let region_extra = badge_w.map_or(0.0, |w| w + 12.0);
     let name_max_w = if let Some((_, div_x)) = levels_layout {
         if compact {
-            (capsule_w - 436.0).max(190.0)
+            (capsule_w - 436.0 - region_extra).max(150.0)
         } else {
-            let region_extra = if has_region_badge { 80.0 } else { 0.0 };
-            (div_x - text_x - 24.0 - region_extra).max(260.0)
+            (div_x - text_x - 24.0 - region_extra).max(220.0)
         }
     } else {
-        400.0
+        (capsule_rect.right() - text_x - 28.0 - region_extra).max(180.0)
     };
     let name_metrics = draw_text_with(
         canvas,
@@ -1886,9 +1894,8 @@ fn draw_player_capsule_header_impl(
             .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
     );
 
-    if let Some(region) = info.region_badge.as_deref().filter(|s| !s.is_empty()) {
+    if let (Some(region), Some(badge_w)) = (region_badge, badge_w) {
         let badge_x = text_x + name_metrics.width.min(name_max_w) + 12.0;
-        let badge_w = if compact { 60.0 } else { 68.0 };
         let badge_h = if compact { 25.0 } else { 30.0 };
         let badge_rect = Rect::new(
             badge_x,
@@ -1912,9 +1919,7 @@ fn draw_player_capsule_header_impl(
             region,
             badge_rect.x + badge_w / 2.0,
             badge_rect.y + badge_h / 2.0,
-            &TextStyle::new(if compact { 15.0 } else { 17.0 }, palette.gold_bright)
-                .weight(FontWeight::Bold)
-                .anchor(TextAnchor::Center),
+            &badge_style,
         );
     }
 
@@ -3279,5 +3284,19 @@ mod tests {
             std::fs::write(out, &png)?;
         }
         Ok(())
+    }
+
+    #[test]
+    fn bundled_misans_renders_liu_glyph() {
+        let fonts = wuwann_font_book();
+        for weight in [FontWeight::Medium, FontWeight::SemiBold, FontWeight::Bold] {
+            let style = TextStyle::new(36.0, Color::WHITE).weight(weight);
+            let w_ai = fonts.measure_fast("爱", &style).width;
+            let w_ai_liu = fonts.measure_fast("爱瑠", &style).width;
+            assert!(
+                w_ai_liu > w_ai + 20.0,
+                "字重 {weight:?} 缺少「瑠」字形：w_ai={w_ai}, w_ai_liu={w_ai_liu}"
+            );
+        }
     }
 }

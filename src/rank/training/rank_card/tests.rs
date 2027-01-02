@@ -39,7 +39,7 @@ fn sample_roles(base: f64, count: usize, with_chain: bool) -> Vec<TrainingRankRo
 fn load_local_char_portraits(ids: &[u32]) -> BTreeMap<u32, Image> {
     let mut map = BTreeMap::new();
     let root = std::path::Path::new(
-        "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource/waves_avatar",
+        "data/wuwann/resources/waves_avatar",
     );
     for &id in ids {
         let path = root.join(format!("role_head_{id}.png"));
@@ -162,7 +162,7 @@ fn render_training_rank_previews_to_artifacts() {
 
     // 全服练度总榜预览（含区服、来源机器人、前 10 角色、最高分与第 21 条榜尾本人行）
     let bot_names = [
-        "早柚Bot",
+        "星声Bot",
         "守岸人助手",
         "诺诺Bot",
         "黑海岸主机",

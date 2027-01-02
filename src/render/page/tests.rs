@@ -512,7 +512,7 @@ fn render_wiki_previews_to_artifacts() {
         };
 
     let jinhsi_portrait = std::fs::read(
-        "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource/role_pile/role_pile_1304.png",
+        "data/wuwann/resources/role_pile/role_pile_1304.png",
     )
     .ok()
     .and_then(|bytes| image::load_from_memory(&bytes).ok())

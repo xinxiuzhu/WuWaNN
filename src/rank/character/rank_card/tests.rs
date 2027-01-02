@@ -43,13 +43,13 @@ fn preview_live_character_rank_cards() {
     let artifact_dir =
         Path::new("/Users/nuono/.gemini/antigravity/brain/3cf98482-0b77-440f-8dc9-f628455f598f");
 
-    let gsuid_res = Path::new("/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource");
-    let artwork = std::fs::read(gsuid_res.join("role_pile/role_pile_1409.png"))
+    let local_res = Path::new("data/wuwann/resources");
+    let artwork = std::fs::read(local_res.join("role_pile/role_pile_1409.png"))
         .ok()
         .and_then(|bytes| Image::decode(&bytes).ok());
 
-    let weapon_dir = gsuid_res.join("waves_weapon");
-    let avatar_dir = gsuid_res.join("waves_avatar");
+    let weapon_dir = local_res.join("waves_weapon");
+    let avatar_dir = local_res.join("waves_avatar");
 
     let mut weapon_icons = BTreeMap::new();
     let sig_wid = catalog
@@ -361,7 +361,7 @@ fn preview_live_character_rank_cards() {
     // 2. 全服伤害总榜预览（含区服、武器等级、来源机器人、每行独立期望招式与榜尾本人行）
     let bot_aliases = [
         "诺诺Bot",
-        "早柚Bot",
+        "星声Bot",
         "守岸人助手",
         "黑海岸主机",
         "今州情报站",

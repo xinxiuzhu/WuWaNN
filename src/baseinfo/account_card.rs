@@ -974,16 +974,16 @@ mod tests {
 
     #[test]
     fn render_account_card_preview() -> Result<()> {
-        let gsuid_res =
-            Path::new("/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource");
+        let local_res =
+            Path::new("data/wuwann/resources");
         let kit_assets = Path::new("/Users/nuono/nuonobot/ww-panel-arc-orbit-kit/assets");
         let catalog = Catalog::bundled()?;
 
         let load_avatar = |id: u32| -> Option<Image> {
-            load_optional_image(gsuid_res.join(format!("waves_avatar/role_head_{id}.png")))
+            load_optional_image(local_res.join(format!("waves_avatar/role_head_{id}.png")))
         };
         let load_weapon = |id: u32| -> Option<Image> {
-            load_optional_image(gsuid_res.join(format!("waves_weapon/weapon_{id}.png")))
+            load_optional_image(local_res.join(format!("waves_weapon/weapon_{id}.png")))
         };
 
         // 46 位真实角色 + 真实专武/常用武器样例，正面模拟真实重度玩家全 Box 展示效果

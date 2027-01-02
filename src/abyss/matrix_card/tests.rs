@@ -30,7 +30,7 @@ fn gold_cost_counts_only_five_star_characters_and_chains_excluding_rover() {
     assert_eq!(c0.gold_cost(), 1);
     assert!(c0.is_counted_five_star());
 
-    // 免费主角漂泊者（6链）= 0 金，且不计入五星人数
+    // 免费主角漂泊者（6链）= 0 金，且不计入限定人数
     let rover = MatrixRoleSlot {
         role_id: 1501,
         name: Some("漂泊者·衍射".to_owned()),
@@ -40,6 +40,27 @@ fn gold_cost_counts_only_five_star_characters_and_chains_excluding_rover() {
     };
     assert_eq!(rover.gold_cost(), 0);
     assert!(!rover.is_counted_five_star());
+
+    // 常驻五星（如 5 链维里奈、6 链卡卡罗）= 0 金，且不计入限定人数
+    let verina = MatrixRoleSlot {
+        role_id: 1503,
+        name: Some("维里奈".to_owned()),
+        star_level: 5,
+        chain: Some(5),
+        portrait: None,
+    };
+    assert_eq!(verina.gold_cost(), 0);
+    assert!(!verina.is_counted_five_star());
+
+    let calcharo_by_name = MatrixRoleSlot {
+        role_id: 0,
+        name: Some("卡卡罗".to_owned()),
+        star_level: 5,
+        chain: Some(6),
+        portrait: None,
+    };
+    assert_eq!(calcharo_by_name.gold_cost(), 0);
+    assert!(!calcharo_by_name.is_counted_five_star());
 
     // 4星角色 = 0 金
     let four_star = MatrixRoleSlot {
@@ -102,6 +123,11 @@ fn renders_locked_and_visitor_matrix_cards_without_panic() {
     let visitor_img = render_matrix_card_rgba(&visitor_data).expect("render visitor card");
     assert_eq!(visitor_img.width(), CANVAS_WIDTH);
     assert!(visitor_img.height() >= 450);
+    if let Ok(out) = std::env::var("WUWANN_MATRIX_VISITOR_OUT")
+        && !out.trim().is_empty()
+    {
+        visitor_img.save(out.trim()).expect("save visitor preview");
+    }
 }
 
 #[test]
@@ -203,7 +229,7 @@ fn preview_live_matrix_cards() {
         }
     }
 
-    let matrix_icon_dir = "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/other/matrix";
+    let matrix_icon_dir = "data/wuwann/resources/matrix";
     let buff_keys = ["local://buff_1", "local://buff_2", "local://buff_3"];
     let mut images = BTreeMap::new();
     for (key, fname) in [

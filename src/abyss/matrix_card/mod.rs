@@ -39,8 +39,14 @@ pub(super) const EMPTY_PANEL_H: f32 = 176.0;
 
 pub(super) const MAX_MATRIX_ASSET_URLS: usize = 200;
 
-/// 免费主角「漂泊者」全属性形态的角色 ID，统计角色金数时不计入。
+/// 免费主角「漂泊者」全属性形态的角色 ID，统计限定金数时不计入。
 pub(super) const ROVER_ROLE_IDS: &[u32] = &[1309, 1310, 1406, 1408, 1501, 1502, 1604, 1605];
+
+/// 常驻五星角色 ID（凌阳、安可、卡卡罗、鉴心、维里奈），统计限定金数时不计入。
+pub(super) const STANDARD_FIVE_STAR_ROLE_IDS: &[u32] = &[1104, 1203, 1301, 1405, 1503];
+
+/// 常驻五星角色名称（当接口仅返回图标/名称而缺少角色 ID 时兜底识别）。
+pub(super) const STANDARD_FIVE_STAR_NAMES: &[&str] = &["凌阳", "安可", "卡卡罗", "鉴心", "维里奈"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum MatrixRank {
@@ -55,18 +61,19 @@ pub(crate) enum MatrixRank {
 }
 
 impl MatrixRank {
+    /// 按奇点扩张 S3「心明魇灭」现行官方段位线判定评级（与 `ScoreLevelRule` 对齐）。
     pub(crate) fn from_score(score: u64) -> Self {
-        if score >= 58_000 {
+        if score >= 73_000 {
             Self::KingColor
-        } else if score >= 45_000 {
+        } else if score >= 56_000 {
             Self::KingGold
-        } else if score >= 37_000 {
+        } else if score >= 46_000 {
             Self::Sss
-        } else if score >= 29_000 {
+        } else if score >= 36_000 {
             Self::Ss
-        } else if score >= 21_000 {
+        } else if score >= 26_000 {
             Self::S
-        } else if score >= 16_000 {
+        } else if score >= 18_000 {
             Self::A
         } else if score >= 12_000 {
             Self::B
@@ -157,24 +164,27 @@ pub(crate) struct MatrixRoleSlot {
 }
 
 impl MatrixRoleSlot {
-    /// 是否为免费主角「漂泊者」（统计角色金数时不计入）。
-    fn is_rover(&self) -> bool {
-        if ROVER_ROLE_IDS.contains(&self.role_id) {
+    /// 是否为免费主角「漂泊者」或常驻五星角色（统计限定金数时不计入）。
+    fn is_rover_or_standard(&self) -> bool {
+        if ROVER_ROLE_IDS.contains(&self.role_id)
+            || STANDARD_FIVE_STAR_ROLE_IDS.contains(&self.role_id)
+        {
             return true;
         }
-        self.name
-            .as_deref()
-            .is_some_and(|n| n.trim().starts_with("漂泊者"))
+        self.name.as_deref().is_some_and(|raw| {
+            let name = raw.trim();
+            name.starts_with("漂泊者") || STANDARD_FIVE_STAR_NAMES.contains(&name)
+        })
     }
 
-    /// 是否计入 5 星角色统计（排除免费漂泊者与 4 星角色）。
+    /// 是否计入限定 5 星角色统计（排除免费漂泊者、常驻五星与 4 星角色）。
     fn is_counted_five_star(&self) -> bool {
-        self.star_level >= 5 && !self.is_rover()
+        self.star_level >= 5 && !self.is_rover_or_standard()
     }
 
-    /// 计算单名角色的角色金数：
-    /// - 非漂泊者 5 星角色：本体 1 金 + 已解锁共鸣链数（如 0 链 = 1 金，6 链 = 7 金）
-    /// - 4 星角色与免费主角「漂泊者」均不计金（因库洛矩阵接口不返回实战武器，不统计武器金数）
+    /// 计算单名角色的限定金数：
+    /// - 限定 5 星角色：本体 1 金 + 已解锁共鸣链数（如 0 链 = 1 金，6 链 = 7 金）
+    /// - 4 星角色、常驻 5 星与免费主角「漂泊者」均不计金（因库洛矩阵接口不返回实战武器，不统计武器金数）
     fn gold_cost(&self) -> u32 {
         if self.is_counted_five_star() {
             1 + u32::from(self.chain.unwrap_or(0))
@@ -266,7 +276,7 @@ impl MatrixSingularityView {
         sum.max(self.score)
     }
 
-    /// 统计全场去重后的总角色金数与出战 5 星角色数（不含免费主角漂泊者与 4 星角色）。
+    /// 统计全场去重后的总限定金数与出战限定 5 星角色数（不含常驻五星、漂泊者与 4 星角色）。
     fn total_gold_and_five_stars(&self) -> (u32, usize) {
         let mut seen = HashSet::new();
         let mut total_gold = 0u32;

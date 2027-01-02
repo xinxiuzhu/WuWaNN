@@ -3,33 +3,70 @@ use super::{
 };
 use crate::{
     bind::LoginService,
-    database::WwRepository,
+    database::{AtDelegateMode, WwRepository},
     graphics::CardRenderer,
-    identity::NativeOwner,
+    identity::{NativeOwner, ResolvedOwner},
     native_delivery::{NativeNotificationTarget, managed_delivery},
+    overview::{OverviewData, OverviewKind},
     render::document::RenderedPage,
 };
 use anyhow::{Result, ensure};
 use nuono_plugin::{Bot, Event, ImageSource, MatchData, PluginConfigHandle, PluginTaskScope};
 use std::{
+    collections::HashMap,
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicBool, Ordering},
     },
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tokio::sync::oneshot;
+
+/// `@他人` 完整代查结果复用窗口：同一目标在冷却内复用上次成图，避免连环 `@` 刷库街区接口。
+const DELEGATED_CACHE_TTL: Duration = Duration::from_secs(60);
+const MAX_DELEGATED_CACHE_ENTRIES: usize = 128;
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+struct DelegatedCacheKey {
+    target_user_id: i64,
+    uid: String,
+    kind: String,
+    region_filter: Option<String>,
+}
+
+#[derive(Clone)]
+struct DelegatedCacheEntry {
+    rendered: RenderedPage,
+    cached_at: Instant,
+}
 
 enum Selection {
     Uid(String),
     User(NativeOwner),
 }
 
+enum VisitorPageProof {
+    Public(VisitorProof),
+    Delegated {
+        caller: ResolvedOwner,
+        target: VisitorReadTarget,
+    },
+}
+
+impl VisitorPageProof {
+    fn caller(&self) -> &ResolvedOwner {
+        match self {
+            Self::Public(proof) => &proof.caller,
+            Self::Delegated { caller, .. } => caller,
+        }
+    }
+}
+
 pub struct VisitorPage {
     pub rendered: RenderedPage,
     /// Explicit UID is retained for continuation, including a mention target.
     pub uid: String,
-    proof: VisitorProof,
+    proof: VisitorPageProof,
 }
 
 pub struct VisitorService {
@@ -38,6 +75,8 @@ pub struct VisitorService {
     renderer: Arc<CardRenderer>,
     config: PluginConfigHandle,
     tasks: Arc<PluginTaskScope>,
+    avatars: Mutex<Option<crate::user_avatar::AvatarStoreHandle>>,
+    delegated_cache: Mutex<HashMap<DelegatedCacheKey, DelegatedCacheEntry>>,
 }
 
 impl VisitorService {
@@ -54,7 +93,17 @@ impl VisitorService {
             renderer,
             config,
             tasks,
+            avatars: Mutex::new(None),
+            delegated_cache: Mutex::new(HashMap::new()),
         })
+    }
+
+    pub fn with_avatars(
+        self: Arc<Self>,
+        avatars: crate::user_avatar::AvatarStoreHandle,
+    ) -> Arc<Self> {
+        *self.avatars.lock().unwrap_or_else(|p| p.into_inner()) = Some(avatars);
+        self
     }
 
     pub(crate) fn mentions_enabled(&self) -> bool {
@@ -63,6 +112,23 @@ impl VisitorService {
             .get("at_check")
             .and_then(serde_json::Value::as_bool)
             .unwrap_or(true)
+    }
+
+    pub(crate) fn delegate_mode(&self) -> AtDelegateMode {
+        AtDelegateMode::from_config(&self.config)
+    }
+
+    pub(crate) fn repository(&self) -> &WwRepository {
+        &self.repository
+    }
+
+    /// 清除指定目标用户在冷却窗口内的全部代查缓存（个人切换隐私设置时立即生效）。
+    pub(crate) fn clear_delegated_cache_for_user(&self, user_id: i64) {
+        let mut cache = self
+            .delegated_cache
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        cache.retain(|key, _| key.target_user_id != user_id);
     }
 
     pub(crate) fn other_mention(&self, event: &Event<'_>) -> Result<Option<NativeOwner>> {
@@ -89,6 +155,7 @@ impl VisitorService {
     /// A self mention and an explicitly own bound UID remain private own reads.
     pub async fn query_if_public(
         self: &Arc<Self>,
+        bot: &Bot,
         event: &Event<'_>,
         kind: VisitorKind,
         uid: Option<&str>,
@@ -115,13 +182,14 @@ impl VisitorService {
         };
         let delivery = NativeNotificationTarget::from_event(event)?;
         let service = self.clone();
+        let bot = bot.clone();
         let region_filter = region_filter.map(str::to_owned);
         let (mut send, receive) = oneshot::channel();
         ensure!(self.tasks.try_spawn("public-visitor-query", async move {
             let result = tokio::select! {
                 biased;
                 _ = send.closed() => return,
-                result = tokio::time::timeout(Duration::from_secs(60), service.run(native, delivery, selection, kind, page, region_filter.as_deref())) => result.unwrap_or_else(|_| Err(error("公开访客查询超时，请稍后重试"))),
+                result = tokio::time::timeout(Duration::from_secs(60), service.run(bot, native, delivery, selection, kind, page, region_filter.as_deref())) => result.unwrap_or_else(|_| Err(error("公开访客查询超时，请稍后重试"))),
             };
             let _ = send.send(result);
         }), VisitorUserError("鸣潮插件已停用".into()));
@@ -209,6 +277,15 @@ impl VisitorService {
             }
         };
         target.ensure_current(&self.repository, &caller).await?;
+        if let Some((target_owner, _)) = target.mentioned_owner()
+            && self
+                .repository
+                .peer_lookup_preference(target_owner)
+                .await?
+                == Some(false)
+        {
+            return Err(error("对方已开启防被查（ww禁止被查），无法通过 @ 查看对方资料"));
+        }
         let snapshot = self
             .login
             .guest_equipment_for_owner(&caller, &target)
@@ -284,6 +361,7 @@ impl VisitorService {
 
     async fn run(
         &self,
+        bot: Bot,
         native: NativeOwner,
         delivery: NativeNotificationTarget,
         selection: Selection,
@@ -329,6 +407,23 @@ impl VisitorService {
             }
         };
         target.ensure_current(&self.repository, &caller).await?;
+        if let Some((target_owner, _)) = target.mentioned_owner() {
+            let target_pref = self
+                .repository
+                .peer_lookup_preference(target_owner)
+                .await?;
+            ensure!(
+                target_pref != Some(false),
+                VisitorUserError("对方已开启防被查（ww禁止被查），无法通过 @ 查看对方战绩".into())
+            );
+            if self.delegate_mode().allows_delegated_lookup(target_pref)
+                && let Some(page) = self
+                    .try_delegated_lookup(&bot, &caller, &target, target_owner, kind, region_filter)
+                    .await?
+            {
+                return Ok(Some(page));
+            }
+        }
         let snapshot = self
             .login
             .public_visitor_for_owner(&caller, &target, kind)
@@ -420,12 +515,267 @@ impl VisitorService {
                     .await?
             }
         };
-        self.ensure_current(&proof).await?;
+        let proof = VisitorPageProof::Public(proof);
+        self.ensure_page_current(&proof).await?;
         Ok(Some(VisitorPage {
             rendered,
             uid,
             proof,
         }))
+    }
+
+    /// 在策略与目标个人偏好均允许的前提下，使用被 `@` 用户的绑定会话拉取完整战绩与展柜；
+    /// 若对方未登录库街区或登录已失效，返回 `Ok(None)` 自动回退到公开访客接口。
+    async fn try_delegated_lookup(
+        &self,
+        bot: &Bot,
+        caller: &ResolvedOwner,
+        target: &VisitorReadTarget,
+        target_owner: &ResolvedOwner,
+        kind: VisitorKind,
+        region_filter: Option<&str>,
+    ) -> Result<Option<VisitorPage>> {
+        let uid = target.uid().to_owned();
+        let cache_key = DelegatedCacheKey {
+            target_user_id: target_owner.storage_key(),
+            uid: uid.clone(),
+            kind: delegated_kind_key(kind),
+            region_filter: region_filter.map(str::to_owned),
+        };
+        if let Some(rendered) = self.cached_delegated_page(&cache_key) {
+            let proof = VisitorPageProof::Delegated {
+                caller: caller.clone(),
+                target: target.clone(),
+            };
+            self.ensure_page_current(&proof).await?;
+            return Ok(Some(VisitorPage {
+                rendered,
+                uid,
+                proof,
+            }));
+        }
+
+        let rendered = match kind {
+            VisitorKind::Account => {
+                let snapshot = match self.login.account_profile(target_owner, Some(&uid)).await {
+                    Ok(Some(snapshot)) => snapshot,
+                    Ok(None) => return Ok(None),
+                    Err(err) if crate::integrations::kuro::is_kuro_unauthorized(&err) => {
+                        tracing::debug!(uid = %uid, "被提及用户库街区登录态已失效，回退公开访客查询");
+                        return Ok(None);
+                    }
+                    Err(err) => return Err(err),
+                };
+                let avatar = self.avatar_for_owner(bot, target_owner).await;
+                self.renderer.account_card(&snapshot, avatar).await?
+            }
+            VisitorKind::Explore
+            | VisitorKind::Skins
+            | VisitorKind::More
+            | VisitorKind::Challenge(_) => {
+                let overview_kind = match kind {
+                    VisitorKind::Explore => OverviewKind::Explore,
+                    VisitorKind::Skins => OverviewKind::Skins,
+                    VisitorKind::More => OverviewKind::More,
+                    VisitorKind::Challenge(query) => OverviewKind::Challenge(query),
+                    VisitorKind::Account => unreachable!(),
+                };
+                let snapshot = match self
+                    .login
+                    .overview_for_owner(target_owner, Some(&uid), overview_kind)
+                    .await
+                {
+                    Ok(Some(snapshot)) => snapshot,
+                    Ok(None) => return Ok(None),
+                    Err(err) if crate::integrations::kuro::is_kuro_unauthorized(&err) => {
+                        tracing::debug!(uid = %uid, "被提及用户库街区登录态已失效，回退公开访客查询");
+                        return Ok(None);
+                    }
+                    Err(err) => return Err(err),
+                };
+                let avatar = self.avatar_for_owner(bot, target_owner).await;
+                let report_roster = snapshot
+                    .challenge_rank
+                    .as_ref()
+                    .map(|ctx| ctx.roster.clone())
+                    .unwrap_or_default();
+                let player_profile = snapshot.player_profile;
+                let cached_role_gear = snapshot.cached_role_gear;
+                match snapshot.data {
+                    OverviewData::Explore(info) => {
+                        self.renderer
+                            .explore_card(&uid, &info, player_profile, false, region_filter, avatar)
+                            .await?
+                    }
+                    OverviewData::Skins(info) => {
+                        self.renderer
+                            .skin_card(&uid, &info, player_profile, false, avatar)
+                            .await?
+                    }
+                    OverviewData::More(info) => {
+                        self.renderer
+                            .poker_card(&uid, &info, player_profile, false, avatar)
+                            .await?
+                    }
+                    OverviewData::Challenge(crate::abyss::model::ChallengeSnapshot::Tower {
+                        region,
+                        record,
+                    }) => {
+                        self.renderer
+                            .tower_card(
+                                &uid,
+                                region,
+                                &record,
+                                &report_roster,
+                                &cached_role_gear,
+                                player_profile,
+                                false,
+                                avatar,
+                            )
+                            .await?
+                    }
+                    OverviewData::Challenge(crate::abyss::model::ChallengeSnapshot::Hologram(
+                        record,
+                    )) => {
+                        self.renderer
+                            .hologram_card(
+                                &uid,
+                                &record,
+                                &report_roster,
+                                &cached_role_gear,
+                                player_profile,
+                                false,
+                                avatar,
+                            )
+                            .await?
+                    }
+                    OverviewData::Challenge(crate::abyss::model::ChallengeSnapshot::Slash {
+                        filter,
+                        record,
+                    }) => {
+                        self.renderer
+                            .slash_card(
+                                &uid,
+                                filter,
+                                &record,
+                                &report_roster,
+                                &cached_role_gear,
+                                player_profile,
+                                false,
+                                avatar,
+                            )
+                            .await?
+                    }
+                    OverviewData::Challenge(crate::abyss::model::ChallengeSnapshot::Matrix(
+                        record,
+                    )) => {
+                        self.renderer
+                            .matrix_card(
+                                &uid,
+                                &record,
+                                &report_roster,
+                                &cached_role_gear,
+                                player_profile,
+                                false,
+                                avatar,
+                            )
+                            .await?
+                    }
+                    OverviewData::Companion(_) => return Ok(None),
+                }
+            }
+        };
+
+        let proof = VisitorPageProof::Delegated {
+            caller: caller.clone(),
+            target: target.clone(),
+        };
+        self.ensure_page_current(&proof).await?;
+        self.store_delegated_page(cache_key, rendered.clone());
+        Ok(Some(VisitorPage {
+            rendered,
+            uid,
+            proof,
+        }))
+    }
+
+    async fn avatar_for_owner(
+        &self,
+        bot: &Bot,
+        owner: &ResolvedOwner,
+    ) -> Option<crate::user_avatar::AvatarFrame> {
+        let store = self
+            .avatars
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .as_ref()
+            .and_then(|handle| handle.lock().unwrap_or_else(|p| p.into_inner()).clone());
+        match store {
+            Some(store) => store.for_native_owner(bot, owner.native(), false).await.ok(),
+            None => None,
+        }
+    }
+
+    fn cached_delegated_page(&self, key: &DelegatedCacheKey) -> Option<RenderedPage> {
+        let mut cache = self
+            .delegated_cache
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let now = Instant::now();
+        cache.retain(|_, entry| now.duration_since(entry.cached_at) < DELEGATED_CACHE_TTL);
+        cache.get(key).map(|entry| entry.rendered.clone())
+    }
+
+    fn store_delegated_page(&self, key: DelegatedCacheKey, rendered: RenderedPage) {
+        let mut cache = self
+            .delegated_cache
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let now = Instant::now();
+        cache.retain(|_, entry| now.duration_since(entry.cached_at) < DELEGATED_CACHE_TTL);
+        if cache.len() >= MAX_DELEGATED_CACHE_ENTRIES
+            && let Some(oldest) = cache
+                .iter()
+                .min_by_key(|(_, entry)| entry.cached_at)
+                .map(|(k, _)| k.clone())
+        {
+            cache.remove(&oldest);
+        }
+        cache.insert(
+            key,
+            DelegatedCacheEntry {
+                rendered,
+                cached_at: now,
+            },
+        );
+    }
+
+    async fn ensure_page_current(&self, proof: &VisitorPageProof) -> Result<()> {
+        match proof {
+            VisitorPageProof::Public(public_proof) => self.ensure_current(public_proof).await,
+            VisitorPageProof::Delegated { caller, target } => {
+                ensure!(
+                    !self.tasks.is_closed(),
+                    VisitorUserError("鸣潮插件已停用".into())
+                );
+                ensure!(
+                    self.mentions_enabled(),
+                    VisitorUserError("@他人 查询功能已关闭，请改用对方 UID 查询".into())
+                );
+                target.ensure_current(&self.repository, caller).await?;
+                if let Some((target_owner, _)) = target.mentioned_owner() {
+                    let pref = self
+                        .repository
+                        .peer_lookup_preference(target_owner)
+                        .await?;
+                    ensure!(
+                        pref != Some(false) && self.delegate_mode().allows_delegated_lookup(pref),
+                        VisitorUserError("对方已关闭允许被 @ 查询，本次结果已取消发送".into())
+                    );
+                }
+                Ok(())
+            }
+        }
     }
 
     async fn ensure_current(&self, proof: &VisitorProof) -> Result<()> {
@@ -459,13 +809,14 @@ impl VisitorService {
                 let segment = ImageSource::bytes(page.rendered.bytes)
                     .into_native_segment()
                     .await?;
-                target.validate_for_owner(&page.proof.caller)?;
-                service.ensure_current(&page.proof).await?;
+                target.validate_for_owner(page.proof.caller())?;
+                service.ensure_page_current(&page.proof).await?;
                 bot.send_native_routed_notify(&target.route, &target.target, vec![segment])
                     .await?;
                 delivered.store(true, Ordering::Release);
-                if !continuation.is_empty() && service.ensure_current(&page.proof).await.is_ok() {
-                    target.validate_for_owner(&page.proof.caller)?;
+                if !continuation.is_empty() && service.ensure_page_current(&page.proof).await.is_ok()
+                {
+                    target.validate_for_owner(page.proof.caller())?;
                     if bot
                         .send_native_routed_notify(&target.route, &target.target, continuation)
                         .await
@@ -479,6 +830,16 @@ impl VisitorService {
             Some(confirmed),
         )
         .await
+    }
+}
+
+fn delegated_kind_key(kind: VisitorKind) -> String {
+    match kind {
+        VisitorKind::Account => "account".into(),
+        VisitorKind::Explore => "explore".into(),
+        VisitorKind::Skins => "skins".into(),
+        VisitorKind::More => "more".into(),
+        VisitorKind::Challenge(query) => format!("{query:?}"),
     }
 }
 

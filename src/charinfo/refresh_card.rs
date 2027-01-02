@@ -1122,7 +1122,8 @@ fn draw_role_tile(
     rect: Rect,
 ) {
     let radius = 14.0;
-    draw_glass_panel(canvas, rect, radius, palette, role.updated);
+    let is_five_star = role.stars >= 5;
+    draw_glass_panel(canvas, rect, radius, palette, role.updated && is_five_star);
 
     // 1. 上半部圆形头像舞台（圆心略向左微移 6px，为右侧 6 段弧形共鸣链刻度留出均衡呼吸感）
     let avatar_cx = rect.x + rect.width / 2.0 - 6.0;
@@ -1279,10 +1280,15 @@ fn draw_role_tile(
             .anchor(TextAnchor::RightCenter),
     );
 
+    let divider_color = if is_five_star {
+        Color::rgba(184, 146, 82, 48)
+    } else {
+        Color::rgba(154, 104, 200, 62)
+    };
     canvas.stroke_line(
         Point::new(rect.x + 12.0, rect.y + 163.0),
         Point::new(rect.x + rect.width - 12.0, rect.y + 163.0),
-        Stroke::new(1.0, Color::rgba(184, 146, 82, 48)),
+        Stroke::new(1.0, divider_color),
     );
 
     let score_cy = rect.y + 193.0;
@@ -1318,12 +1324,25 @@ fn draw_role_tile(
         );
     }
 
-    // 本次刚更新的角色卡片外圈追加微鎏金描边
-    if role.updated {
+    // 按角色星级区分卡片外框色：五星鎏金、四星曜紫（本次刚更新时描边更醒目）
+    if is_five_star {
+        if role.updated {
+            canvas.stroke_rounded_rect(
+                rect,
+                Radius::uniform(radius),
+                Stroke::new(1.9, Color::from_hex(0xD09D3E)),
+            );
+        }
+    } else {
+        let (stroke_w, stroke_color) = if role.updated {
+            (1.9, Color::from_hex(0x9A68C8))
+        } else {
+            (1.4, Color::from_hex(0xB993DE))
+        };
         canvas.stroke_rounded_rect(
             rect,
             Radius::uniform(radius),
-            Stroke::new(1.9, Color::from_hex(0xD09D3E)),
+            Stroke::new(stroke_w, stroke_color),
         );
     }
 }
@@ -1357,12 +1376,12 @@ mod tests {
 
     #[test]
     fn render_refresh_overview_preview() -> Result<()> {
-        let gsuid_res =
-            Path::new("/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource");
+        let local_res =
+            Path::new("data/wuwann/resources");
         let kit_assets = Path::new("/Users/nuono/nuonobot/ww-panel-arc-orbit-kit/assets");
         let load_elem = crate::render::theme::element_badge_image;
         let load_avatar = |id: u32| -> Option<Image> {
-            load_optional_image(gsuid_res.join(format!("waves_avatar/role_head_{id}.png")))
+            load_optional_image(local_res.join(format!("waves_avatar/role_head_{id}.png")))
         };
 
         struct SampleRole {
@@ -1643,14 +1662,14 @@ mod tests {
 
     #[test]
     fn render_refresh_overview_48_preview() -> Result<()> {
-        let gsuid_res =
-            Path::new("/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource");
+        let local_res =
+            Path::new("data/wuwann/resources");
         let kit_assets = Path::new("/Users/nuono/nuonobot/ww-panel-arc-orbit-kit/assets");
         let catalog = crate::utils::catalog::Catalog::bundled()?;
 
         let load_elem = crate::render::theme::element_badge_image;
         let load_avatar = |id: u32| -> Option<Image> {
-            load_optional_image(gsuid_res.join(format!("waves_avatar/role_head_{id}.png")))
+            load_optional_image(local_res.join(format!("waves_avatar/role_head_{id}.png")))
         };
         let sample_grade = |score: f64| -> &'static str {
             if score >= 250.0 {
@@ -1718,7 +1737,7 @@ mod tests {
         }
 
         let has_avatar = |id: u32| -> bool {
-            gsuid_res
+            local_res
                 .join(format!("waves_avatar/role_head_{id}.png"))
                 .exists()
         };

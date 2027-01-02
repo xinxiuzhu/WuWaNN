@@ -726,7 +726,7 @@ fn layout_detail(
         .published_at
         .map(|time| {
             time.with_timezone(&Shanghai)
-                .format("%Y-%m-%d %H:%M 北京时间")
+                .format("%Y-%m-%d %H:%M")
                 .to_string()
         })
         .unwrap_or_else(|| "发布时间未知".into());

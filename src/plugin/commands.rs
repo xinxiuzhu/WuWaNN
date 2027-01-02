@@ -122,6 +122,54 @@ fn account_commands(handles: &MountedHandles) -> Vec<Command> {
         .hide_from_help()
         .priority(10)
         .block(true),
+        Command::new(
+            "允许被查",
+            Arc::new(crate::public_visitor::PeerLookupCommand::new(
+                handles.visitor.handle(),
+                crate::public_visitor::PeerLookupAction::Allow,
+            )),
+        )
+        .display_name("隐私被查开关")
+        .aliases(["开启被查", "允许偷窥", "开启偷窥"])
+        .description("允许或禁止群友通过 @你 查看战绩与展柜（体力与抽卡始终保密）")
+        .usage("ww允许被查 / ww禁止被查 / ww被查状态")
+        .priority(10)
+        .block(true),
+        Command::new(
+            "禁止被查",
+            Arc::new(crate::public_visitor::PeerLookupCommand::new(
+                handles.visitor.handle(),
+                crate::public_visitor::PeerLookupAction::Deny,
+            )),
+        )
+        .aliases(["关闭被查", "禁止偷窥", "关闭偷窥"])
+        .description("禁止其他群友通过 @你 查看战绩、展柜与面板")
+        .hide_from_help()
+        .priority(10)
+        .block(true),
+        Command::new(
+            "重置被查",
+            Arc::new(crate::public_visitor::PeerLookupCommand::new(
+                handles.visitor.handle(),
+                crate::public_visitor::PeerLookupAction::Reset,
+            )),
+        )
+        .description("重置个人被查偏好为跟随机器人默认策略")
+        .hide_from_help()
+        .priority(10)
+        .block(true),
+        Command::new(
+            "被查状态",
+            Arc::new(crate::public_visitor::PeerLookupCommand::new(
+                handles.visitor.handle(),
+                crate::public_visitor::PeerLookupAction::Status,
+            )),
+        )
+        .aliases(["隐私状态", "偷窥状态"])
+        .description("查看当前是否允许被群友 @ 查询")
+        .hide_from_help()
+        .priority(10)
+        .block(true),
     ];
     commands.extend(crate::baseinfo::overview::commands(
         handles.account_overview.handle(),

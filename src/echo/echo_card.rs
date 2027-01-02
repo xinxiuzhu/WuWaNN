@@ -983,16 +983,16 @@ mod tests {
 
     #[test]
     fn render_echo_ranking_preview() -> Result<()> {
-        let gsuid_res =
-            Path::new("/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource");
+        let local_res =
+            Path::new("data/wuwann/resources");
         let kit_assets = Path::new("/Users/nuono/nuonobot/ww-panel-arc-orbit-kit/assets");
         let panel_ui = PanelUi::bundled()?;
 
         let load_avatar = |id: u32| -> Option<Image> {
-            load_optional_image(gsuid_res.join(format!("waves_avatar/role_head_{id}.png")))
+            load_optional_image(local_res.join(format!("waves_avatar/role_head_{id}.png")))
         };
         let load_echo = |id: u32| -> Option<Image> {
-            load_optional_image(gsuid_res.join(format!("phantom/phantom_{id}.png")))
+            load_optional_image(local_res.join(format!("phantom/phantom_{id}.png")))
         };
         let load_sonata = |name: &str| -> Option<Image> {
             panel_ui.sonata(name).as_deref().and_then(rgba_to_canvas)

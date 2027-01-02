@@ -370,7 +370,7 @@ fn draw_matrix_hero_banner(
         ("推进轮次", round_val, "轮", round_col, 0.0),
         ("击败首领", boss_val, "位", Color::from_hex(0x182336), 122.0),
         ("出战编队", team_val, "队", Color::from_hex(0x182336), 288.0),
-        ("角色金数", gold_val, "金", Color::from_hex(0xC2780A), 414.0),
+        ("限定金数", gold_val, "金", Color::from_hex(0xC2780A), 414.0),
     ];
     for (idx, (label, val, unit, val_col, dx)) in kpi_cols.into_iter().enumerate() {
         let kx = text_x + dx;
@@ -411,7 +411,7 @@ fn draw_matrix_hero_banner(
                 .weight(FontWeight::SemiBold)
                 .anchor(TextAnchor::LeftCenter);
             let nw = fonts.measure_fast(&fs_str, &nstyle).width;
-            let zw = fonts.measure_fast("位五星", &zstyle).width;
+            let zw = fonts.measure_fast("位限定", &zstyle).width;
             let pw = nw + 3.0 + zw + 14.0;
             let prect = Rect::new(fs_x, metric_y + 32.0, pw, 25.0);
             canvas.fill_rounded_rect(prect, Radius::uniform(12.5), Color::rgba(246, 206, 110, 92));
@@ -423,7 +423,7 @@ fn draw_matrix_hero_banner(
             canvas.draw_text_fast(fonts, &fs_str, fs_x + 7.0, prect.y + 12.2, &nstyle);
             canvas.draw_text_fast(
                 fonts,
-                "位五星",
+                "位限定",
                 fs_x + 7.0 + nw + 3.0,
                 prect.y + 12.8,
                 &zstyle,
@@ -539,8 +539,8 @@ fn draw_matrix_hero_banner(
         );
     }
     let sub_cy = sub_pill.y + 16.0;
-    if !locked && mode.score > 58_000 {
-        let excess = format!("+{}", format_thousands(mode.score - 58_000));
+    if !locked && mode.score > 73_000 {
+        let excess = format!("+{}", format_thousands(mode.score - 73_000));
         draw_zh_then_num_left(
             canvas,
             fonts,
@@ -557,7 +557,7 @@ fn draw_matrix_hero_banner(
         draw_zh_then_num_left(
             canvas,
             fonts,
-            "角色金数",
+            "限定金数",
             &format!("{total_gold}"),
             sub_pill.x + 34.0,
             sub_cy,
@@ -596,19 +596,19 @@ fn draw_matrix_milestone_rail(
 ) {
     let milestones: &[(&str, u64, &str)] = &[
         ("B", 12_000, "12k"),
-        ("A", 16_000, "16k"),
-        ("S", 21_000, "21k"),
-        ("SS", 29_000, "29k"),
-        ("SSS", 37_000, "37k"),
-        ("金冠", 45_000, "45k"),
-        ("彩冠", 58_000, "58k"),
+        ("A", 18_000, "18k"),
+        ("S", 26_000, "26k"),
+        ("SS", 36_000, "36k"),
+        ("SSS", 46_000, "46k"),
+        ("金冠", 56_000, "56k"),
+        ("彩冠", 73_000, "73k"),
     ];
 
     let rail_h = 8.0;
     let rail_rect = Rect::new(x, y, width, rail_h);
     canvas.fill_rounded_rect(rail_rect, Radius::uniform(4.0), Color::rgba(28, 40, 64, 34));
 
-    let max_threshold = 58_000.0f32;
+    let max_threshold = 73_000.0f32;
     let progress = (score as f32 / max_threshold).clamp(0.0, 1.0);
     if progress > 0.005 {
         let fill_w = (width * progress).max(12.0);
@@ -1474,25 +1474,25 @@ fn singularity_accent_dark() -> Color {
     Color::from_hex(0x881A34)
 }
 
-/// 逐轮区分色阶（5 色循环，相邻轮次永不撞色）：R1 星蓝 → R2 靛紫 → R3 绯红 → R4 琥珀 → R5 翠青。
+/// 逐轮区分色阶（5 色循环，相邻轮次永不撞色）：R1 翠绿 → R2 星蓝 → R3 靛紫 → R4 绯红 → R5 琥珀。
 fn round_tier_accent(round: u32) -> Color {
     match round.saturating_sub(1) % 5 {
-        0 => Color::from_hex(0x2E78D2),
-        1 => Color::from_hex(0x7B4BE0),
-        2 => Color::from_hex(0xD42E58),
-        3 => Color::from_hex(0xD97714),
-        _ => Color::from_hex(0x158A7E),
+        0 => Color::from_hex(0x158A7E),
+        1 => Color::from_hex(0x2E78D2),
+        2 => Color::from_hex(0x7B4BE0),
+        3 => Color::from_hex(0xD42E58),
+        _ => Color::from_hex(0xD97714),
     }
 }
 
 /// 深空标题栏图例对应的高明度逐轮色点。
 fn round_tier_legend_color(round: u32) -> Color {
     match round.saturating_sub(1) % 5 {
-        0 => Color::from_hex(0x5CA2FF),
-        1 => Color::from_hex(0xA67CFF),
-        2 => Color::from_hex(0xF2547D),
-        3 => Color::from_hex(0xF6A832),
-        _ => Color::from_hex(0x36D1B8),
+        0 => Color::from_hex(0x36D1B8),
+        1 => Color::from_hex(0x5CA2FF),
+        2 => Color::from_hex(0xA67CFF),
+        3 => Color::from_hex(0xF2547D),
+        _ => Color::from_hex(0xF6A832),
     }
 }
 
@@ -1786,10 +1786,13 @@ fn art_matrix_emblem() -> Option<&'static Image> {
     static SINGULARITY: OnceLock<Option<Image>> = OnceLock::new();
     SINGULARITY
         .get_or_init(|| {
-            Image::decode(include_bytes!(
+            let img = Image::decode(include_bytes!(
                 "../../../assets/matrix/emblem_singularity.png"
             ))
-            .ok()
+            .ok()?;
+            // 原图 216×240 右侧带大段斜切边，六边形主体位于 x=30..153（中心 91.5）；
+            // 以中心 91.5 对称裁出 155×240（左右各留 16px）确保主体完整居中且不被裁角。
+            img.crop(14, 0, 155, 240).ok().or(Some(img))
         })
         .as_ref()
 }

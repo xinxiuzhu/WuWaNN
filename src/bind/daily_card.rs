@@ -122,6 +122,7 @@ enum TowerSummary {
         stars: u32,
         max_stars: u32,
         areas: Vec<TowerAreaSummary>,
+        remaining_ms: Option<i64>,
     },
     Locked,
     Unavailable,
@@ -138,7 +139,7 @@ enum SeaSummary {
     Progress {
         total_score: u64,
         stages: [SeaStageSummary; 6],
-        recorded_count: usize,
+        remaining_ms: Option<i64>,
     },
     Locked,
     Unavailable,
@@ -210,10 +211,15 @@ impl TowerSummary {
             return Self::Unavailable;
         }
 
+        let remaining_ms = record
+            .season_end_time
+            .filter(|&ms| ms > 0 && ms < 365 * 86_400_000);
+
         Self::Progress {
             stars: total_stars,
             max_stars: total_max,
             areas,
+            remaining_ms,
         }
     }
 }
@@ -296,12 +302,31 @@ impl SeaSummary {
             return Self::Unavailable;
         }
 
-        let recorded_count = stages.iter().filter(|s| s.recorded).count();
+        let remaining_ms = record
+            .season_end_time
+            .filter(|&ms| ms > 0 && ms < 365 * 86_400_000);
         Self::Progress {
             total_score,
             stages,
-            recorded_count,
+            remaining_ms,
         }
+    }
+}
+
+/// 将库洛接口返回的赛季剩余毫秒数格式化为紧凑中文倒计时（供底栏深塔/海墟右下角对齐展示）。
+fn format_challenge_remaining(ms: i64) -> String {
+    let total_mins = (ms / 60_000).max(1);
+    let days = total_mins / 1_440;
+    let hours = (total_mins % 1_440) / 60;
+    let mins = total_mins % 60;
+    if days > 0 && hours > 0 {
+        format!("剩余 {days} 天 {hours} 小时")
+    } else if days > 0 {
+        format!("剩余 {days} 天")
+    } else if hours > 0 {
+        format!("剩余 {hours} 小时 {mins} 分")
+    } else {
+        format!("剩余 {mins} 分钟")
     }
 }
 
@@ -498,19 +523,23 @@ struct DailyTemplates {
     custom_shadow_layer: Image,
     /// 自定义壁纸共用的 6 块玻璃膜/高光描边 + 全部静态图标/标题/页脚透明叠层。
     custom_chrome_overlay: Image,
-    /// 自定义壁纸下海墟小徽记（68×68）的共享投影与两态玻璃前景叠层。
+    /// 自定义壁纸下海墟小徽记（68×68）的共享投影与两态玻璃前景叠层（07–11 紫玻璃，12 无尽绯红玻璃）。
     custom_sea_tile_shadow: Image,
     custom_sea_fx_active: Image,
     custom_sea_fx_inactive: Image,
+    custom_sea_fx_endless_active: Image,
+    custom_sea_fx_endless_inactive: Image,
     /// 预缩放与预着染的小图标，避免每次请求重复 Lanczos3 缩放与像素着染。
     tower_star_lit: Option<Image>,
     tower_star_dim: Option<Image>,
     sea_star_lit: Option<Image>,
+    sea_star_endless_lit: Option<Image>,
 }
 
 static DAILY_TEMPLATES: LazyLock<DailyTemplates> = LazyLock::new(bake_daily_templates);
 
 /// 基于壁纸与共享玻璃叠层烘焙一套完整底板（默认壁纸启动首次烘焙一次；自定义壁纸按指纹命中 LRU 复用）。
+#[allow(clippy::too_many_arguments)]
 fn bake_backdrop_bundle(
     wallpaper: Option<&Image>,
     assets: &DailyKitAssets,
@@ -519,6 +548,8 @@ fn bake_backdrop_bundle(
     sea_tile_shadow: &Image,
     sea_fx_active: &Image,
     sea_fx_inactive: &Image,
+    sea_fx_endless_active: &Image,
+    sea_fx_endless_inactive: &Image,
 ) -> DailyBackdropBundle {
     let mut bg_canvas = Canvas::new(
         DAILY_CARD_WIDTH,
@@ -539,6 +570,17 @@ fn bake_backdrop_bundle(
     let mut sea_tiles_inactive = Vec::with_capacity(6);
     for i in 0..6 {
         let bx = 1052.0 + (i as f32) * 79.0;
+        let is_endless = i == 5;
+        let fx_on = if is_endless {
+            sea_fx_endless_active
+        } else {
+            sea_fx_active
+        };
+        let fx_off = if is_endless {
+            sea_fx_endless_inactive
+        } else {
+            sea_fx_inactive
+        };
         for (is_active, out_vec) in [
             (true, &mut sea_tiles_active),
             (false, &mut sea_tiles_inactive),
@@ -547,15 +589,7 @@ fn bake_backdrop_bundle(
             c.paste(sea_tile_shadow, 0, 0);
             if let Ok(slice) = blurred_backdrop.crop(bx as u32, 926, 68, 68) {
                 let mut local = Canvas::from_image(slice);
-                local.paste(
-                    if is_active {
-                        sea_fx_active
-                    } else {
-                        sea_fx_inactive
-                    },
-                    0,
-                    0,
-                );
+                local.paste(if is_active { fx_on } else { fx_off }, 0, 0);
                 c.paste_rounded(
                     &local.into_image(),
                     SEA_TILE_PAD,
@@ -619,6 +653,25 @@ fn bake_daily_templates() -> DailyTemplates {
     );
     let custom_sea_fx_inactive = fx_inactive_c.into_image();
 
+    let endless_tile = Rect::new(1052.0 + 5.0 * 79.0, 926.0, 68.0, 68.0);
+    let mut fx_endless_active_c = Canvas::transparent(68, 68).expect("sea fx endless active");
+    bake_panel_glass_overlay_local(
+        &mut fx_endless_active_c,
+        endless_tile,
+        18.0,
+        GlassTone::CrimsonActive,
+    );
+    let custom_sea_fx_endless_active = fx_endless_active_c.into_image();
+
+    let mut fx_endless_inactive_c = Canvas::transparent(68, 68).expect("sea fx endless inactive");
+    bake_panel_glass_overlay_local(
+        &mut fx_endless_inactive_c,
+        endless_tile,
+        18.0,
+        GlassTone::CrimsonInactive,
+    );
+    let custom_sea_fx_endless_inactive = fx_endless_inactive_c.into_image();
+
     // 3. 拼装默认壁纸完整静态底板与 12 枚海墟成品切片
     let default_bundle = bake_backdrop_bundle(
         None,
@@ -628,6 +681,8 @@ fn bake_daily_templates() -> DailyTemplates {
         &custom_sea_tile_shadow,
         &custom_sea_fx_active,
         &custom_sea_fx_inactive,
+        &custom_sea_fx_endless_active,
+        &custom_sea_fx_endless_inactive,
     );
 
     let tower_star_lit = crate::render::theme::tower_star_icon()
@@ -650,6 +705,14 @@ fn bake_daily_templates() -> DailyTemplates {
                 .ok()
         })
         .and_then(|img| tint_alpha_mask(&img, GLASS_VIOLET_BRIGHT));
+    let sea_star_endless_lit = assets
+        .sea_star
+        .as_ref()
+        .and_then(|img| {
+            img.resize_fit(18, 18, FitMode::Contain, ResizeFilter::Lanczos3)
+                .ok()
+        })
+        .and_then(|img| tint_alpha_mask(&img, Color::rgba(255, 198, 210, 252)));
 
     DailyTemplates {
         default_bundle,
@@ -658,9 +721,12 @@ fn bake_daily_templates() -> DailyTemplates {
         custom_sea_tile_shadow,
         custom_sea_fx_active,
         custom_sea_fx_inactive,
+        custom_sea_fx_endless_active,
+        custom_sea_fx_endless_inactive,
         tower_star_lit,
         tower_star_dim,
         sea_star_lit,
+        sea_star_endless_lit,
     }
 }
 
@@ -696,7 +762,7 @@ fn cached_custom_daily_bundle(artwork: &RgbaImage) -> DailyBackdropBundle {
         artwork.height()
     );
     let mut images =
-        crate::render::disk_cache::get_or_bake_template_pack("daily_bg", &key, 14, || {
+        crate::render::disk_cache::get_or_bake_template_pack("daily_bg_v2", &key, 14, || {
             let templates = &*DAILY_TEMPLATES;
             let assets = &*DAILY_KIT_ASSETS;
             let wallpaper_img = rgba_to_canvas_image(artwork);
@@ -708,6 +774,8 @@ fn cached_custom_daily_bundle(artwork: &RgbaImage) -> DailyBackdropBundle {
                 &templates.custom_sea_tile_shadow,
                 &templates.custom_sea_fx_active,
                 &templates.custom_sea_fx_inactive,
+                &templates.custom_sea_fx_endless_active,
+                &templates.custom_sea_fx_endless_inactive,
             );
             let mut pack = Vec::with_capacity(14);
             pack.push(baked.base);
@@ -1046,8 +1114,12 @@ enum GlassTone {
     Primary,
     /// 轻盈胶囊玻璃（用于顶部玩家栏、鸣潮标志与时间戳微胶囊）。
     Capsule,
-    /// 星紫透光玻璃（用于海墟已记录关卡徽记）。
+    /// 星紫透光玻璃（用于海墟 07–11 关已记录徽记）。
     VioletActive,
+    /// 绯红透光玻璃（用于海墟第 12 关无尽湍渊已记录徽记）。
+    CrimsonActive,
+    /// 轻绯红透光玻璃（用于海墟第 12 关无尽湍渊未记录徽记，与常规关形成区分）。
+    CrimsonInactive,
     /// 超轻清晰玻璃（用于子卡槽位与海墟未记录关卡）。
     SubtleClear,
 }
@@ -1097,7 +1169,10 @@ fn bake_panel_shadow_at(
                 0.28,
                 44.0,
             ),
-            GlassTone::VioletActive | GlassTone::SubtleClear => (
+            GlassTone::VioletActive
+            | GlassTone::CrimsonActive
+            | GlassTone::CrimsonInactive
+            | GlassTone::SubtleClear => (
                 5.0 * dist_factor,
                 1.8 * dist_factor,
                 5.0,
@@ -1186,6 +1261,22 @@ fn bake_panel_glass_overlay_local(panel: &mut Canvas, rect: Rect, radius: f32, t
             0.20_f32,
             0.34_f32,
         ),
+        GlassTone::CrimsonActive => (
+            Color::rgba(214, 54, 82, 118),
+            Color::rgba(90, 18, 36, 152),
+            0.24_f32,
+            0.78_f32,
+            0.22_f32,
+            0.36_f32,
+        ),
+        GlassTone::CrimsonInactive => (
+            Color::rgba(196, 52, 78, 36),
+            Color::rgba(48, 12, 22, 78),
+            0.12_f32,
+            0.44_f32,
+            0.12_f32,
+            0.20_f32,
+        ),
         GlassTone::SubtleClear => (
             Color::rgba(255, 255, 255, 16),
             Color::rgba(10, 14, 20, 44),
@@ -1202,12 +1293,12 @@ fn bake_panel_glass_overlay_local(panel: &mut Canvas, rect: Rect, radius: f32, t
         &veil,
     );
 
-    let rim_color = if matches!(tone, GlassTone::VioletActive) {
-        "#EDE0FF"
-    } else {
-        "#FFFFFF"
+    let rim_color = match tone {
+        GlassTone::VioletActive => "#EDE0FF",
+        GlassTone::CrimsonActive | GlassTone::CrimsonInactive => "#FFD4DD",
+        _ => "#FFFFFF",
     };
-    let stroke_w = if matches!(tone, GlassTone::SubtleClear) {
+    let stroke_w = if matches!(tone, GlassTone::SubtleClear | GlassTone::CrimsonInactive) {
         1.0
     } else {
         1.4
@@ -1630,6 +1721,7 @@ fn draw_tower_glass_card_dynamic(
             stars,
             max_stars,
             areas,
+            remaining_ms,
         } => {
             let star_metrics = draw_text_with(
                 canvas,
@@ -1652,6 +1744,7 @@ fn draw_tower_glass_card_dynamic(
                     .weight(FontWeight::SemiBold),
             );
 
+            let has_countdown = remaining_ms.is_some();
             let col_xs = [252.0_f32, 428.0, 604.0];
             for (idx, area) in areas.iter().take(3).enumerate() {
                 let col_x = col_xs[idx];
@@ -1660,7 +1753,7 @@ fn draw_tower_glass_card_dynamic(
                     fonts,
                     &area.name,
                     col_x,
-                    936.0,
+                    if has_countdown { 928.0 } else { 936.0 },
                     &TextStyle::new(21.0, GLASS_WHITE_SOFT)
                         .weight(FontWeight::SemiBold)
                         .max_width(102.0)
@@ -1671,7 +1764,7 @@ fn draw_tower_glass_card_dynamic(
                     fonts,
                     &format!("{} / {}", area.stars, area.max_stars),
                     col_x,
-                    974.0,
+                    if has_countdown { 962.0 } else { 974.0 },
                     &TextStyle::new(29.0, GLASS_GOLD)
                         .family(NUM_FONT_FAMILY)
                         .weight(FontWeight::Bold),
@@ -1680,7 +1773,8 @@ fn draw_tower_glass_card_dynamic(
                 // 按第一层 -> 第四层自上而下排列（与游戏实际顺序完全一致）。
                 let floor_count = area.floor_stars.len().min(4);
                 let total_h = (floor_count.saturating_sub(1) as f32) * 15.0 + 12.0;
-                let start_y = card.y + (card.height - total_h) / 2.0;
+                let area_h = if has_countdown { 92.0 } else { card.height };
+                let start_y = card.y + (area_h - total_h) / 2.0;
                 for (row_idx, &earned) in area.floor_stars.iter().take(4).enumerate() {
                     let sy = (start_y + (row_idx as f32) * 15.0).round() as i32;
                     for col_star in 0..3_u32 {
@@ -1695,6 +1789,19 @@ fn draw_tower_glass_card_dynamic(
                         }
                     }
                 }
+            }
+
+            if let Some(ms) = remaining_ms {
+                draw_text_with(
+                    canvas,
+                    fonts,
+                    &format_challenge_remaining(*ms),
+                    764.0,
+                    1004.0,
+                    &TextStyle::new(15.5, GLASS_WHITE_SOFT)
+                        .weight(FontWeight::Medium)
+                        .anchor(TextAnchor::RightTop),
+                );
             }
         }
         TowerSummary::Locked => {
@@ -1752,7 +1859,7 @@ fn draw_sea_glass_card_dynamic(
         SeaSummary::Progress {
             total_score,
             stages,
-            recorded_count,
+            remaining_ms,
         } => {
             draw_text_with(
                 canvas,
@@ -1768,6 +1875,7 @@ fn draw_sea_glass_card_dynamic(
             for (i, stage) in stages.iter().enumerate() {
                 let bx = 1052.0 + (i as f32) * 79.0;
                 let tile = Rect::new(bx, 926.0, 68.0, 68.0);
+                let is_endless = stage.floor == 12;
                 let sprite = if stage.recorded {
                     &bundle.sea_tiles_active[i]
                 } else {
@@ -1785,6 +1893,8 @@ fn draw_sea_glass_card_dynamic(
                         28.0,
                         if stage.recorded {
                             GLASS_WHITE
+                        } else if is_endless {
+                            Color::rgba(255, 198, 210, 175)
                         } else {
                             GLASS_SUBTLE
                         },
@@ -1794,7 +1904,12 @@ fn draw_sea_glass_card_dynamic(
                     .anchor(TextAnchor::CenterTop),
                 );
                 if stage.recorded {
-                    if let Some(star) = templates.sea_star_lit.as_ref() {
+                    let star = if is_endless {
+                        templates.sea_star_endless_lit.as_ref()
+                    } else {
+                        templates.sea_star_lit.as_ref()
+                    };
+                    if let Some(star) = star {
                         canvas.paste(
                             star,
                             (cx - 9.0).round() as i32,
@@ -1806,21 +1921,30 @@ fn draw_sea_glass_card_dynamic(
                         cx,
                         tile.y + 51.0,
                         4.2,
-                        Stroke::new(1.2, Color::rgba(255, 255, 255, 92)),
+                        Stroke::new(
+                            1.2,
+                            if is_endless {
+                                Color::rgba(255, 182, 198, 128)
+                            } else {
+                                Color::rgba(255, 255, 255, 92)
+                            },
+                        ),
                     );
                 }
             }
 
-            draw_text_with(
-                canvas,
-                fonts,
-                &format!("{recorded_count} / 6 关有记录"),
-                1524.0,
-                1002.0,
-                &TextStyle::new(16.0, GLASS_WHITE_SOFT)
-                    .weight(FontWeight::Medium)
-                    .anchor(TextAnchor::RightTop),
-            );
+            if let Some(ms) = remaining_ms {
+                draw_text_with(
+                    canvas,
+                    fonts,
+                    &format_challenge_remaining(*ms),
+                    1524.0,
+                    1004.0,
+                    &TextStyle::new(15.5, GLASS_WHITE_SOFT)
+                        .weight(FontWeight::Medium)
+                        .anchor(TextAnchor::RightTop),
+                );
+            }
         }
         SeaSummary::Locked => {
             draw_text_with(
@@ -2067,6 +2191,7 @@ mod tests {
                 stars,
                 max_stars,
                 areas,
+                ..
             } => {
                 assert_eq!((stars, max_stars), (21, 24));
                 // 确认按第一层 -> 第四层正序排列（前三层满星、第四层未满星）。
@@ -2123,10 +2248,10 @@ mod tests {
             SeaSummary::Progress {
                 total_score,
                 stages,
-                recorded_count,
+                ..
             } => {
                 assert_eq!(total_score, 134_000);
-                assert_eq!(recorded_count, 3);
+                assert_eq!(stages.iter().filter(|s| s.recorded).count(), 3);
                 assert!(stages[0].recorded);
                 assert!(stages[1].recorded);
                 assert!(!stages[4].recorded);
@@ -2158,7 +2283,7 @@ mod tests {
         } else {
             (
                 TowerSummary::Progress {
-                    stars: 33,
+                    stars: 36,
                     max_stars: 36,
                     areas: vec![
                         TowerAreaSummary {
@@ -2175,14 +2300,15 @@ mod tests {
                         },
                         TowerAreaSummary {
                             name: "回音之塔".into(),
-                            stars: 9,
+                            stars: 12,
                             max_stars: 12,
-                            floor_stars: vec![3, 3, 3, 0],
+                            floor_stars: vec![3, 3, 3, 3],
                         },
                     ],
+                    remaining_ms: Some((11 * 86_400 + 14 * 3_600) * 1_000),
                 },
                 SeaSummary::Progress {
-                    total_score: 128_400,
+                    total_score: 29_310,
                     stages: [
                         SeaStageSummary {
                             floor: 7,
@@ -2202,14 +2328,14 @@ mod tests {
                         },
                         SeaStageSummary {
                             floor: 11,
-                            recorded: false,
+                            recorded: true,
                         },
                         SeaStageSummary {
                             floor: 12,
-                            recorded: false,
+                            recorded: true,
                         },
                     ],
-                    recorded_count: 4,
+                    remaining_ms: Some((18 * 86_400 + 14 * 3_600) * 1_000),
                 },
             )
         };

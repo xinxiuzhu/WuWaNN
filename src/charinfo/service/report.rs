@@ -441,6 +441,12 @@ impl PanelService {
                     .await?
                     .context("被提及用户尚未建立当前平台的原生绑定，请对方先使用 ww登录")?;
                 ensure!(selected.native() == &native, "被提及用户身份与登记不一致");
+                if selected.storage_key() != caller.storage_key() {
+                    ensure!(
+                        self.repository.peer_lookup_preference(&selected).await? != Some(false),
+                        "对方已开启防被查（ww禁止被查），无法通过 @ 查看对方角色面板"
+                    );
+                }
                 let selected_binding = self
                     .repository
                     .default_binding(&selected)

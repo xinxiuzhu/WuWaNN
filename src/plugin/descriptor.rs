@@ -287,12 +287,27 @@ fn config_fields() -> Vec<PluginConfigField> {
         PluginConfigField::boolean(
             "at_check",
             "允许 @ 提及他人查询",
-            "允许按真实平台提及查询对方默认 UID 的公开资料；不会读取对方登录凭据或私有缓存",
+            "允许在群聊中通过 @ 提及查询对方默认 UID 的战绩与展柜；关闭后仅支持直接填写 UID 走公开访客接口",
             true,
         )
-        .with_hint("允许通过 @ 提及查询对方默认 UID 的公开面板与战绩")
+        .with_hint("总开关：控制是否允许通过 @他人 查询")
         .with_section("出图与面板")
         .with_order(30),
+        PluginConfigField::select(
+            crate::database::CONFIG_AT_DELEGATE_MODE,
+            "@他人 代查完整战绩",
+            "控制 @ 已绑定群友时是否使用对方登录会话拉取完整战绩与展柜（矩阵/深塔/海墟/全息/探索/皮肤/打牌/账号卡片）；体力与抽卡记录等私人数据始终禁止代查",
+            "allow_opt_out",
+            vec![
+                ("默认允许（个人可关）", "allow_opt_out").into(),
+                ("默认关闭（需个人开启）", "deny_opt_in").into(),
+                ("关闭（仅公开访客）", "off").into(),
+            ],
+        )
+        .with_visible_when("at_check", true)
+        .with_hint("群友可随时发送 ww允许被查 / ww禁止被查 单独设置个人隐私偏好")
+        .with_section("出图与面板")
+        .with_order(32),
         PluginConfigField::number(
             "panel_refresh_single_seconds",
             "单角色刷新冷却",

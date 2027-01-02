@@ -280,11 +280,11 @@ fn render_baizhi_and_changli_weights_previews() {
     let output = ImageOutputSettings::default();
 
     let load_avatar = |role_id: u32| -> Option<Image> {
-        let gsuid = std::path::Path::new(
-            "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource",
+        let local_res = std::path::Path::new(
+            "data/wuwann/resources",
         );
         if let Ok(bytes) =
-            std::fs::read(gsuid.join(format!("waves_avatar/role_head_{role_id}.png")))
+            std::fs::read(local_res.join(format!("waves_avatar/role_head_{role_id}.png")))
             && let Ok(img) = Image::decode(&bytes)
         {
             return Some(img);
@@ -400,16 +400,16 @@ fn render_weight_and_damage_previews_to_artifacts() {
     let score_proj = PanelProjection::calculate(&combat, &scoring, &weight_snap.detail);
 
     let load_preview_avatar = |role_id: u32| -> Option<Image> {
-        let gsuid = std::path::Path::new(
-            "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource",
+        let local_res = std::path::Path::new(
+            "data/wuwann/resources",
         );
         if let Ok(bytes) =
-            std::fs::read(gsuid.join(format!("waves_avatar/role_head_{role_id}.png")))
+            std::fs::read(local_res.join(format!("waves_avatar/role_head_{role_id}.png")))
             && let Ok(img) = Image::decode(&bytes)
         {
             return Some(img);
         }
-        let bytes = std::fs::read(gsuid.join(format!("role_pile/role_pile_{role_id}.png"))).ok()?;
+        let bytes = std::fs::read(local_res.join(format!("role_pile/role_pile_{role_id}.png"))).ok()?;
         let rgba = image::load_from_memory(&bytes).ok()?.to_rgba8();
         // 裁切立绘上半身核心区域作为头像预览
         let side = rgba.width().min(rgba.height());

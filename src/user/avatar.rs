@@ -112,6 +112,23 @@ impl AvatarStore {
         };
         self.read(bot, subject, hint, force).await
     }
+
+    /// 按已校验的原生用户身份读取头像（用于 `@他人` 代查卡片展示目标用户头像）。
+    pub async fn for_native_owner(
+        self: &Arc<Self>,
+        bot: &Bot,
+        owner: &crate::identity::NativeOwner,
+        force: bool,
+    ) -> Result<AvatarFrame> {
+        if *owner.identity().kind() != IdentityKind::User {
+            return self.managed_fallback().await;
+        }
+        let subject = AvatarIdentity {
+            route: owner.route().clone(),
+            identity: owner.identity().clone(),
+        };
+        self.read(bot, subject, None, force).await
+    }
     async fn managed_fallback(self: &Arc<Self>) -> Result<AvatarFrame> {
         let (send, receive) = oneshot::channel();
         let fallback = self.fallback(AvatarState::Unsupported);

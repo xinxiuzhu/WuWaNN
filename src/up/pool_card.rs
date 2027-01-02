@@ -1330,15 +1330,15 @@ mod tests {
         .expect("汇总角色未复刻失败");
 
         // 本地先读 WWUID 头像，缺失的（如 4.0 新角色安娜、莉莉）从库洛 Wiki 1105 自动补全
-        let gsuid_av = Path::new(
-            "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource/waves_avatar",
+        let local_avatar_dir = Path::new(
+            "data/wuwann/resources/waves_avatar",
         );
         let mut icons = BTreeMap::new();
         let mut missing_names = Vec::new();
         for entry in summary.all_entries() {
             let key = icon_lookup_key(entry);
             if let Some(id) = entry.id {
-                let p = gsuid_av.join(format!("role_head_{id}.png"));
+                let p = local_avatar_dir.join(format!("role_head_{id}.png"));
                 if let Ok(bytes) = std::fs::read(&p)
                     && let Ok(img) = Image::decode(&bytes)
                 {

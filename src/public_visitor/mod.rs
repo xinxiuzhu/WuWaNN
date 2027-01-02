@@ -1,12 +1,13 @@
-//! Public views have their own target and proof. They never reuse another
-//! native owner's session, cached panels, score submissions, or private detail.
+//! 公开访客与 `@他人` 代查模块（支持按全局策略与个人隐私偏好控制是否代查完整战绩）。
 pub mod equipment;
+pub mod privacy;
 mod proof;
 pub mod service;
 pub(crate) mod session;
 
 pub use equipment::GuestEquipmentBatch;
 pub(crate) use equipment::{GuestEquipmentSnapshot, read_equipment};
+pub use privacy::{PeerLookupAction, PeerLookupCommand};
 pub(crate) use proof::{VisitorProof, VisitorReadTarget};
 pub use service::{VisitorPage, VisitorService};
 

@@ -25,6 +25,7 @@ pub(crate) mod identity_participant;
 pub(crate) mod master_notifications;
 mod owners;
 pub(crate) mod panels;
+mod privacy;
 mod scoring_config;
 mod stamina;
 pub(crate) mod storage_scalars;
@@ -64,6 +65,7 @@ pub use panels::{
     CharacterSnapshot, ImportedPanelsReport, PanelDataSource, PanelIdentity, PanelRefresh,
     RosterEntry, RosterPage, SaveSnapshotOutcome,
 };
+pub use privacy::{AtDelegateMode, CONFIG_AT_DELEGATE_MODE, PeerLookupPreference};
 pub use stamina::{StaminaJob, StaminaTarget, UserPreferences};
 pub use subscriptions::{TOPIC_ANNOUNCEMENT, TOPIC_MASTER, TOPIC_STAMINA};
 pub use training::{

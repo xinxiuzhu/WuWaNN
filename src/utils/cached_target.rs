@@ -106,6 +106,10 @@ impl CachedTargetProof {
                     owner.native() == &native,
                     CachedTargetError("对方账号信息校验失败，请重试")
                 );
+                ensure!(
+                    repository.peer_lookup_preference(&owner).await? != Some(false),
+                    CachedTargetError("对方已开启防被查（ww禁止被查），无法通过 @ 查看对方资料")
+                );
                 owner
             }
             None => caller.clone(),
@@ -139,6 +143,12 @@ impl CachedTargetProof {
             !self.native_mention || at_enabled,
             CachedTargetError("@他人 查询功能已关闭，请重新查询")
         );
+        if self.native_mention {
+            ensure!(
+                repository.peer_lookup_preference(&self.owner).await? != Some(false),
+                CachedTargetError("对方已开启防被查（ww禁止被查），无法通过 @ 查看对方资料")
+            );
+        }
         repository.ensure_owner_current(&self.caller).await?;
         repository.ensure_owner_current(&self.owner).await?;
         ensure!(

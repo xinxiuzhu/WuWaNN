@@ -187,6 +187,7 @@ impl CommandHandler for OverviewHandler {
                 } else if let Some(kind) = visitor_kind(&request, &data)
                     && let Some(page) = visitor
                         .query_if_public(
+                            bot,
                             event,
                             kind,
                             request.uid.as_deref(),

@@ -62,7 +62,21 @@ async fn fetch_overview_with_mode(
     let mut challenge_rank = None;
 
     let data = match kind {
-        OverviewKind::Explore => OverviewData::Explore(client.explore(uid, server).await?),
+        OverviewKind::Explore => {
+            let (explore_res, base_res) = tokio::join!(
+                client.explore(uid, server),
+                client.role_base_info(uid, server),
+            );
+            let explore = explore_res?;
+            if let Ok(info) = base_res {
+                player_profile = Some(OverviewPlayerProfile {
+                    nickname: Some(info.name).filter(|s| !s.trim().is_empty()),
+                    union_level: (info.level > 0).then_some(info.level),
+                    world_level: (info.world_level > 0).then_some(info.world_level),
+                });
+            }
+            OverviewData::Explore(explore)
+        }
         OverviewKind::Skins => {
             let (skins_res, base_res) = tokio::join!(
                 client.skins(uid, server),

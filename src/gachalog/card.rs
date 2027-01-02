@@ -1821,10 +1821,10 @@ mod tests {
 
         let mut media = GachaCardMedia::default();
         let avatar_root = std::path::Path::new(
-            "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource/waves_avatar",
+            "data/wuwann/resources/waves_avatar",
         );
         let weapon_root = std::path::Path::new(
-            "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource/waves_weapon",
+            "data/wuwann/resources/waves_weapon",
         );
         let reqs = collect_media_requests(&analysis);
         for (id, _) in reqs.characters {
@@ -1873,10 +1873,10 @@ mod tests {
             "/Users/nuono/.gemini/antigravity/brain/3cf98482-0b77-440f-8dc9-f628455f598f",
         );
         let avatar_root = std::path::Path::new(
-            "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource/waves_avatar",
+            "data/wuwann/resources/waves_avatar",
         );
         let weapon_root = std::path::Path::new(
-            "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource/waves_weapon",
+            "data/wuwann/resources/waves_weapon",
         );
         let catalog = crate::catalog::Catalog::bundled().unwrap();
 

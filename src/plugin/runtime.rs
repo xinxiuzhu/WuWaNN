@@ -117,6 +117,7 @@ pub(super) struct MountedHandles {
     pub(super) resources: MountedSlot<Arc<crate::resource::ResourceService>>,
     pub(super) account_overview:
         MountedSlot<Arc<crate::baseinfo::overview::AccountOverviewService>>,
+    pub(super) visitor: MountedSlot<Arc<crate::public_visitor::VisitorService>>,
     pub(super) master_notifications: MountedSlot<Arc<crate::master::MasterNotificationService>>,
 }
 
@@ -178,6 +179,7 @@ impl MountedHandles {
             personal_upload: MountedSlot::empty(&mut reg),
             resources: MountedSlot::empty(&mut reg),
             account_overview: MountedSlot::empty(&mut reg),
+            visitor: MountedSlot::empty(&mut reg),
             master_notifications: MountedSlot::empty(&mut reg),
         }
     }
@@ -461,13 +463,15 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
     )
     .with_remote(ctx.http().clone())
     .with_avatars(avatars.handle());
-    let visitor = crate::public_visitor::VisitorService::new(
+    let visitor_svc = crate::public_visitor::VisitorService::new(
         repository.clone(),
         login_svc.clone(),
         renderer.clone(),
         ctx.config_handle().clone(),
         ctx.tasks().clone(),
-    );
+    )
+    .with_avatars(avatars.handle());
+    let visitor = MountedSlot::mounted(&mut reg, visitor_svc.clone());
     let echoes = MountedSlot::mounted(
         &mut reg,
         crate::echo::service::EchoService::new_with_scoring_configuration(
@@ -477,7 +481,7 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
             scoring_configuration.clone(),
         )
         .with_config(ctx.config_handle().clone())
-        .with_visitor(visitor.clone())
+        .with_visitor(visitor_svc.clone())
         .with_avatars(avatars.handle()),
     );
     let training = MountedSlot::mounted(
@@ -491,7 +495,7 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
             Some(ctx.config_handle().clone()),
             Some(login_svc.clone()),
         )
-        .with_visitor(visitor.clone())
+        .with_visitor(visitor_svc.clone())
         .with_avatars(avatars.handle()),
     );
     let challenge_ranks = MountedSlot::mounted(&mut reg, challenge_ranks_svc.clone());
@@ -502,7 +506,7 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
             renderer.clone(),
             ctx.tasks().clone(),
         )
-        .with_visitor(visitor.clone())
+        .with_visitor(visitor_svc.clone())
         .with_avatars(avatars.handle())
         .with_challenge_ranking(challenge_ranks_svc)
         .with_challenge_upload(crate::overview::upload::ChallengeUploadService::new(
@@ -553,7 +557,7 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
             renderer.clone(),
             ctx.tasks().clone(),
         )
-        .with_visitor(visitor)
+        .with_visitor(visitor_svc)
         .with_avatars(avatars.handle()),
     );
 
@@ -637,6 +641,7 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
         personal_upload,
         resources,
         account_overview,
+        visitor,
         master_notifications,
     };
 

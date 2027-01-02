@@ -11,7 +11,7 @@ fn load_optional_image(path: impl AsRef<Path>) -> Option<Image> {
 #[test]
 fn render_cartethyia_v2_preview() -> Result<()> {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let gsuid_res = Path::new("/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource");
+    let local_res = Path::new("data/wuwann/resources");
     let kit_assets = Path::new("/Users/nuono/nuonobot/ww-panel-arc-orbit-kit/assets");
 
     let sonata_icon =
@@ -30,22 +30,22 @@ fn render_cartethyia_v2_preview() -> Result<()> {
         (Some(custom), true)
     } else {
         (
-            load_optional_image(gsuid_res.join("role_pile/role_pile_1409.png")),
+            load_optional_image(local_res.join("role_pile/role_pile_1409.png")),
             false,
         )
     };
 
     let avatar = load_optional_image(kit_assets.join("qq-avatar-reference.png"))
-        .or_else(|| load_optional_image(gsuid_res.join("waves_avatar/role_head_1409.png")));
-    let weapon_icon = load_optional_image(gsuid_res.join("waves_weapon/weapon_21020056.png"));
+        .or_else(|| load_optional_image(local_res.join("waves_avatar/role_head_1409.png")));
+    let weapon_icon = load_optional_image(local_res.join("waves_weapon/weapon_21020056.png"));
 
     let echo_icon =
-        |id: &str| load_optional_image(gsuid_res.join(format!("phantom/phantom_{id}.png")));
+        |id: &str| load_optional_image(local_res.join(format!("phantom/phantom_{id}.png")));
     let chain_icon = |order: u32| {
-        load_optional_image(gsuid_res.join(format!("role_detail/chains/1409/chain_{order}.png")))
+        load_optional_image(local_res.join(format!("role_detail/chains/1409/chain_{order}.png")))
     };
     let skill_icon =
-        |file: &str| load_optional_image(gsuid_res.join(format!("role_detail/skill/1409/{file}")));
+        |file: &str| load_optional_image(local_res.join(format!("role_detail/skill/1409/{file}")));
 
     let sample = CharacterPanelData {
         player: PlayerCapsuleInfo {
@@ -826,22 +826,22 @@ fn render_element_silk_panel_previews() -> Result<()> {
     }
 
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let gsuid_res = Path::new("/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource");
+    let local_res = Path::new("data/wuwann/resources");
 
     let sonata_icon =
         load_optional_image(manifest_dir.join("assets/panel_ui/symbols/sonata/熔山裂谷.png"));
     let element_icon = crate::render::theme::element_badge_image(2);
-    let portrait = load_optional_image(gsuid_res.join("role_pile/role_pile_1205.png"));
-    let avatar = load_optional_image(gsuid_res.join("waves_avatar/role_head_1205.png"));
-    let weapon_icon = load_optional_image(gsuid_res.join("waves_weapon/weapon_21020016.png"));
+    let portrait = load_optional_image(local_res.join("role_pile/role_pile_1205.png"));
+    let avatar = load_optional_image(local_res.join("waves_avatar/role_head_1205.png"));
+    let weapon_icon = load_optional_image(local_res.join("waves_weapon/weapon_21020016.png"));
 
     let echo_icon =
-        |id: &str| load_optional_image(gsuid_res.join(format!("phantom/phantom_{id}.png")));
+        |id: &str| load_optional_image(local_res.join(format!("phantom/phantom_{id}.png")));
     let chain_icon = |order: u32| {
-        load_optional_image(gsuid_res.join(format!("role_detail/chains/1205/chain_{order}.png")))
+        load_optional_image(local_res.join(format!("role_detail/chains/1205/chain_{order}.png")))
     };
     let skill_icon =
-        |file: &str| load_optional_image(gsuid_res.join(format!("role_detail/skill/1205/{file}")));
+        |file: &str| load_optional_image(local_res.join(format!("role_detail/skill/1205/{file}")));
 
     let sample = CharacterPanelData {
         player: PlayerCapsuleInfo {

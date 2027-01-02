@@ -48,6 +48,12 @@ impl VisitorReadTarget {
     pub(crate) fn is_native_mention(&self) -> bool {
         self.native_binding.is_some()
     }
+    /// 返回 `@他人` 命中时的目标账号及其默认绑定；纯 UID 查询返回 `None`。
+    pub(crate) fn mentioned_owner(&self) -> Option<(&ResolvedOwner, &Binding)> {
+        self.native_binding
+            .as_ref()
+            .map(|(owner, binding)| (owner, binding))
+    }
     fn validate_uid(&self) -> Result<()> {
         ensure!(
             !self.uid.is_empty()

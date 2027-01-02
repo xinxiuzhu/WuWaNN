@@ -53,9 +53,112 @@ const TOP_Y: f32 = 24.0;
 const CONTENT_W: f32 = CANVAS_WIDTH as f32 - MARGIN_X * 2.0;
 
 const HERO_H: f32 = 206.0;
-const ROW_H: f32 = 100.0;
+const ROW_H_ENDLESS: f32 = 100.0;
+const ROW_H_MATRIX: f32 = 114.0;
 const ROW_GAP: f32 = 10.0;
 const EMPTY_BODY_H: f32 = 180.0;
+
+fn row_height_for(kind: ChallengeRankKind) -> f32 {
+    match kind {
+        ChallengeRankKind::Endless => ROW_H_ENDLESS,
+        ChallengeRankKind::Matrix => ROW_H_MATRIX,
+    }
+}
+
+/// 奇点矩阵高分段阶梯色板（解决活跃群全员过彩冠后整榜清一色紫字的单调问题）。
+#[derive(Clone, Copy)]
+struct MatrixTierVisual {
+    accent: Color,
+    score_ink: Color,
+    bar_start: Color,
+    bar_end: Color,
+    badge_rim: Color,
+}
+
+fn matrix_tier_visual(score: u64) -> MatrixTierVisual {
+    if score >= 200_000 {
+        // 20w+ 赤金玫瑰（破限殿堂）
+        MatrixTierVisual {
+            accent: Color::from_hex(0xE02864),
+            score_ink: Color::from_hex(0xC21D52),
+            bar_start: Color::from_hex(0xF43F7A),
+            bar_end: Color::from_hex(0xF5B038),
+            badge_rim: Color::rgba(248, 124, 168, 220),
+        }
+    } else if score >= 150_000 {
+        // 15w+ 绯紫玫红
+        MatrixTierVisual {
+            accent: Color::from_hex(0xC42BA6),
+            score_ink: Color::from_hex(0xA31D8A),
+            bar_start: Color::from_hex(0xE046B4),
+            bar_end: Color::from_hex(0x9644F5),
+            badge_rim: Color::rgba(236, 118, 214, 215),
+        }
+    } else if score >= 100_000 {
+        // 10w+ 幻彩紫罗兰
+        MatrixTierVisual {
+            accent: Color::from_hex(0x7C3AED),
+            score_ink: Color::from_hex(0x6B24D6),
+            bar_start: Color::from_hex(0xA855F7),
+            bar_end: Color::from_hex(0x4F46E5),
+            badge_rim: Color::rgba(188, 138, 255, 210),
+        }
+    } else if score >= 73_000 {
+        // 7.3w+ 星穹电蓝（S3 极渊彩冠线）
+        MatrixTierVisual {
+            accent: Color::from_hex(0x2574E8),
+            score_ink: Color::from_hex(0x1B62CC),
+            bar_start: Color::from_hex(0x38BDF8),
+            bar_end: Color::from_hex(0x3B82F6),
+            badge_rim: Color::rgba(104, 186, 255, 210),
+        }
+    } else if score >= 56_000 {
+        // 5.6w+ 鎏金王冠
+        MatrixTierVisual {
+            accent: Color::from_hex(0xD98A14),
+            score_ink: Color::from_hex(0xB36B06),
+            bar_start: Color::from_hex(0xF6C84C),
+            bar_end: Color::from_hex(0xD97E10),
+            badge_rim: Color::rgba(246, 204, 96, 210),
+        }
+    } else if score >= 46_000 {
+        // 4.6w+ SSS 烈焰橙
+        MatrixTierVisual {
+            accent: Color::from_hex(0xDC531C),
+            score_ink: Color::from_hex(0xC24618),
+            bar_start: Color::from_hex(0xFB923C),
+            bar_end: Color::from_hex(0xEA580C),
+            badge_rim: Color::rgba(246, 154, 94, 190),
+        }
+    } else if score >= 36_000 {
+        // 3.6w+ SS 琥珀
+        MatrixTierVisual {
+            accent: Color::from_hex(0xD48814),
+            score_ink: Color::from_hex(0xB56E0C),
+            bar_start: Color::from_hex(0xFBBF24),
+            bar_end: Color::from_hex(0xD97706),
+            badge_rim: Color::rgba(240, 186, 92, 180),
+        }
+    } else if score >= 26_000 {
+        // 2.6w+ S 翠青
+        MatrixTierVisual {
+            accent: Color::from_hex(0x169686),
+            score_ink: Color::from_hex(0x127E70),
+            bar_start: Color::from_hex(0x2DD4BF),
+            bar_end: Color::from_hex(0x0D9488),
+            badge_rim: Color::rgba(76, 214, 194, 180),
+        }
+    } else {
+        // A/B/未达标 冷静钢蓝
+        MatrixTierVisual {
+            accent: Color::from_hex(0x7B8EA8),
+            score_ink: Color::from_hex(0x3D506C),
+            bar_start: Color::from_hex(0x94A3B8),
+            bar_end: Color::from_hex(0x64748B),
+            badge_rim: Color::rgba(148, 168, 198, 140),
+        }
+    }
+}
 
 /// 挑战榜单角色槽位。
 #[derive(Clone, Debug)]
@@ -254,7 +357,7 @@ pub(crate) fn build_local_challenge_rank_data(
                 .rows
                 .iter()
                 .chain(read.self_row.iter())
-                .find_map(|s| s.input.source_end_time);
+                .find_map(|s| s.input.source_end_time.zip(s.input.observed_at));
             format_matrix_countdown(end_ts)
         })
         .flatten();
@@ -329,7 +432,7 @@ pub(crate) fn build_matrix_supplement_rank_data(
         .rows
         .iter()
         .chain(local.self_row.iter())
-        .find_map(|s| s.input.source_end_time);
+        .find_map(|s| s.input.source_end_time.zip(s.input.observed_at));
     ChallengeRankCardData {
         kind: ChallengeRankKind::Matrix,
         title: title.to_owned(),
@@ -805,13 +908,14 @@ fn render_challenge_rank_card_canvas(
         ChallengeRankKind::Matrix => ElementPalette::for_attribute(5),
     };
 
+    let row_h = row_height_for(data.kind);
     let list_h = if data.rows.is_empty() {
         EMPTY_BODY_H
     } else {
-        data.rows.len() as f32 * ROW_H + data.rows.len().saturating_sub(1) as f32 * ROW_GAP
+        data.rows.len() as f32 * row_h + data.rows.len().saturating_sub(1) as f32 * ROW_GAP
     };
     let self_h = if data.self_row.is_some() {
-        16.0 + 28.0 + ROW_H
+        16.0 + 28.0 + row_h
     } else {
         0.0
     };
@@ -840,7 +944,7 @@ fn render_challenge_rank_card_canvas(
             draw_challenge_row(
                 &mut canvas,
                 fonts,
-                Rect::new(MARGIN_X, y, CONTENT_W, ROW_H),
+                Rect::new(MARGIN_X, y, CONTENT_W, row_h),
                 data.kind,
                 row,
                 top_score,
@@ -848,7 +952,7 @@ fn render_challenge_rank_card_canvas(
                 buff_icons,
                 player_avatars,
             );
-            y += ROW_H;
+            y += row_h;
             if idx + 1 < data.rows.len() {
                 y += ROW_GAP;
             }
@@ -870,7 +974,7 @@ fn render_challenge_rank_card_canvas(
         draw_challenge_row(
             &mut canvas,
             fonts,
-            Rect::new(MARGIN_X, y, CONTENT_W, ROW_H),
+            Rect::new(MARGIN_X, y, CONTENT_W, row_h),
             data.kind,
             me,
             top_score,
@@ -878,7 +982,7 @@ fn render_challenge_rank_card_canvas(
             buff_icons,
             player_avatars,
         );
-        y += ROW_H;
+        y += row_h;
     }
 
     y += 14.0;
@@ -1132,17 +1236,34 @@ fn draw_challenge_row(
     canvas.stroke_rounded_rect(rect, radius, Stroke::new(border_w, border_col));
 
     let cy = rect.y + rect.height * 0.5;
+    let is_matrix = kind == ChallengeRankKind::Matrix;
 
-    // 1. 左侧排名勋章（无冲突竖条）
-    draw_rank_medal(canvas, fonts, rect.x + 36.0, cy, row.rank);
+    // 矩阵榜左缘加入随高分段阶梯变化的轻色带，一眼区分全榜实力梯队。
+    if is_matrix {
+        let tier = matrix_tier_visual(row.score);
+        canvas.fill_rounded_rect(
+            Rect::new(rect.x + 7.0, rect.y + 14.0, 5.0, rect.height - 28.0),
+            Radius::uniform(2.5),
+            tier.accent,
+        );
+    }
 
-    // 2. 真实圆形玩家头像（56px）
+    // 1. 左侧排名勋章
+    draw_rank_medal(
+        canvas,
+        fonts,
+        rect.x + if is_matrix { 40.0 } else { 36.0 },
+        cy,
+        row.rank,
+    );
+
+    // 2. 真实圆形玩家头像（矩阵放大至 68px，无尽保持 56px）
     draw_player_avatar(
         canvas,
         fonts,
-        rect.x + 96.0,
+        rect.x + if is_matrix { 104.0 } else { 96.0 },
         cy,
-        56.0,
+        if is_matrix { 68.0 } else { 56.0 },
         &row.display_name,
         player_avatars.get(&row.avatar_key),
         rank,
@@ -1150,17 +1271,28 @@ fn draw_challenge_row(
     );
 
     // 3. 昵称 + 区服/UID + 来源机器人胶囊
-    let name_x = rect.x + 136.0;
-    let id_w = 216.0;
+    let name_x = rect.x + if is_matrix { 150.0 } else { 136.0 };
+    let id_w = if is_matrix { 194.0 } else { 216.0 };
     let has_bot = row.bot_alias.is_some();
-    let name_y = if has_bot { cy - 23.0 } else { cy - 12.0 };
-    let uid_y = if has_bot { cy + 2.0 } else { cy + 14.0 };
+    let name_y = if has_bot {
+        cy - if is_matrix { 25.0 } else { 23.0 }
+    } else {
+        cy - if is_matrix { 14.0 } else { 12.0 }
+    };
+    let uid_y = if has_bot {
+        cy + 2.0
+    } else {
+        cy + if is_matrix { 15.0 } else { 14.0 }
+    };
     let name_max_w = if row.is_self { id_w - 46.0 } else { id_w };
-    let name_style = TextStyle::new(16.5, Color::from_hex(0x162032))
-        .weight(FontWeight::Bold)
-        .anchor(TextAnchor::LeftCenter)
-        .max_width(name_max_w)
-        .overflow(TextOverflow::Ellipsis { max_lines: 1 });
+    let name_style = TextStyle::new(
+        if is_matrix { 18.0 } else { 16.5 },
+        Color::from_hex(0x162032),
+    )
+    .weight(FontWeight::Bold)
+    .anchor(TextAnchor::LeftCenter)
+    .max_width(name_max_w)
+    .overflow(TextOverflow::Ellipsis { max_lines: 1 });
     canvas.draw_text_fast(fonts, &row.display_name, name_x, name_y, &name_style);
 
     if row.is_self {
@@ -1196,7 +1328,7 @@ fn draw_challenge_row(
         &row.uid_label,
         ux,
         uid_y,
-        &TextStyle::new(12.5, uid_col)
+        &TextStyle::new(if is_matrix { 13.0 } else { 12.5 }, uid_col)
             .family(NUM_FONT_FAMILY)
             .weight(FontWeight::SemiBold)
             .anchor(TextAnchor::LeftCenter)
@@ -1205,11 +1337,18 @@ fn draw_challenge_row(
     );
 
     if let Some(alias) = row.bot_alias.as_deref() {
-        draw_bot_alias_pill(canvas, fonts, alias, name_x, cy + 25.0, id_w);
+        draw_bot_alias_pill(
+            canvas,
+            fonts,
+            alias,
+            name_x,
+            cy + if is_matrix { 28.0 } else { 25.0 },
+            id_w,
+        );
     }
 
-    // 4. 中部核心阵容展示（无尽：上下半场 3+3 及信物图标；矩阵：最高分代表队 + Buff 图标 + 出战队数）
-    let team_x = rect.x + 364.0;
+    // 4. 中部核心阵容展示（无尽：上下半场 3+3 及信物图标；矩阵：放大 82px 代表队 + 大 Buff 槽 + 出战摘要）
+    let team_x = rect.x + if is_matrix { 354.0 } else { 364.0 };
     match kind {
         ChallengeRankKind::Endless => {
             draw_endless_squads(
@@ -1309,6 +1448,7 @@ fn draw_endless_squads(
                 Rect::new(rx, iy, icon_sz, icon_sz),
                 role,
                 char_portraits,
+                false,
             );
         }
 
@@ -1338,9 +1478,11 @@ fn draw_matrix_squad(
     buff_icons: &BTreeMap<String, Image>,
 ) {
     let squad = row.squads.first();
-    let icon_sz = 58.0;
-    let gap = 9.0;
+    let icon_sz = 82.0;
+    let buff_sz = 76.0;
+    let gap = 10.0;
     let iy = row_y + (row_h - icon_sz) * 0.5;
+    let buff_y = row_y + (row_h - buff_sz) * 0.5;
 
     if let Some(squad) = squad
         && !squad.roles.is_empty()
@@ -1353,6 +1495,7 @@ fn draw_matrix_squad(
                 Rect::new(rx, iy, icon_sz, icon_sz),
                 role,
                 char_portraits,
+                true,
             );
         }
         let buff_x = x + 3.0 * (icon_sz + gap) + 4.0;
@@ -1362,7 +1505,7 @@ fn draw_matrix_squad(
             .and_then(|u| buff_icons.get(u.trim()));
         draw_buff_socket(
             canvas,
-            Rect::new(buff_x, iy, icon_sz, icon_sz),
+            Rect::new(buff_x, buff_y, buff_sz, buff_sz),
             buff_img,
             None,
         );
@@ -1372,24 +1515,44 @@ fn draw_matrix_squad(
             "暂无最高队阵容",
             x + 8.0,
             row_y + row_h * 0.5,
-            &TextStyle::new(13.0, Color::from_hex(0x8896AA))
+            &TextStyle::new(14.0, Color::from_hex(0x8896AA))
                 .weight(FontWeight::Medium)
                 .anchor(TextAnchor::LeftCenter),
         );
     }
 
-    // 阵容右侧紧凑矩阵摘要（出战队数 + 最高队分）
-    let info_x = x + 4.0 * icon_sz + 3.0 * gap + 22.0;
+    // 阵容右侧矩阵摘要卡（按出战队数分色胶囊 + 清晰大号最高队分，彻底消除中右大块空白）
+    let info_x = x + 3.0 * (icon_sz + gap) + 4.0 + buff_sz + 18.0;
     let cy = row_y + row_h * 0.5;
     if let Some(tc) = row.team_count {
+        let (pill_bg, pill_border, pill_fg) = if tc >= 12 {
+            (
+                Color::from_hex(0xF5E9FF),
+                Color::rgba(148, 72, 232, 90),
+                Color::from_hex(0x6C22BE),
+            )
+        } else if tc >= 8 {
+            (
+                Color::from_hex(0xFEF2D4),
+                Color::rgba(218, 152, 32, 95),
+                Color::from_hex(0x8A5204),
+            )
+        } else {
+            (
+                Color::from_hex(0xE8F3FF),
+                Color::rgba(56, 134, 224, 85),
+                Color::from_hex(0x1D5BA8),
+            )
+        };
         let tag = format!("出战 {tc} 队");
-        let ts = TextStyle::new(12.8, Color::from_hex(0x7C4A04))
+        let ts = TextStyle::new(13.8, pill_fg)
             .weight(FontWeight::Bold)
             .anchor(TextAnchor::Center);
-        let tw = fonts.measure_fast(&tag, &ts).width + 18.0;
-        let pill = Rect::new(info_x, cy - 24.0, tw, 24.0);
-        canvas.fill_rounded_rect(pill, Radius::uniform(12.0), Color::from_hex(0xFEF2D4));
-        canvas.draw_text_fast(fonts, &tag, pill.x + tw * 0.5, cy - 12.0, &ts);
+        let tw = fonts.measure_fast(&tag, &ts).width + 20.0;
+        let pill = Rect::new(info_x, cy - 31.0, tw, 27.0);
+        canvas.fill_rounded_rect(pill, Radius::uniform(13.5), pill_bg);
+        canvas.stroke_rounded_rect(pill, Radius::uniform(13.5), Stroke::new(1.0, pill_border));
+        canvas.draw_text_fast(fonts, &tag, pill.x + tw * 0.5, pill.y + 13.5, &ts);
     }
     let best_sc = row
         .highest_team_score
@@ -1397,12 +1560,21 @@ fn draw_matrix_squad(
     if let Some(sc) = best_sc {
         canvas.draw_text_fast(
             fonts,
-            &format!("最高队分 {}", format_thousands(sc)),
-            info_x,
-            cy + 15.0,
-            &TextStyle::new(13.5, Color::from_hex(0x4E607A))
-                .family(NUM_FONT_FAMILY)
+            "最高队分",
+            info_x + 2.0,
+            cy + 9.0,
+            &TextStyle::new(12.2, Color::from_hex(0x6A7A92))
                 .weight(FontWeight::SemiBold)
+                .anchor(TextAnchor::LeftCenter),
+        );
+        canvas.draw_text_fast(
+            fonts,
+            &format_thousands(sc),
+            info_x + 2.0,
+            cy + 29.0,
+            &TextStyle::new(19.5, Color::from_hex(0x1E2E48))
+                .family(NUM_FONT_FAMILY)
+                .weight(FontWeight::Bold)
                 .anchor(TextAnchor::LeftCenter),
         );
     }
@@ -1452,19 +1624,14 @@ fn draw_score_column(
     row: &ChallengeRankRowView,
     top_score: u64,
 ) {
-    let rx = rect.right() - 20.0;
+    let is_matrix = kind == ChallengeRankKind::Matrix;
+    let rx = rect.right() - if is_matrix { 22.0 } else { 20.0 };
     let cy = rect.y + rect.height * 0.5;
     let rank = row.rank.unwrap_or(99);
+    let matrix_tier = matrix_tier_visual(row.score);
 
-    let score_col = if kind == ChallengeRankKind::Matrix {
-        match MatrixRank::from_score(row.score) {
-            MatrixRank::KingColor => Color::from_hex(0x9A24B8),
-            MatrixRank::KingGold => Color::from_hex(0xB67206),
-            MatrixRank::Sss => Color::from_hex(0xC24A1A),
-            MatrixRank::Ss => Color::from_hex(0xC26814),
-            MatrixRank::S => Color::from_hex(0xB87D16),
-            _ => Color::from_hex(0x162236),
-        }
+    let score_col = if is_matrix {
+        matrix_tier.score_ink
     } else if rank == 1 {
         Color::from_hex(0x9E5C04)
     } else if row.is_self {
@@ -1473,14 +1640,20 @@ fn draw_score_column(
         Color::from_hex(0x162236)
     };
 
-    // 总分 + 左侧官方评级章（无尽配海墟章，矩阵配 8 阶奇点段位章）
+    // 右侧固定列宽标尺（进度条、评级章左缘、总分右缘三点上下垂直对齐，消除 5/6 位数导致的图标错位）
+    let bar_w = if is_matrix { 222.0 } else { 148.0 };
+    let bar_h = if is_matrix { 7.5 } else { 6.0 };
+    let bx = rx - bar_w;
+    let by = cy + if is_matrix { 24.0 } else { 16.0 };
+
+    // 总分右对齐进度条右缘 + 评级章固定左对齐进度条左缘
     let score_str = format_thousands(row.score);
-    let score_style = TextStyle::new(28.0, score_col)
+    let score_y = cy - if is_matrix { 13.0 } else { 11.0 };
+    let score_style = TextStyle::new(if is_matrix { 34.0 } else { 28.0 }, score_col)
         .family(NUM_FONT_FAMILY)
         .weight(FontWeight::Bold)
         .anchor(TextAnchor::RightCenter);
-    canvas.draw_text_fast(fonts, &score_str, rx, cy - 11.0, &score_style);
-    let sw = fonts.measure_fast(&score_str, &score_style).width;
+    canvas.draw_text_fast(fonts, &score_str, rx, score_y, &score_style);
 
     match kind {
         ChallengeRankKind::Endless => {
@@ -1489,8 +1662,8 @@ fn draw_score_column(
                 && let Ok(resized) =
                     emblem.resize_fit(46, 46, FitMode::Contain, ResizeFilter::Lanczos3)
             {
-                let ex = (rx - sw - 8.0 - resized.width() as f32).round() as i32;
-                let ey = (cy - 11.0 - resized.height() as f32 * 0.5).round() as i32;
+                let ex = bx.round() as i32;
+                let ey = (score_y - resized.height() as f32 * 0.5).round() as i32;
                 canvas.paste(&resized, ex, ey);
             }
         }
@@ -1498,56 +1671,47 @@ fn draw_score_column(
             let mrank = MatrixRank::from_score(row.score);
             if let Some(seal) = art_matrix_rank_seal(mrank)
                 && let Ok(resized) =
-                    seal.resize_fit(42, 42, FitMode::Contain, ResizeFilter::Lanczos3)
+                    seal.resize_fit(48, 48, FitMode::Contain, ResizeFilter::Lanczos3)
             {
-                let badge_sz = 48.0;
-                let bx = rx - sw - 12.0 - badge_sz;
-                let by = cy - 11.0 - badge_sz * 0.5;
-                let badge_rect = Rect::new(bx, by, badge_sz, badge_sz);
-                let rim = match mrank {
-                    MatrixRank::KingColor => Color::rgba(216, 134, 255, 195),
-                    MatrixRank::KingGold => Color::rgba(246, 204, 96, 205),
-                    MatrixRank::Sss | MatrixRank::Ss | MatrixRank::S => {
-                        Color::rgba(240, 174, 82, 165)
-                    }
-                    _ => Color::rgba(148, 168, 198, 120),
-                };
+                let badge_sz = 56.0;
+                let badge_rect = Rect::new(bx, score_y - badge_sz * 0.5, badge_sz, badge_sz);
                 canvas.fill_rounded_rect(
                     badge_rect,
-                    Radius::uniform(12.0),
-                    Color::from_hex(0x182032),
+                    Radius::uniform(13.0),
+                    Color::from_hex(0x161E30),
                 );
                 canvas.stroke_rounded_rect(
                     badge_rect,
-                    Radius::uniform(12.0),
-                    Stroke::new(1.2, rim),
+                    Radius::uniform(13.0),
+                    Stroke::new(1.5, matrix_tier.badge_rim),
                 );
-                let ex = (bx + (badge_sz - resized.width() as f32) * 0.5).round() as i32;
-                let ey = (by + (badge_sz - resized.height() as f32) * 0.5).round() as i32;
+                let ex = (badge_rect.x + (badge_sz - resized.width() as f32) * 0.5).round() as i32;
+                let ey =
+                    (badge_rect.y + (badge_sz - resized.height() as f32) * 0.5).round() as i32;
                 canvas.paste(&resized, ex, ey);
             }
         }
     }
 
-    // 底部相对榜首进度条
-    let bar_w = 148.0;
-    let bar_h = 6.0;
-    let bx = rx - bar_w;
-    let by = cy + 16.0;
+    // 底部相对榜首进度条（与上方评级章左缘、总分右缘严丝合缝对齐）
     let ratio = (row.score as f32 / top_score as f32).clamp(0.0, 1.0);
     canvas.fill_rounded_rect(
         Rect::new(bx, by, bar_w, bar_h),
-        Radius::uniform(3.0),
+        Radius::uniform(bar_h * 0.5),
         Color::rgba(22, 34, 56, 20),
     );
     if ratio > 0.0 {
         let fw = (bar_w * ratio).max(bar_h);
         let (c1, c2) = match kind {
             ChallengeRankKind::Endless => (Color::from_hex(0xE86478), Color::from_hex(0xB82A46)),
-            ChallengeRankKind::Matrix => (Color::from_hex(0xF0BC4E), Color::from_hex(0xC67B14)),
+            ChallengeRankKind::Matrix => (matrix_tier.bar_start, matrix_tier.bar_end),
         };
         let grad = LinearGradient::horizontal(bx, bx + fw, c1, c2);
-        canvas.fill_linear_gradient(Rect::new(bx, by, fw, bar_h), Radius::uniform(3.0), &grad);
+        canvas.fill_linear_gradient(
+            Rect::new(bx, by, fw, bar_h),
+            Radius::uniform(bar_h * 0.5),
+            &grad,
+        );
     }
 }
 
@@ -1557,8 +1721,9 @@ fn draw_role_icon(
     rect: Rect,
     role: &ChallengeRoleBadge,
     char_portraits: &BTreeMap<u32, Image>,
+    show_name_footer: bool,
 ) {
-    let r = Radius::uniform(9.5);
+    let r = Radius::uniform(if show_name_footer { 11.5 } else { 9.5 });
     let sz = rect.width.round() as u32;
     if let Some(id) = role.role_id
         && let Some(img) = char_portraits.get(&id)
@@ -1566,6 +1731,20 @@ fn draw_role_icon(
         && let Ok(resized) = img.resize_fit(sz, sz, FitMode::Cover, ResizeFilter::Lanczos3)
     {
         cv.paste(&resized, 0, 0);
+        if show_name_footer {
+            let scrim_h = 26.0;
+            let scrim = LinearGradient::vertical(
+                rect.height - scrim_h,
+                rect.height,
+                Color::rgba(12, 16, 28, 0),
+                Color::rgba(12, 16, 28, 215),
+            );
+            cv.fill_linear_gradient(
+                Rect::new(0.0, rect.height - scrim_h, rect.width, scrim_h),
+                Radius::ZERO,
+                &scrim,
+            );
+        }
         cv.round_corners(r);
         canvas.paste(
             &cv.into_image(),
@@ -1579,37 +1758,55 @@ fn draw_role_icon(
             fonts,
             &short,
             rect.x + rect.width * 0.5,
-            rect.y + rect.height * 0.5,
-            &TextStyle::new(15.0, Color::WHITE)
+            rect.y + rect.height * 0.48,
+            &TextStyle::new(if show_name_footer { 22.0 } else { 15.0 }, Color::WHITE)
                 .weight(FontWeight::Bold)
                 .anchor(TextAnchor::Center),
         );
     }
-    canvas.stroke_rounded_rect(rect, r, Stroke::new(1.0, Color::rgba(24, 36, 58, 36)));
 
-    // 右上角极简共鸣链徽标（6 链高亮鎏金，1~5 链深墨清透）
-    if let Some(chain) = role.chain {
-        let (bg, fg) = if chain >= 6 {
-            (Color::from_hex(0xE6A218), Color::from_hex(0x281602))
-        } else if chain > 0 {
-            (Color::rgba(20, 28, 44, 212), Color::from_hex(0xFFE6A2))
-        } else {
-            (
-                Color::rgba(20, 28, 44, 175),
-                Color::rgba(220, 228, 242, 220),
-            )
-        };
-        let bw = 18.0;
-        let bh = 15.0;
-        let bx = rect.right() - bw + 1.0;
-        let by = rect.y - 1.0;
-        canvas.fill_rounded_rect(Rect::new(bx, by, bw, bh), Radius::uniform(4.5), bg);
+    if show_name_footer && !role.name.is_empty() {
         canvas.draw_text_fast(
             fonts,
-            &format!("{chain}"),
+            &role.name,
+            rect.x + rect.width * 0.5,
+            rect.bottom() - 10.5,
+            &TextStyle::new(11.8, Color::WHITE)
+                .weight(FontWeight::Bold)
+                .anchor(TextAnchor::Center)
+                .max_width(rect.width - 8.0)
+                .overflow(TextOverflow::Ellipsis { max_lines: 1 }),
+        );
+    }
+
+    canvas.stroke_rounded_rect(rect, r, Stroke::new(1.0, Color::rgba(24, 36, 58, 36)));
+
+    // 右上角共鸣链分级徽标（6 链鎏金 / 4-5 链绛红 / 2-3 链星紫 / 1 链清蓝 / 0 链深灰）
+    if let Some(chain) = role.chain {
+        let (bg, fg) = match chain {
+            6.. => (Color::from_hex(0xE8A317), Color::from_hex(0x281502)),
+            4..=5 => (Color::from_hex(0xD43862), Color::WHITE),
+            2..=3 => (Color::from_hex(0x7C48E8), Color::WHITE),
+            1 => (Color::from_hex(0x2B7BE0), Color::WHITE),
+            0 => (
+                Color::rgba(20, 28, 44, 180),
+                Color::rgba(220, 228, 242, 225),
+            ),
+        };
+        let (bw, bh, font_sz, label) = if show_name_footer {
+            (28.0, 18.0, 11.0, format!("{chain}链"))
+        } else {
+            (18.0, 15.0, 10.5, format!("{chain}"))
+        };
+        let bx = rect.right() - bw - if show_name_footer { 3.0 } else { -1.0 };
+        let by = rect.y + if show_name_footer { 3.0 } else { -1.0 };
+        canvas.fill_rounded_rect(Rect::new(bx, by, bw, bh), Radius::uniform(5.0), bg);
+        canvas.draw_text_fast(
+            fonts,
+            &label,
             bx + bw * 0.5,
             by + bh * 0.5,
-            &TextStyle::new(10.5, fg)
+            &TextStyle::new(font_sz, fg)
                 .family(NUM_FONT_FAMILY)
                 .weight(FontWeight::Bold)
                 .anchor(TextAnchor::Center),
@@ -1825,7 +2022,7 @@ mod tests {
             "/Users/nuono/.gemini/antigravity/brain/3cf98482-0b77-440f-8dc9-f628455f598f",
         );
         let avatar_root = std::path::Path::new(
-            "/Users/nuono/nuonobot/gsuid_core/data/WutheringWavesUID/resource/waves_avatar",
+            "data/wuwann/resources/waves_avatar",
         );
 
         let role_ids = [
@@ -1855,7 +2052,7 @@ mod tests {
             (
                 "汐汐单推人",
                 "700881234",
-                "早柚Bot",
+                "星声Bot",
                 6420,
                 "SSS",
                 3290,
@@ -1997,12 +2194,15 @@ mod tests {
             .save(out_dir.join("wuwann_endless_rank_v2_1200.png"))
             .unwrap();
 
+        let sample_scores = [225_325u64, 185_595, 116_078, 77_934, 56_460, 33_273];
+        let sample_teams = [12u32, 15, 6, 8, 6, 6];
+        let sample_bests = [50_652u64, 35_579, 58_577, 34_248, 14_332, 10_327];
         let matrix_rows: Vec<ChallengeRankRowView> = names
             .iter()
             .enumerate()
-            .map(|(i, &(nick, uid, bot_alias, _, _, _, _, is_self))| {
-                let total = 74_800_u64.saturating_sub(i as u64 * 9_200);
-                let best = 15_400_u64.saturating_sub(i as u64 * 1_150);
+            .map(|(i, &(nick, uid, _, _, _, _, _, is_self))| {
+                let total = sample_scores[i];
+                let best = sample_bests[i];
                 ChallengeRankRowView {
                     rank: Some(i + 1),
                     avatar_key: format!("p{i}"),
@@ -2011,10 +2211,10 @@ mod tests {
                     display_name: nick.to_owned(),
                     uid: uid.to_owned(),
                     uid_label: format!("UID {uid}"),
-                    bot_alias: Some(bot_alias.to_owned()),
+                    bot_alias: None,
                     score: total,
                     grade: None,
-                    team_count: Some((7 - i).max(3) as u32),
+                    team_count: Some(sample_teams[i]),
                     highest_team_score: Some(best),
                     squads: vec![ChallengeSquadView {
                         label: "最高分队".to_owned(),
@@ -2023,12 +2223,12 @@ mod tests {
                             ChallengeRoleBadge {
                                 role_id: Some(1409),
                                 name: "卡提希娅".to_owned(),
-                                chain: Some(if i == 0 { 6 } else { 3 }),
+                                chain: Some(if i == 0 { 6 } else if i == 1 { 4 } else { 2 }),
                             },
                             ChallengeRoleBadge {
                                 role_id: Some(1507),
                                 name: "赞妮".to_owned(),
-                                chain: Some(2),
+                                chain: Some(if i < 2 { 1 } else { 0 }),
                             },
                             ChallengeRoleBadge {
                                 role_id: Some(1505),
@@ -2045,18 +2245,18 @@ mod tests {
             .collect();
         let matrix_data = ChallengeRankCardData {
             kind: ChallengeRankKind::Matrix,
-            title: "奇点矩阵总排行".to_owned(),
-            badge_text: "第 1 页".to_owned(),
-            subtitle: "起始 2026-12-22  ·  全服第三方奇点扩张总榜".to_owned(),
-            countdown_text: format_matrix_countdown(None),
-            top_score: Some(74_800),
-            avg_score: Some(51_800.0),
+            title: "奇点矩阵群排行".to_owned(),
+            badge_text: "本群榜".to_owned(),
+            subtitle: "版本 v4.0  ·  本地战绩优先，不足部分已补充远端样本".to_owned(),
+            countdown_text: format_matrix_countdown(Some((2_645_460_000, chrono::Utc::now()))),
+            top_score: Some(225_325),
+            avg_score: Some(115_777.0),
             total_label: "6 人".to_owned(),
-            total_sub: "第 1 页样本".to_owned(),
+            total_sub: "本地提交 6 份".to_owned(),
             rows: matrix_rows,
             self_row: None,
             empty_hint: String::new(),
-            footnote: "数据来自第三方挑战榜单 · 展示最高分代表队、增益图标与奇点段位".to_owned(),
+            footnote: "奇点扩张矩阵 · 展示最高分代表队与出战队数".to_owned(),
         };
         let matrix_img =
             render_challenge_rank_card_rgba(&matrix_data, &portraits, &player_avatars).unwrap();
