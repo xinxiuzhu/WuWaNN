@@ -245,7 +245,11 @@ impl ChallengeRankCardData {
                     .buff_icon_url
                     .as_deref()
                     .map(str::trim)
-                    .filter(|s| s.starts_with("http://") || s.starts_with("https://"))
+                    .filter(|s| {
+                        s.starts_with("http://")
+                            || s.starts_with("https://")
+                            || crate::render::assets::is_local_resource_key(s)
+                    })
                     && seen.insert(url.to_owned())
                 {
                     urls.push(url.to_owned());

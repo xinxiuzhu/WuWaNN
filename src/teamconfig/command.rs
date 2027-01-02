@@ -59,18 +59,23 @@ impl CommandHandler for TeamConfigHandler {
         };
         let failure = match result {
             Ok((query, page)) => {
-                let mut continuation = format!("第 {}/{} 页", page.page, page.total_pages);
-                if page.page < page.total_pages {
-                    let suffix = match query {
-                        TeamConfigQuery::Overview => String::new(),
-                        TeamConfigQuery::Equipment => "装备".into(),
-                        TeamConfigQuery::Character(name) => name,
-                    };
-                    continuation.push_str(&format!(
-                        "\n下一页：{prefix}队友配置{suffix} 第{}页",
-                        page.page + 1
-                    ));
-                }
+                let continuation = if page.total_pages > 1 {
+                    let mut text = format!("第 {}/{} 页", page.page, page.total_pages);
+                    if page.page < page.total_pages {
+                        let suffix = match query {
+                            TeamConfigQuery::Overview => String::new(),
+                            TeamConfigQuery::Equipment => "装备".into(),
+                            TeamConfigQuery::Character(name) => name,
+                        };
+                        text.push_str(&format!(
+                            "\n下一页：{prefix}队友配置{suffix} 第{}页",
+                            page.page + 1
+                        ));
+                    }
+                    text
+                } else {
+                    String::new()
+                };
                 service
                     .deliver(bot.clone(), target.clone(), page, continuation)
                     .await

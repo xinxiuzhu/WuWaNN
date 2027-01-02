@@ -129,10 +129,11 @@ impl TeamConfigService {
                 bot.send_native_routed_notify(&target.route, &target.target, vec![segment])
                     .await?;
                 delivered.store(true, Ordering::Release);
-                if bot
-                    .send_native_routed_notify(&target.route, &target.target, continuation)
-                    .await
-                    .is_err()
+                if !continuation.is_empty()
+                    && bot
+                        .send_native_routed_notify(&target.route, &target.target, continuation)
+                        .await
+                        .is_err()
                 {
                     tracing::warn!("队友配置图片已发送，分页提示未确认完成");
                 }

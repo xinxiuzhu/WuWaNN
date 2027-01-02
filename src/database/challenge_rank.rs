@@ -103,6 +103,8 @@ pub struct ChallengeRankInput {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ChallengeProvenance {
     CurrentKuro,
+    /// 游戏内截图识别录入的本地成绩（仅参与本群与本机 Bot 排行，不上报全服总榜）。
+    ScreenshotImport,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct ChallengeStoredInput {
@@ -474,10 +476,12 @@ pub(super) async fn read_submission_on(
                 == Some(input.score),
         "挑战提交索引无效"
     );
-    let current = matches!(&provenance, ChallengeProvenance::CurrentKuro);
+    let source_ok = match &provenance {
+        ChallengeProvenance::CurrentKuro => row.source_kind == "current",
+        ChallengeProvenance::ScreenshotImport => row.source_kind == "screenshot",
+    };
     ensure!(
-        current
-            && row.source_kind == "current"
+        source_ok
             && row.observed_at.is_some()
             && row.submitted_at.is_some()
             && row.observed_at.map(|t| t.timestamp_millis())
@@ -497,7 +501,7 @@ pub(super) async fn read_submission_on(
         revision: row.revision,
         submitted_at: row.submitted_at.map(Into::into),
         input,
-        metadata_known: current,
+        metadata_known: true,
         provenance,
         rank: None,
         avatar_subject: None,
@@ -566,7 +570,10 @@ async fn write_document_on(
             score_text: Set(Some(rankings::score_text(data.input.score))),
             observed_at: Set(store_time(data.input.observed_at)),
             submitted_at: Set(store_time(submitted_at)),
-            source_kind: Set("current".into()),
+            source_kind: Set(match provenance {
+                ChallengeProvenance::CurrentKuro => "current".into(),
+                ChallengeProvenance::ScreenshotImport => "screenshot".into(),
+            }),
             content_digest: Set(stored_payload_digest(&data.input, provenance)?),
             detail_json: Set(store_json(serde_json::to_value(data)?)),
             ..Default::default()
@@ -679,6 +686,116 @@ impl WwRepository {
         tx.commit().await?;
         Ok(ChallengeRankSaveOutcome::Saved(result))
     }
+
+    /// 保存截图识别录入的本地挑战排行成绩（不要求库街区登录态，仅参与本群与本机 Bot 排行）。
+    #[allow(clippy::too_many_arguments)]
+    pub async fn save_screenshot_challenge_rank_submission(
+        &self,
+        owner: &ResolvedOwner,
+        binding: &Binding,
+        input: &ChallengeRankInput,
+        default_selected: bool,
+        group_target: Option<&NativeNotificationTarget>,
+        now: DateTime<Utc>,
+    ) -> Result<ChallengeRankSaveOutcome> {
+        let mut input = input.clone();
+        input.observed_at = DateTime::from_timestamp_millis(input.observed_at.timestamp_millis())
+            .ok_or_else(|| anyhow!("挑战观察时间无效"))?;
+        validate_input(&input)?;
+        let group = match group_target {
+            Some(target) => {
+                require_group_owner(owner, target)?;
+                Some(self.ensure_group(target).await?)
+            }
+            None => None,
+        };
+        let tx = self.db.begin().await?;
+        Self::lock_owner_on(&tx, owner).await?;
+        lock_binding_on(&tx.orm(), owner, binding, default_selected).await?;
+        let record = record_key(input.kind, &input.period, input.region)?;
+        let old = find_on(&tx.orm(), binding, input.kind, &record).await?;
+        if input.kind == ChallengeRankKind::Endless && input.score == 0 {
+            let previous = match old {
+                Some(row) => Some(read_submission_on(&tx.orm(), row).await?),
+                None => None,
+            };
+            tx.commit().await?;
+            return Ok(ChallengeRankSaveOutcome::KeptExisting(previous));
+        }
+        if let Some(group) = group {
+            tx.require_group(&group).await?;
+            let row = Self::require_binding_on(&tx.orm(), binding).await?;
+            Self::save_group_binding_on(&tx.orm(), group.id, row.id, false).await?;
+        }
+        let revision = old.map_or(Ok(1), |r| {
+            r.revision
+                .checked_add(1)
+                .ok_or_else(|| anyhow!("挑战版本已耗尽"))
+        })?;
+        write_document_on(
+            &tx.orm(),
+            binding,
+            &input.clone().into(),
+            &ChallengeProvenance::ScreenshotImport,
+            revision,
+            Some(now),
+        )
+        .await?;
+        let row = find_on(&tx.orm(), binding, input.kind, &record)
+            .await?
+            .ok_or_else(|| anyhow!("截图挑战提交未确认"))?;
+        let result = read_submission_on(&tx.orm(), row).await?;
+        Self::ensure_owner_on(&tx, owner).await?;
+        tx.commit().await?;
+        Ok(ChallengeRankSaveOutcome::Saved(result))
+    }
+
+    /// 删除指定绑定下通过截图录入的挑战排行记录（保留库街区直连记录不受影响）。
+    pub async fn delete_screenshot_challenge_rank_submissions(
+        &self,
+        owner: &ResolvedOwner,
+        binding: &Binding,
+        kind: ChallengeRankKind,
+    ) -> Result<usize> {
+        let tx = self.db.begin().await?;
+        Self::lock_owner_on(&tx, owner).await?;
+        let row = Self::require_binding_on(&tx.orm(), binding).await?;
+        ensure!(row.owner_user_id == owner.storage_key(), "绑定归属不一致");
+        let deleted = headers::Entity::delete_many()
+            .filter(headers::Column::BindingId.eq(row.id))
+            .filter(headers::Column::Kind.eq(kind.as_str()))
+            .filter(headers::Column::SourceKind.eq("screenshot"))
+            .exec(&tx.orm())
+            .await?
+            .rows_affected;
+        Self::ensure_owner_on(&tx, owner).await?;
+        tx.commit().await?;
+        Ok(deleted as usize)
+    }
+
+    /// 查询本地排行榜中指定挑战类型最新一期的期次标识，便于截图导入与库街区同步期次对齐。
+    pub async fn latest_challenge_period(&self, kind: ChallengeRankKind) -> Result<Option<String>> {
+        let rows = rankings::headers()
+            .filter(headers::Column::Kind.eq(kind.as_str()))
+            .limit(MAX_HEADERS as u64)
+            .into_model::<rankings::Header>()
+            .all(&self.db.orm())
+            .await?;
+        let mut periods = BTreeSet::new();
+        for row in rows {
+            if validate_period(kind, &row.period).is_ok() {
+                periods.insert(row.period);
+            }
+        }
+        let mut sorted: Vec<String> = periods.into_iter().collect();
+        match kind {
+            ChallengeRankKind::Endless => {
+                sorted.sort_by_key(|v| std::cmp::Reverse(v.parse::<i64>().ok()));
+            }
+            ChallengeRankKind::Matrix => sorted.reverse(),
+        }
+        Ok(sorted.into_iter().next())
+    }
     #[allow(clippy::too_many_arguments)]
     pub async fn ensure_challenge_submission_current(
         &self,
@@ -784,7 +901,8 @@ async fn rank_metadata_on(
                     .transpose()?,
                 submitted_at: header.and_then(|h| h.submitted_at),
                 content_digest: header.map(|h| h.content_digest.clone()),
-                metadata_known: header.map(|h| h.source_kind == "current"),
+                metadata_known: header
+                    .map(|h| matches!(h.source_kind.as_str(), "current" | "screenshot")),
             });
             Ok(())
         };

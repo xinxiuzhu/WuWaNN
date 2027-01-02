@@ -22,6 +22,7 @@ pub(crate) mod gacha_rank;
 pub(crate) mod group_hold;
 mod groups;
 pub(crate) mod identity_participant;
+pub(crate) mod local_challenge;
 pub(crate) mod master_notifications;
 mod owners;
 pub(crate) mod panels;
@@ -61,6 +62,9 @@ pub use gacha::{
 pub(crate) use groups::group_conversation;
 pub use groups::{GroupMember, GroupPolicy};
 
+pub use local_challenge::{
+    LocalChallengeKind, LocalChallengePayload, LocalChallengeRecord,
+};
 pub use panels::{
     CharacterSnapshot, ImportedPanelsReport, PanelDataSource, PanelIdentity, PanelRefresh,
     RosterEntry, RosterPage, SaveSnapshotOutcome,

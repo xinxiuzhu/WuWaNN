@@ -4,7 +4,7 @@ use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use nuono_plugin::{Bot, Command, CommandHandler, Event, MatchData, TriggerType};
 
-use super::{EchoRequest, EchoServiceHandle, EchoUserError, service::EchoPage};
+use super::{EchoRequest, EchoServiceHandle, EchoUserError};
 use crate::{
     cached_target::{self, CachedTargetError},
     native_delivery::NativeNotificationTarget,
@@ -62,27 +62,6 @@ pub fn request_from_match(data: &MatchData) -> Result<EchoRequest> {
     })
 }
 
-fn continuation(prefix: &str, request: &EchoRequest, page: &EchoPage) -> String {
-    if page.logical_page >= page.logical_pages {
-        return String::new();
-    }
-    let uid = request
-        .uid
-        .as_ref()
-        .map_or_else(String::new, |uid| format!(" UID={uid}"));
-    let mention = if page.is_native_mention() {
-        " @同一用户"
-    } else {
-        ""
-    };
-    format!(
-        "第 {}/{} 页 · 下一页：{prefix}声骸{}{uid}{mention}",
-        page.logical_page,
-        page.logical_pages,
-        page.logical_page + 1
-    )
-}
-
 struct EchoHandler {
     service: EchoServiceHandle,
 }
@@ -90,12 +69,6 @@ struct EchoHandler {
 impl CommandHandler for EchoHandler {
     async fn handle(&self, bot: &Bot, event: &Event<'_>, data: MatchData) -> Result<()> {
         let target = NativeNotificationTarget::from_event(event)?;
-        let prefix = event
-            .text()
-            .trim()
-            .strip_suffix(data.full_match.trim())
-            .unwrap_or("")
-            .to_owned();
         let service = self
             .service
             .lock()
@@ -107,14 +80,11 @@ impl CommandHandler for EchoHandler {
         let parsed =
             cached_target::clean_match(event, data).and_then(|data| request_from_match(&data));
         let failure = match parsed {
-            Ok(request) => match service.query(bot, event, request.clone()).await {
-                Ok(page) => {
-                    let text = continuation(&prefix, &request, &page);
-                    service
-                        .deliver(bot.clone(), target.clone(), page, text)
-                        .await
-                        .err()
-                }
+            Ok(request) => match service.query(bot, event, request).await {
+                Ok(page) => service
+                    .deliver(bot.clone(), target.clone(), page)
+                    .await
+                    .err(),
                 Err(error) => Some(error),
             },
             Err(error) => Some(error),

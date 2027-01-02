@@ -360,6 +360,10 @@ pub(super) fn build_commands(handles: &MountedHandles) -> Vec<Command> {
     ));
     commands.extend(group(
         "探索与挑战",
+        crate::abyss_import::command::commands(handles.abyss_import.handle()),
+    ));
+    commands.extend(group(
+        "探索与挑战",
         crate::abyss::command::commands(handles.overviews.handle()),
     ));
     commands.extend(group(

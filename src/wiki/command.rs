@@ -55,6 +55,9 @@ pub fn request_from_match(data: &MatchData) -> Result<WikiRequest> {
 }
 
 fn continuation(prefix: &str, request: &WikiRequest, result: &RenderedPage) -> String {
+    if result.total_pages <= 1 {
+        return result.source_notice.clone().unwrap_or_default();
+    }
     let title = match &request.query {
         WikiQuery::Skills(name) => format!("{name}技能"),
         WikiQuery::Chains(name) => format!("{name}共鸣链"),
@@ -211,9 +214,10 @@ impl CommandHandler for WikiHandler {
                     } else {
                         bot.send_native_routed_notify(&route, &destination, vec![segment])
                             .await?;
-                        if let Err(error) = bot
-                            .send_native_routed_notify(&route, &destination, text)
-                            .await
+                        if !text.is_empty()
+                            && let Err(error) = bot
+                                .send_native_routed_notify(&route, &destination, text)
+                                .await
                         {
                             tracing::warn!(%error, "图鉴图片已发送，分页提示未确认完成");
                         }

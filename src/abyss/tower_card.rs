@@ -246,7 +246,10 @@ pub(crate) fn collect_tower_asset_urls(
                         .icon_url
                         .as_deref()
                         .map(str::trim)
-                        .filter(|s| s.starts_with("https://") && !s.ends_with("/null"))
+                        .filter(|s| {
+                            (s.starts_with("https://") && !s.ends_with("/null"))
+                                || crate::render::assets::is_local_resource_key(s)
+                        })
                         && seen.insert(u.to_owned())
                     {
                         urls.push(u.to_owned());

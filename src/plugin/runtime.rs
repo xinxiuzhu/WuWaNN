@@ -95,6 +95,7 @@ pub(super) struct MountedHandles {
     pub(super) character_aliases:
         MountedSlot<Arc<crate::character_aliases::command::AliasCommandService>>,
     pub(super) wiki: MountedSlot<Arc<crate::wiki::service::WikiService>>,
+    pub(super) abyss_import: MountedSlot<Arc<crate::abyss_import::AbyssImportService>>,
     pub(super) overviews: MountedSlot<Arc<crate::overview::service::OverviewService>>,
     pub(super) develops: MountedSlot<Arc<crate::develop::service::DevelopService>>,
     pub(super) echoes: MountedSlot<Arc<crate::echo::service::EchoService>>,
@@ -158,6 +159,7 @@ impl MountedHandles {
             gacha_commands: MountedSlot::empty(&mut reg),
             character_aliases: MountedSlot::empty(&mut reg),
             wiki: MountedSlot::empty(&mut reg),
+            abyss_import: MountedSlot::empty(&mut reg),
             overviews: MountedSlot::empty(&mut reg),
             develops: MountedSlot::empty(&mut reg),
             echoes: MountedSlot::empty(&mut reg),
@@ -499,6 +501,18 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
         .with_avatars(avatars.handle()),
     );
     let challenge_ranks = MountedSlot::mounted(&mut reg, challenge_ranks_svc.clone());
+    let abyss_import_svc = crate::abyss_import::AbyssImportService::new(
+        repository.clone(),
+        login_svc.clone(),
+        runtime_data.clone().into(),
+        renderer.clone(),
+        ctx.assets().clone(),
+        avatars.handle(),
+        ctx.http().clone(),
+        ctx.config_handle().clone(),
+        ctx.tasks().clone(),
+    );
+    let abyss_import = MountedSlot::mounted(&mut reg, abyss_import_svc.clone());
     let overviews = MountedSlot::mounted(
         &mut reg,
         crate::overview::service::OverviewService::new(
@@ -514,7 +528,8 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
             ctx.http().clone(),
             ctx.config_handle().clone(),
             ctx.tasks().clone(),
-        )),
+        ))
+        .with_abyss_import(abyss_import_svc),
     );
     let develops = MountedSlot::mounted(
         &mut reg,
@@ -620,6 +635,7 @@ pub(super) async fn mount_services(ctx: &PluginContext) -> NuonoResult<MountedBu
         gacha_commands,
         character_aliases,
         wiki,
+        abyss_import,
         overviews,
         develops,
         echoes,

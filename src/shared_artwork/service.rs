@@ -103,6 +103,11 @@ impl SharedArtworkService {
 
     /// 解析角色中文名称与属性 ID，供图库总览卡与回复提示展示。
     pub fn character_meta(&self, character_id: i64) -> (String, u32) {
+        if let Ok(id_u32) = u32::try_from(character_id)
+            && let Some(label) = crate::artwork::traveler_pool_label(id_u32)
+        {
+            return (label.to_owned(), 5);
+        }
         let catalog = self
             .renderer
             .as_ref()

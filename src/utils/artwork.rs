@@ -15,6 +15,80 @@ use sha2::{Digest, Sha256};
 
 use crate::database::{ArtworkBlob, ArtworkKind, WwRepository};
 
+/// 男漂泊者全属性共享图库槽位（面板图与体力图共用，无元素专属图时自动回退至此池）。
+pub const TRAVELER_MALE_POOL_ID: u32 = 900_001;
+/// 女漂泊者全属性共享图库槽位（面板图与体力图共用，无元素专属图时自动回退至此池）。
+pub const TRAVELER_FEMALE_POOL_ID: u32 = 900_002;
+
+/// 漂泊者性别（用于按性别归类全属性通用图库池）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum TravelerGender {
+    Male,
+    Female,
+}
+
+/// 返回指定性别对应的漂泊者全属性通用图库池 ID。
+pub const fn traveler_pool_id(gender: TravelerGender) -> u32 {
+    match gender {
+        TravelerGender::Male => TRAVELER_MALE_POOL_ID,
+        TravelerGender::Female => TRAVELER_FEMALE_POOL_ID,
+    }
+}
+
+/// 根据漂泊者角色 ID（或通用池 ID）返回其性别；非漂泊者返回 `None`。
+pub const fn traveler_gender_for_role(id: u32) -> Option<TravelerGender> {
+    match id {
+        1501 | 1605 | 1406 | 1309 | TRAVELER_MALE_POOL_ID => Some(TravelerGender::Male),
+        1502 | 1604 | 1408 | 1310 | TRAVELER_FEMALE_POOL_ID => Some(TravelerGender::Female),
+        _ => None,
+    }
+}
+
+/// 为具体元素的漂泊者角色 ID 返回对应的同性别通用图库池 ID；非漂泊者或本身已是通用池时返回 `None`。
+pub const fn traveler_fallback_pool_id(id: u32) -> Option<u32> {
+    match id {
+        1501 | 1605 | 1406 | 1309 => Some(TRAVELER_MALE_POOL_ID),
+        1502 | 1604 | 1408 | 1310 => Some(TRAVELER_FEMALE_POOL_ID),
+        _ => None,
+    }
+}
+
+/// 当用户直接选择了通用池且池内暂无自定义图时，回退到对应性别的默认官方立绘角色 ID。
+pub const fn traveler_default_role_id(id: u32) -> Option<u32> {
+    match id {
+        TRAVELER_MALE_POOL_ID => Some(1501),
+        TRAVELER_FEMALE_POOL_ID => Some(1502),
+        _ => None,
+    }
+}
+
+/// 返回漂泊者通用图库池的展示名称。
+pub const fn traveler_pool_label(id: u32) -> Option<&'static str> {
+    match id {
+        TRAVELER_MALE_POOL_ID => Some("漂泊者·男（通用）"),
+        TRAVELER_FEMALE_POOL_ID => Some("漂泊者·女（通用）"),
+        _ => None,
+    }
+}
+
+/// 解析指向男漂/女漂全属性通用图库池的常用称呼（不拦截带具体元素的写法，如「女暗主」「男风主」）。
+pub fn parse_traveler_pool_query(raw: &str) -> Option<u32> {
+    let cleaned: String = raw
+        .trim()
+        .chars()
+        .filter(|c| !c.is_whitespace() && !matches!(c, '·' | '-' | '_' | '・' | '.'))
+        .collect();
+    match cleaned.as_str() {
+        "男漂" | "男主" | "男漂泊者" | "漂泊者男" | "男阿漂" | "阿漂男" | "男主角" | "漂男" => {
+            Some(TRAVELER_MALE_POOL_ID)
+        }
+        "女漂" | "女主" | "女漂泊者" | "漂泊者女" | "女阿漂" | "阿漂女" | "女主角" | "漂女" => {
+            Some(TRAVELER_FEMALE_POOL_ID)
+        }
+        _ => None,
+    }
+}
+
 type Frame = (String, Arc<RgbaImage>);
 
 pub(crate) struct ArtworkStore {
@@ -86,13 +160,14 @@ impl ArtworkStore {
 
     /// 读取外置受管资源目录中的官方角色立绘（`resources/role_pile/role_pile_{id}.{png,webp}`）。
     pub async fn prepare_default(&self, kind: ArtworkKind, id: u32) -> Result<Arc<RgbaImage>> {
+        let effective_id = traveler_default_role_id(id).unwrap_or(id);
         let assets = self
             .assets
             .as_ref()
             .ok_or_else(|| anyhow!("外置角色立绘目录未挂载"))?;
         let candidates = [
-            format!("resources/role_pile/role_pile_{id}.png"),
-            format!("resources/role_pile/role_pile_{id}.webp"),
+            format!("resources/role_pile/role_pile_{effective_id}.png"),
+            format!("resources/role_pile/role_pile_{effective_id}.webp"),
         ];
         for key in candidates {
             if let Ok(bytes) = assets.read(&key).await
@@ -102,10 +177,25 @@ impl ArtworkStore {
                 return self.decode(kind, bytes, None).await;
             }
         }
-        Err(anyhow!("角色 {id} 立绘尚未同步到本地资源目录"))
+        Err(anyhow!("角色 {effective_id} 立绘尚未同步到本地资源目录"))
     }
 
     async fn prepare_shared(&self, kind: ArtworkKind, id: u32) -> Result<Option<Arc<RgbaImage>>> {
+        if let Some(frame) = self.prepare_shared_direct(kind, id).await? {
+            return Ok(Some(frame));
+        }
+        // 漂泊者优先读取元素专属图库；专属图库为空时自动回退到同性别全属性通用池。
+        if let Some(pool_id) = traveler_fallback_pool_id(id) {
+            return self.prepare_shared_direct(kind, pool_id).await;
+        }
+        Ok(None)
+    }
+
+    async fn prepare_shared_direct(
+        &self,
+        kind: ArtworkKind,
+        id: u32,
+    ) -> Result<Option<Arc<RgbaImage>>> {
         let Some(repository) = &self.repository else {
             return Ok(None);
         };
@@ -317,6 +407,106 @@ mod tests {
             .await
             .unwrap();
         assert!(fallback.pixels().all(|pixel| *pixel == default_color));
+
+        tasks.shutdown().await;
+        let _ = tokio::fs::remove_dir_all(root).await;
+        host.shutdown().await.unwrap();
+    }
+
+    #[test]
+    fn parses_traveler_gender_pool_aliases_without_hijacking_element_specific_names() {
+        for q in ["男漂", "男主", "男漂泊者", "漂泊者·男", "男阿漂"] {
+            assert_eq!(
+                parse_traveler_pool_query(q),
+                Some(TRAVELER_MALE_POOL_ID),
+                "{q}"
+            );
+        }
+        for q in ["女漂", "女主", "女漂泊者", "漂泊者·女", "女阿漂"] {
+            assert_eq!(
+                parse_traveler_pool_query(q),
+                Some(TRAVELER_FEMALE_POOL_ID),
+                "{q}"
+            );
+        }
+        for q in ["漂泊者", "暗主", "女暗主", "男风主", "漂泊者·湮灭·女", "今汐"] {
+            assert_eq!(parse_traveler_pool_query(q), None, "{q}");
+        }
+        assert_eq!(traveler_fallback_pool_id(1604), Some(TRAVELER_FEMALE_POOL_ID));
+        assert_eq!(traveler_fallback_pool_id(1605), Some(TRAVELER_MALE_POOL_ID));
+        assert_eq!(traveler_fallback_pool_id(TRAVELER_FEMALE_POOL_ID), None);
+        assert_eq!(traveler_fallback_pool_id(1304), None);
+    }
+
+    #[tokio::test]
+    async fn traveler_artwork_prefers_element_specific_and_falls_back_to_same_gender_pool() {
+        let host = nuono_storage::test_support::test_db(4).await;
+        let db = crate::database::compact_catalog::test_database(host.clone());
+        crate::database::register_test_storage(&host).await;
+        let repo = WwRepository::new(db);
+        let root = std::env::temp_dir().join(format!(
+            "ww-traveler-pool-fallback-{}",
+            uuid::Uuid::new_v4()
+        ));
+        let assets = PluginAssets::new(&root, nuono_plugin::PluginHttpClient::new());
+        let tasks = Arc::new(PluginTaskScope::new("traveler-pool-fallback-test"));
+        let store =
+            ArtworkStore::with_shared_assets(repo.clone(), assets.clone(), tasks.clone()).unwrap();
+
+        let install = |color: image::Rgba<u8>| {
+            let bytes = crate::graphics::encode_png(RgbaImage::from_pixel(16, 16, color)).unwrap();
+            let blob = ArtworkBlob {
+                sha256: format!("{:x}", Sha256::digest(&bytes)),
+                bytes: bytes.len() as i64,
+                width: 16,
+                height: 16,
+                media_type: "image/png".into(),
+            };
+            (bytes, blob)
+        };
+
+        let female_pool_color = image::Rgba([240, 120, 180, 255]);
+        let (fp_bytes, fp_blob) = install(female_pool_color);
+        assets
+            .install(format!("shared/{}.img", fp_blob.sha256), &fp_bytes)
+            .await
+            .unwrap();
+        repo.put_shared_artwork(
+            ArtworkKind::Panel,
+            i64::from(TRAVELER_FEMALE_POOL_ID),
+            &fp_blob,
+            None,
+            chrono::Utc::now(),
+        )
+        .await
+        .unwrap();
+
+        let havoc_female_color = image::Rgba([140, 40, 220, 255]);
+        let (hf_bytes, hf_blob) = install(havoc_female_color);
+        assets
+            .install(format!("shared/{}.img", hf_blob.sha256), &hf_bytes)
+            .await
+            .unwrap();
+        repo.put_shared_artwork(
+            ArtworkKind::Panel,
+            1604,
+            &hf_blob,
+            None,
+            chrono::Utc::now(),
+        )
+        .await
+        .unwrap();
+
+        // 暗主女（1604）有元素专属图 -> 优先命中专属图
+        let havoc = store.prepare_panel(1604).await.unwrap().unwrap();
+        assert_eq!(*havoc.get_pixel(0, 0), havoc_female_color);
+
+        // 风主女（1408）无元素专属图 -> 自动兜底命中女漂通用池
+        let aero_female = store.prepare_panel(1408).await.unwrap().unwrap();
+        assert_eq!(*aero_female.get_pixel(0, 0), female_pool_color);
+
+        // 风主男（1406）无男漂通用图 -> 不串用女漂通用池，返回 None
+        assert!(store.prepare_panel(1406).await.unwrap().is_none());
 
         tasks.shutdown().await;
         let _ = tokio::fs::remove_dir_all(root).await;

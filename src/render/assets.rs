@@ -59,6 +59,15 @@ pub(crate) async fn fetch_cached_https_images(
     result
 }
 
+/// 判断资源标识是否为安全的插件受管本地静态资源键（如 `resources/avatar/avatar_1409.png`）。
+pub(crate) fn is_local_resource_key(raw: &str) -> bool {
+    raw.starts_with("resources/")
+        && raw.len() <= 256
+        && !raw.contains("..")
+        && !raw.contains('\\')
+        && !raw.chars().any(char::is_control)
+}
+
 async fn fetch_single_asset(
     store: &PluginAssets,
     cache_dir: &str,
@@ -66,6 +75,13 @@ async fn fetch_single_asset(
     url: &str,
     max_single_bytes: usize,
 ) -> Option<Arc<[u8]>> {
+    if is_local_resource_key(url) {
+        let bytes = store.read(url).await.ok()?;
+        if bytes.is_empty() || bytes.len() > max_single_bytes {
+            return None;
+        }
+        return Some(bytes);
+    }
     let parsed = reqwest::Url::parse(url).ok()?;
     if url.len() > 8192 || parsed.scheme() != "https" || parsed.host_str().is_none() {
         return None;

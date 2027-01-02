@@ -233,7 +233,8 @@ impl WwRepository {
             "漂泊者背景查询的账号归属不匹配"
         );
         ensure!(
-            crate::catalog::Catalog::bundled()?.is_traveler(id),
+            crate::catalog::Catalog::bundled()?.is_traveler(id)
+                || crate::artwork::traveler_pool_label(id).is_some(),
             "未找到漂泊者形态"
         );
         let tx = self.db.begin().await?;

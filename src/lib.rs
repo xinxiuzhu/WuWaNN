@@ -18,6 +18,7 @@ pub mod wiki;
 
 // 仅在插件内部协作使用的业务模块，收口为 `pub(crate)` 避免无意扩大公开 API 暴露面。
 pub(crate) mod abyss;
+pub(crate) mod abyss_import;
 pub(crate) mod calendar;
 pub(crate) mod character_aliases;
 pub(crate) mod code;

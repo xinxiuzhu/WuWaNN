@@ -120,6 +120,19 @@ impl StaminaSettings {
                 ))
             }
             StaminaAction::Background => {
+                if let Some(pool_id) = crate::artwork::parse_traveler_pool_query(args) {
+                    self.repository
+                        .set_presentation_preferences(
+                            &owner,
+                            uid,
+                            None,
+                            Some(Some(i64::from(pool_id))),
+                            now,
+                        )
+                        .await?;
+                    let label = crate::artwork::traveler_pool_label(pool_id).unwrap_or("漂泊者");
+                    return Ok(format!("已将体力背景设为 {label}"));
+                }
                 let catalog = crate::catalog::Catalog::bundled()?;
                 let ids = if crate::character_aliases::normalize_alias(args)
                     == crate::character_aliases::normalize_alias("漂泊者")
@@ -156,7 +169,9 @@ impl StaminaSettings {
                         user_error("角色名称不明确，请使用更完整的角色名")
                     );
                     let resolver = self.traveler_background.as_ref().ok_or_else(|| {
-                        user_error("漂泊者角色查询尚未初始化，请指定具体元素（如光主、暗主）")
+                        user_error(
+                            "漂泊者角色查询尚未初始化，请直接指定「女漂 / 男漂」或具体元素（如光主、暗主）",
+                        )
                     })?;
                     let revision = self
                         .repository
@@ -167,8 +182,13 @@ impl StaminaSettings {
                 } else {
                     ids[0]
                 };
-                let entry = catalog
-                    .entry("characters", &id.to_string())
+                let display_name = crate::artwork::traveler_pool_label(id)
+                    .map(str::to_owned)
+                    .or_else(|| {
+                        catalog
+                            .entry("characters", &id.to_string())
+                            .map(|entry| entry.name.clone())
+                    })
                     .ok_or_else(|| user_error("未找到背景角色"))?;
                 if !automatic {
                     self.repository
@@ -181,7 +201,7 @@ impl StaminaSettings {
                         )
                         .await?;
                 }
-                Ok(format!("已将体力背景设为 {}", entry.name))
+                Ok(format!("已将体力背景设为 {display_name}"))
             }
             StaminaAction::BackgroundReset => {
                 ensure!(
@@ -270,10 +290,16 @@ impl StaminaSettings {
                 let background = preferences
                     .stamina_background_id
                     .and_then(|id| {
-                        crate::catalog::Catalog::bundled()
-                            .ok()?
-                            .entry("characters", &id.to_string())
-                            .map(|entry| entry.name.clone())
+                        u32::try_from(id)
+                            .ok()
+                            .and_then(crate::artwork::traveler_pool_label)
+                            .map(str::to_owned)
+                            .or_else(|| {
+                                crate::catalog::Catalog::bundled()
+                                    .ok()?
+                                    .entry("characters", &id.to_string())
+                                    .map(|entry| entry.name.clone())
+                            })
                     })
                     .unwrap_or_else(|| "默认".into());
                 let enabled = self

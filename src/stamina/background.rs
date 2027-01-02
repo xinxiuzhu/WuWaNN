@@ -117,18 +117,37 @@ impl TravelerBackground {
         roster
             .validate()
             .map_err(|_| anyhow!("漂泊者角色数据无效，原背景保留"))?;
-        let mut owned = roster
+        let owned: Vec<u32> = roster
             .role_list
             .iter()
             .filter(|role| role.level > 0 && candidates.contains(&role.role_id))
-            .map(|role| role.role_id);
-        let id = owned.next().ok_or_else(|| {
-            anyhow!("当前账号未拥有所选漂泊者形态，原背景保留；请指定具体元素（如光主、暗主、风主、雷主）")
-        })?;
-        ensure!(
-            owned.next().is_none(),
-            "当前账号拥有多个候选漂泊者形态，原背景保留；请指定具体元素（如光主、暗主、风主、雷主）"
-        );
+            .map(|role| role.role_id)
+            .collect();
+        let id = match owned.as_slice() {
+            [] => {
+                return Err(anyhow!(
+                    "当前账号未拥有所选漂泊者形态，原背景保留；可直接指定「女漂 / 男漂」或具体元素（如光主、暗主）"
+                ));
+            }
+            [single] => *single,
+            many => {
+                // 玩家发送 `ww设置体力背景 漂泊者` 时，账号通常同时拥有光/暗/风/雷多个同性别形态，
+                // 自动归入该性别对应的全属性通用背景池，不再报错要求手选元素。
+                let mut genders = many
+                    .iter()
+                    .filter_map(|&rid| crate::artwork::traveler_gender_for_role(rid));
+                let first = genders.next();
+                if let Some(gender) = first
+                    && genders.all(|g| g == gender)
+                {
+                    crate::artwork::traveler_pool_id(gender)
+                } else {
+                    return Err(anyhow!(
+                        "当前账号拥有多个候选漂泊者形态，原背景保留；请指定「女漂 / 男漂」或具体元素（如光主、暗主）"
+                    ));
+                }
+            }
+        };
         self.repository
             .set_traveler_background(owner, &bound, presentation_revision, id, chrono::Utc::now())
             .await?;

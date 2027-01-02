@@ -33,7 +33,7 @@ pub struct OverviewPage {
     pub rendered: RenderedPage,
     owner: ResolvedOwner,
     requested_uid: Option<String>,
-    proof: OverviewProof,
+    proof: Option<OverviewProof>,
     challenge_submission: Option<crate::rank::challenge::service::PersonalChallengeSubmission>,
     submission_notice: Option<String>,
 }
@@ -46,6 +46,7 @@ pub struct OverviewService {
     visitor: Mutex<Option<Arc<crate::public_visitor::VisitorService>>>,
     challenge_ranking: Option<Arc<crate::rank::challenge::service::ChallengeRankService>>,
     challenge_upload: Option<Arc<super::upload::ChallengeUploadService>>,
+    abyss_import: Option<Arc<crate::abyss_import::AbyssImportService>>,
 }
 
 impl OverviewService {
@@ -62,6 +63,7 @@ impl OverviewService {
             visitor: Mutex::new(None),
             challenge_ranking: None,
             challenge_upload: None,
+            abyss_import: None,
         })
     }
 
@@ -105,6 +107,7 @@ impl OverviewService {
             visitor: Mutex::new(self.visitor()),
             challenge_ranking: Some(ranking),
             challenge_upload: self.challenge_upload.clone(),
+            abyss_import: self.abyss_import.clone(),
         })
     }
 
@@ -125,7 +128,33 @@ impl OverviewService {
             visitor: Mutex::new(self.visitor()),
             challenge_ranking: self.challenge_ranking.clone(),
             challenge_upload: Some(upload),
+            abyss_import: self.abyss_import.clone(),
         })
+    }
+
+    pub(crate) fn with_abyss_import(
+        self: Arc<Self>,
+        abyss_import: Arc<crate::abyss_import::AbyssImportService>,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            login: self.login.clone(),
+            renderer: self.renderer.clone(),
+            tasks: self.tasks.clone(),
+            avatars: Mutex::new(
+                self.avatars
+                    .lock()
+                    .unwrap_or_else(|p| p.into_inner())
+                    .clone(),
+            ),
+            visitor: Mutex::new(self.visitor()),
+            challenge_ranking: self.challenge_ranking.clone(),
+            challenge_upload: self.challenge_upload.clone(),
+            abyss_import: Some(abyss_import),
+        })
+    }
+
+    pub(crate) fn abyss_import(&self) -> Option<Arc<crate::abyss_import::AbyssImportService>> {
+        self.abyss_import.clone()
     }
 
     pub async fn query(
@@ -193,6 +222,13 @@ impl OverviewService {
             Some(store) => store.for_event(bot, event, false).await.ok(),
             None => None,
         };
+        let sender_nick = event
+            .sender_card()
+            .or_else(|| {
+                let n = event.sender_nick().trim();
+                (!n.is_empty()).then_some(n)
+            })
+            .map(str::to_owned);
         let service = self.clone();
         let (mut send, receive) = oneshot::channel();
         ensure!(self.tasks.try_spawn("account-overview-query", async move {
@@ -201,7 +237,7 @@ impl OverviewService {
                 _ = send.closed() => return,
                 result = tokio::time::timeout(
                     Duration::from_secs(if upload { 90 } else { 60 }),
-                    service.run(native_owner, target, request, group, upload, avatar),
+                    service.run(native_owner, target, request, group, upload, avatar, sender_nick),
                 ) => result.unwrap_or_else(|_| Err(OverviewUserError("查询超时，请稍后重试".into()).into())),
             };
             let _ = send.send(result);
@@ -209,6 +245,7 @@ impl OverviewService {
         receive.await.map_err(|_| anyhow!("账户概览查询已取消"))?
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn run(
         &self,
         native_owner: NativeOwner,
@@ -217,6 +254,7 @@ impl OverviewService {
         group: Option<NativeNotificationTarget>,
         upload: bool,
         avatar: Option<crate::user_avatar::AvatarFrame>,
+        sender_nick: Option<String>,
     ) -> Result<OverviewPage> {
         let owner = self.login.owner_for_native(&native_owner).await?;
         target.validate_for_owner(&owner)?;
@@ -231,7 +269,7 @@ impl OverviewService {
         } else {
             None
         };
-        let snapshot = if upload {
+        let fetched = if upload {
             self.login
                 .overview_for_upload_for_owner(&owner, request.uid.as_deref(), request.kind)
                 .await?
@@ -247,8 +285,33 @@ impl OverviewService {
             self.login
                 .overview_for_owner(&owner, request.uid.as_deref(), request.kind)
                 .await?
-        }
-        .ok_or_else(|| OverviewUserError("尚未绑定该鸣潮账号，请先使用 ww登录".into()))?;
+        };
+        let Some(snapshot) = fetched else {
+            // 未登录库街区的国际服或手动绑定用户，在查询海墟/深塔时自动回退展示本地截图录入的战绩。
+            if !upload
+                && let OverviewKind::Challenge(query) = request.kind
+                && let Some(importer) = &self.abyss_import
+                && let Some(rendered) = importer
+                    .try_render_local_fallback(
+                        &owner,
+                        request.uid.as_deref(),
+                        query,
+                        sender_nick,
+                        avatar,
+                    )
+                    .await?
+            {
+                return Ok(OverviewPage {
+                    rendered,
+                    owner,
+                    requested_uid: request.uid,
+                    proof: None,
+                    challenge_submission: None,
+                    submission_notice: None,
+                });
+            }
+            return Err(OverviewUserError("尚未绑定该鸣潮账号，请先使用 ww登录".into()).into());
+        };
         let challenge_snapshot = match &snapshot.data {
             OverviewData::Challenge(info) if self.challenge_ranking.is_some() || upload => {
                 Some(info.clone())
@@ -321,6 +384,9 @@ impl OverviewService {
                 filter,
                 record,
             }) => {
+                if let Some(importer) = &self.abyss_import {
+                    importer.harvest_slash_tokens(&record);
+                }
                 self.renderer
                     .slash_card(
                         &document_uid,
@@ -335,6 +401,9 @@ impl OverviewService {
                     .await?
             }
             OverviewData::Challenge(crate::abyss::model::ChallengeSnapshot::Matrix(record)) => {
+                if let Some(importer) = &self.abyss_import {
+                    importer.harvest_matrix_buffs(&record);
+                }
                 self.renderer
                     .matrix_card(
                         &document_uid,
@@ -425,7 +494,7 @@ impl OverviewService {
             rendered,
             owner,
             requested_uid: request.uid,
-            proof,
+            proof: Some(proof),
             challenge_submission,
             submission_notice,
         })
@@ -449,14 +518,16 @@ impl OverviewService {
                     .into_native_segment()
                     .await?;
                 target.validate_for_owner(&page.owner)?;
-                service
-                    .login
-                    .ensure_overview_current(
-                        &page.owner,
-                        page.requested_uid.as_deref(),
-                        &page.proof,
-                    )
-                    .await?;
+                if let Some(proof) = &page.proof {
+                    service
+                        .login
+                        .ensure_overview_current(
+                            &page.owner,
+                            page.requested_uid.as_deref(),
+                            proof,
+                        )
+                        .await?;
+                }
                 if let (Some(ranking), Some(submission)) =
                     (&service.challenge_ranking, &page.challenge_submission)
                     && let Some(proof) = &submission.proof
@@ -469,15 +540,16 @@ impl OverviewService {
                     .await?;
                 delivered.store(true, Ordering::Release);
                 // A second message must not outlive a binding revoked after the image send.
-                if service
-                    .login
-                    .ensure_overview_current(
-                        &page.owner,
-                        page.requested_uid.as_deref(),
-                        &page.proof,
-                    )
-                    .await
-                    .is_err()
+                if let Some(proof) = &page.proof
+                    && service
+                        .login
+                        .ensure_overview_current(
+                            &page.owner,
+                            page.requested_uid.as_deref(),
+                            proof,
+                        )
+                        .await
+                        .is_err()
                 {
                     return Ok(());
                 }

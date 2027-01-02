@@ -276,6 +276,10 @@ impl GalleryHandler {
     }
 
     async fn character(service: &SharedArtworkService, query: &str) -> Result<i64> {
+        // 男漂/女漂全属性通用图库池优先直达，无需指定元素或背角色 ID。
+        if let Some(pool_id) = crate::artwork::parse_traveler_pool_query(query) {
+            return Ok(i64::from(pool_id));
+        }
         // Numeric future character IDs remain usable before the static catalog updates.
         let male = query.contains('男');
         let female = query.contains('女');
@@ -293,6 +297,9 @@ impl GalleryHandler {
     }
 
     fn select_character(query: &str, ids: &[u32]) -> Result<i64> {
+        if let Some(pool_id) = crate::artwork::parse_traveler_pool_query(query) {
+            return Ok(i64::from(pool_id));
+        }
         let male = query.contains('男');
         let female = query.contains('女');
         if ids.len() > 1 && (male || female) {
@@ -308,6 +315,15 @@ impl GalleryHandler {
             if let Some((male_id, female_id)) = pair {
                 return Ok(if male { male_id } else { female_id });
             }
+        }
+        if ids.len() > 1
+            && ids
+                .iter()
+                .all(|&id| crate::artwork::traveler_gender_for_role(id).is_some())
+        {
+            return Err(crate::utils::error_reply::user_error(
+                "漂泊者请指定性别：日常推荐全属性通用的「女漂 / 男漂」（上传一次全元素生效）；如需单独覆盖某元素请写「女暗主 / 男风主」等。",
+            ));
         }
         ensure!(
             ids.len() == 1,
@@ -553,7 +569,15 @@ mod tests {
         let error = GalleryHandler::select_character("漂泊者", &[1501, 1502]).unwrap_err();
         assert!(
             reply_text_with_prefix(&error, "ww", "图库任务未完成")
-                .starts_with("角色有多个形态，请使用角色 ID：")
+                .contains("女漂 / 男漂")
+        );
+        assert_eq!(
+            GalleryHandler::select_character("女漂", &[]).unwrap(),
+            i64::from(crate::artwork::TRAVELER_FEMALE_POOL_ID)
+        );
+        assert_eq!(
+            GalleryHandler::select_character("男漂", &[]).unwrap(),
+            i64::from(crate::artwork::TRAVELER_MALE_POOL_ID)
         );
         assert_eq!(
             reply_text_with_prefix(

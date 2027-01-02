@@ -20,6 +20,7 @@ use sha2::{Digest, Sha256};
 
 use super::{
     aggregate_bindings::bindings,
+    local_challenge::{LOCAL_CHALLENGES_COLLECTION, LocalChallengeRecord},
     owners::{OWNER_ROUTES_COLLECTION, OWNER_ROUTES_KEY, OwnerRouteBook},
 };
 use crate::card_import::store::{CARD_IMPORT_BOOK_KEY, CARD_IMPORT_COLLECTION, CardBook};
@@ -273,6 +274,18 @@ async fn merge_owner_routes(
                 Some(dst) => {
                     let dst_base: PcapBaseline = serde_json::from_value(dst.value.clone())?;
                     src_base.saved_at_ms > dst_base.saved_at_ms
+                }
+                None => true,
+            };
+            if keep_src {
+                tx.put_account_state(target_user_id, src.clone()).await?;
+            }
+        } else if src.collection == LOCAL_CHALLENGES_COLLECTION {
+            let src_rec: LocalChallengeRecord = serde_json::from_value(src.value.clone())?;
+            let keep_src = match existing_target {
+                Some(dst) => {
+                    let dst_rec: LocalChallengeRecord = serde_json::from_value(dst.value.clone())?;
+                    src_rec.uploaded_at_ms > dst_rec.uploaded_at_ms
                 }
                 None => true,
             };

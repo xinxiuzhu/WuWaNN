@@ -137,6 +137,7 @@ enum QueryPage {
         Arc<crate::public_visitor::VisitorService>,
         Box<crate::public_visitor::VisitorPage>,
     ),
+    ScreenshotImport(crate::abyss_import::AbyssImportOutcome),
 }
 
 fn visitor_kind(
@@ -173,8 +174,29 @@ impl CommandHandler for OverviewHandler {
             .ok_or_else(|| anyhow!("账户概览尚未初始化或已停用"))?;
         let result = async {
             let data = crate::public_visitor::service::clean_match(event, data)?;
-            let request = request_from_match(&data)?;
             let upload = data.named("upload").is_some();
+            let raw_view = data.named("view").unwrap_or("");
+            // 发送 `ww上传无尽` / `ww上传深塔` / `ww上传矩阵` 且附带截图/引用消息时，在解析纯文本参数前直接走本地截图识别导入，
+            // 避免同条消息中的图片占位符（如 `[CQ:image,...]`）触发参数校验失败；纯文字无图时保持原库街区上传。
+            if upload
+                && matches!(raw_view, "无尽" | "深塔" | "矩阵")
+                && let Some(importer) = service.abyss_import()
+                && importer.has_event_images(bot, event).await
+            {
+                if raw_view == "无尽" {
+                    let outcome = importer.import_slash(bot, event).await?;
+                    return Ok(QueryPage::ScreenshotImport(outcome));
+                }
+                if raw_view == "深塔" {
+                    let outcome = importer.import_tower(bot, event).await?;
+                    return Ok(QueryPage::ScreenshotImport(outcome));
+                }
+                if raw_view == "矩阵" {
+                    let outcome = importer.import_matrix(bot, event).await?;
+                    return Ok(QueryPage::ScreenshotImport(outcome));
+                }
+            }
+            let request = request_from_match(&data)?;
             if let Some(visitor) = service.visitor() {
                 if upload || matches!(request.kind, OverviewKind::Companion) {
                     if visitor.other_mention(event)?.is_some() {
@@ -223,6 +245,37 @@ impl CommandHandler for OverviewHandler {
                 let text = continuation(&prefix, &request, &page.rendered);
                 service
                     .deliver(bot.clone(), target.clone(), *page, text)
+                    .await
+                    .err()
+            }
+            Ok(QueryPage::ScreenshotImport(
+                crate::abyss_import::AbyssImportOutcome::Rendered { bytes, notice },
+            )) => {
+                let bot_clone = bot.clone();
+                let target_clone = target.clone();
+                service
+                    .send(async move {
+                        let seg = nuono_plugin::ImageSource::bytes(bytes)
+                            .into_native_segment()
+                            .await?;
+                        bot_clone
+                            .send_native_routed_notify(
+                                &target_clone.route,
+                                &target_clone.target,
+                                vec![seg],
+                            )
+                            .await?;
+                        if let Some(text) = notice {
+                            let _ = bot_clone
+                                .send_native_routed_notify(
+                                    &target_clone.route,
+                                    &target_clone.target,
+                                    text,
+                                )
+                                .await;
+                        }
+                        Ok(())
+                    })
                     .await
                     .err()
             }

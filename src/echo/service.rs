@@ -35,8 +35,6 @@ pub type EchoServiceHandle = Arc<Mutex<Option<Arc<EchoService>>>>;
 
 pub struct EchoPage {
     pub rendered: RenderedPage,
-    pub logical_page: usize,
-    pub logical_pages: usize,
     target: NativeNotificationTarget,
     source: EchoSourceProof,
     scoring_configuration: Arc<crate::scoring_config::ScoringConfigSnapshot>,
@@ -290,8 +288,6 @@ impl EchoService {
             .await?;
         let page = EchoPage {
             rendered,
-            logical_page,
-            logical_pages,
             target,
             source: EchoSourceProof::Cached(Box::new(CachedEchoProof {
                 selection,
@@ -348,8 +344,6 @@ impl EchoService {
             .await?;
         let page = EchoPage {
             rendered,
-            logical_page,
-            logical_pages,
             target,
             source: EchoSourceProof::Guest(batch),
             scoring_configuration,
@@ -405,7 +399,6 @@ impl EchoService {
         bot: Bot,
         target: NativeNotificationTarget,
         mut page: EchoPage,
-        continuation: String,
     ) -> Result<()> {
         ensure!(target == page.target, "声骸通知目标不一致");
         let service = self.clone();
@@ -423,17 +416,6 @@ impl EchoService {
                 bot.send_native_routed_notify(&target.route, &target.target, vec![segment])
                     .await?;
                 delivered.store(true, Ordering::Release);
-                if continuation.is_empty() || service.ensure_current(&page).await.is_err() {
-                    return Ok(());
-                }
-                target.validate_for_owner(page.caller())?;
-                if bot
-                    .send_native_routed_notify(&target.route, &target.target, continuation)
-                    .await
-                    .is_err()
-                {
-                    tracing::warn!("声骸排行图片已确认发送，后续分页提示未完成");
-                }
                 Ok(())
             },
             Some(confirmed),
