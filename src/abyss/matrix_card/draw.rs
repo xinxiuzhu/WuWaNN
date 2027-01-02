@@ -8,7 +8,7 @@ use anyhow::{Result, ensure};
 use image::RgbaImage;
 use nuono_canvas::{
     BlendMode, Canvas, Color, FitMode, FontBook, FontWeight, Image, LinearGradient, Point, Radius,
-    Rect, ResizeFilter, Stroke, SvgIcon, TextAnchor, TextOverflow, TextStyle,
+    Rect, ResizeFilter, Stroke, TextAnchor, TextOverflow, TextStyle,
 };
 use nuono_plugin::ImageOutputSettings;
 
@@ -199,17 +199,17 @@ fn draw_matrix_singularity_background(canvas: &mut Canvas) {
         &bot_vignette,
     );
 
-    // 外围极细星辉紫银画框
-    let svg = format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
-  <rect x="14" y="14" width="{iw}" height="{ih}" rx="28" fill="none" stroke="#DFD2FF" stroke-opacity="0.28" stroke-width="1.2"/>
-</svg>"##,
-        iw = w.saturating_sub(28),
-        ih = h.saturating_sub(28),
+    // 外围极细星辉紫银画框（直接走原生矢量描边，避免分配整图尺寸 SVG 光栅图层）
+    canvas.stroke_rounded_rect(
+        Rect::new(
+            14.0,
+            14.0,
+            w.saturating_sub(28) as f32,
+            h.saturating_sub(28) as f32,
+        ),
+        Radius::uniform(28.0),
+        Stroke::new(1.2, Color::from_hex(0xDFD2FF).with_opacity(0.28)),
     );
-    if let Ok(icon) = SvgIcon::from_viewbox_padded(svg.as_bytes(), w, h, 0.0) {
-        canvas.paste_svg(&icon, 0, 0);
-    }
 }
 
 // ──────────────────────────── Hero 主视觉横幅 ────────────────────────────
@@ -731,17 +731,29 @@ fn draw_section_header(
             .anchor(TextAnchor::LeftCenter),
     );
 
-    // 多轮时右侧绘制半透明深空玻片色标图例
-    if mode.effective_round().unwrap_or(0) >= 3 {
-        let legend_items = [
-            ("R1-2", Color::from_hex(0x5CA2FF)),
-            ("R3-4", Color::from_hex(0xA67CFF)),
-            ("R5-6", Color::from_hex(0xF2547D)),
-            ("R7+", Color::from_hex(0xF6A832)),
-            ("MVP", Color::from_hex(0xFFD966)),
-        ];
+    // 出现 2 轮及以上时，右侧按本场实际轮次展示逐轮色标图例（最多列 5 个色阶 + MVP）
+    let mut rounds: Vec<u32> = mode
+        .teams
+        .iter()
+        .filter_map(|t| t.round.filter(|&r| r > 0))
+        .collect();
+    rounds.sort_unstable();
+    rounds.dedup();
+    if rounds.len() >= 2 {
+        let mut legend_items: Vec<(String, Color)> = rounds
+            .iter()
+            .take(5)
+            .map(|&r| (format!("R{r}"), round_tier_legend_color(r)))
+            .collect();
+        if rounds.len() > 5
+            && let Some(last) = legend_items.last_mut()
+        {
+            last.0.push('+');
+        }
+        legend_items.push(("MVP".to_owned(), Color::from_hex(0xFFD966)));
+
         let mut rx = MARGIN_X + CONTENT_W;
-        for &(label, col) in legend_items.iter().rev() {
+        for (label, col) in legend_items.iter().rev() {
             let lstyle = TextStyle::new(13.0, Color::from_hex(0xF0F3FF))
                 .family(NUM_FONT_FAMILY)
                 .weight(FontWeight::Bold)
@@ -756,7 +768,7 @@ fn draw_section_header(
                 Radius::uniform(12.5),
                 Stroke::new(1.0, col.with_opacity(0.62)),
             );
-            canvas.fill_circle(px + 10.5, cy, 4.2, col);
+            canvas.fill_circle(px + 10.5, cy, 4.2, *col);
             canvas.draw_text_fast(fonts, label, rx - 8.0, cy - 0.3, &lstyle);
             rx = px - 8.0;
         }
@@ -766,8 +778,8 @@ fn draw_section_header(
 /// 单条挑战记录横条（1144×150px）：
 /// 1. 左侧战术栏（148px）：大号 `第 X 轮` + `首领 5/5` + `◆ X 金` 角色金数胶囊
 /// 2. 角色三人阵列（398px）：3 × 126×126 方圆角角色头像（纯 `X链` 角标）
-/// 3. 协议增益详情盒（356px）：58px 暗晶图标槽 + 19px 标题 + 14.5px 完整说明
-/// 4. 右侧深空得分翼（208px）：`MVP` + 总分占比 + 34px `+得分` + 6.5px 相对火力光轨
+/// 3. 紧邻阵容的深空得分卡（204×126px）：`MVP` + 总分占比 + 32px `+得分` + 相对火力光轨
+/// 4. 最右侧协议增益详情盒（348×126px）：58px 暗晶图标槽 + 19px 标题 + 14.5px 完整说明
 #[allow(clippy::too_many_arguments)]
 fn draw_horizontal_record_row(
     canvas: &mut Canvas,
@@ -824,7 +836,7 @@ fn draw_horizontal_record_row(
                 &TextStyle::new(14.0, Color::WHITE).weight(FontWeight::SemiBold),
             )
             .width;
-        let pw = (w1 + 2.5 + w2 + 2.5 + w3 + 20.0).max(72.0);
+        let pw = (w1 + 2.5 + w2 + 2.5 + w3 + 22.0).max(78.0);
         let rx = if show_team_no {
             left_cx - (pw + 34.0) * 0.5
         } else {
@@ -974,39 +986,36 @@ fn draw_horizontal_record_row(
         );
     }
 
-    // 3. 协议增益完整详情盒（356×126px）
-    let buff_x = tiles_x + tile_size * 3.0 + tile_gap * 2.0 + 12.0;
-    let buff_w = 356.0;
-    draw_buff_detail_box(
-        canvas,
-        fonts,
-        Rect::new(buff_x, tile_y, buff_w, tile_size),
-        team.buffs.first(),
-        tier_col,
-    );
+    // 3. 紧邻角色阵容的深空得分卡（204×126px，与头像/增益盒等高圆角内嵌，一眼对应队伍得分）
+    let wing_x = tiles_x + tile_size * 3.0 + tile_gap * 2.0 + 12.0;
+    let wing_w = SCORE_WING_W;
+    let wing_rect = Rect::new(wing_x, tile_y, wing_w, tile_size);
+    let wing_r = Radius::uniform(14.0);
 
-    // 4. 右侧冰裂深空巨械得分翼（208×150px）
-    let wing_x = buff_x + buff_w + 12.0;
-    let wing_w = (rect.x + rect.width - wing_x).max(196.0);
-    let wing_rect = Rect::new(wing_x, rect.y, wing_w, rect.height);
-    let right_r = Radius::new(0.0, 20.0, 20.0, 0.0);
-
-    if let Some(pano) = art_matrix_panorama() {
-        paste_cover_rounded(canvas, pano, wing_rect, right_r);
+    if let Some(pano) = art_matrix_panorama_wing() {
+        canvas.paste_rounded(
+            pano,
+            wing_rect.x.round() as i32,
+            wing_rect.y.round() as i32,
+            wing_r,
+        );
     } else {
-        canvas.fill_rounded_rect(wing_rect, right_r, Color::from_hex(0x161E32));
+        canvas.fill_rounded_rect(wing_rect, wing_r, Color::from_hex(0x161E32));
     }
     let (tl, tr) = if is_mvp {
-        (Color::rgba(52, 30, 12, 208), Color::rgba(24, 15, 28, 226))
+        (Color::rgba(52, 30, 12, 212), Color::rgba(24, 15, 28, 228))
     } else {
-        (Color::rgba(30, 17, 38, 206), Color::rgba(14, 18, 32, 226))
+        (Color::rgba(30, 17, 38, 208), Color::rgba(14, 18, 32, 228))
     };
     let wing_tint = LinearGradient::horizontal(wing_rect.x, wing_rect.x + wing_rect.width, tl, tr);
-    canvas.fill_linear_gradient(wing_rect, right_r, &wing_tint);
-    canvas.stroke_line(
-        Point::new(wing_rect.x, wing_rect.y + 14.0),
-        Point::new(wing_rect.x, wing_rect.y + wing_rect.height - 14.0),
-        Stroke::new(1.8, tier_col.with_opacity(0.72)),
+    canvas.fill_linear_gradient(wing_rect, wing_r, &wing_tint);
+    canvas.stroke_rounded_rect(
+        wing_rect,
+        wing_r,
+        Stroke::new(
+            if is_mvp { 1.4 } else { 1.15 },
+            tier_col.with_opacity(if is_mvp { 0.85 } else { 0.62 }),
+        ),
     );
 
     let share = if total_score > 0 {
@@ -1016,16 +1025,16 @@ fn draw_horizontal_record_row(
     };
     let share_str = format!("{share:.1}%");
     if is_mvp {
-        draw_mvp_badge(canvas, fonts, wing_rect.x + 14.0, wing_rect.y + 30.0, 25.0);
+        draw_mvp_badge(canvas, fonts, wing_rect.x + 12.0, wing_rect.y + 24.0, 23.0);
         draw_zh_then_num_left(
             canvas,
             fonts,
             "占比",
             &share_str,
-            wing_rect.x + 78.0,
-            wing_rect.y + 30.0,
-            13.0,
-            15.5,
+            wing_rect.x + 74.0,
+            wing_rect.y + 24.0,
+            12.5,
+            15.0,
             Color::rgba(226, 232, 246, 215),
             Color::from_hex(0xFFE494),
         );
@@ -1035,26 +1044,26 @@ fn draw_horizontal_record_row(
             fonts,
             "总分占比",
             &share_str,
-            wing_rect.x + 16.0,
-            wing_rect.y + 30.0,
-            13.5,
-            16.0,
+            wing_rect.x + 14.0,
+            wing_rect.y + 24.0,
+            13.0,
+            15.5,
             Color::rgba(216, 226, 244, 215),
             Color::rgba(244, 248, 255, 245),
         );
     }
 
-    // 超大得分数字（34px）
+    // 超大得分数字（32px）
     let score_str = format!("+{}", format_thousands(team.score));
     draw_num_then_unit_right(
         canvas,
         fonts,
         &score_str,
         "分",
-        wing_rect.x + wing_rect.width - 16.0,
-        wing_rect.y + 82.0,
-        34.0,
-        15.0,
+        wing_rect.x + wing_rect.width - 14.0,
+        wing_rect.y + 68.0,
+        32.0,
+        14.5,
         if is_mvp {
             Color::from_hex(0xFFE58F)
         } else {
@@ -1063,13 +1072,13 @@ fn draw_horizontal_record_row(
         Color::rgba(218, 228, 244, 215),
     );
 
-    // 底部相对火力光轨（6.5px）
-    let rail_x = wing_rect.x + 16.0;
-    let rail_w = wing_rect.width - 32.0;
-    let rail_y = wing_rect.y + 122.0;
+    // 底部相对火力光轨（6px）
+    let rail_x = wing_rect.x + 14.0;
+    let rail_w = wing_rect.width - 28.0;
+    let rail_y = wing_rect.y + 104.0;
     canvas.fill_rounded_rect(
-        Rect::new(rail_x, rail_y, rail_w, 6.5),
-        Radius::uniform(3.25),
+        Rect::new(rail_x, rail_y, rail_w, 6.0),
+        Radius::uniform(3.0),
         Color::rgba(255, 255, 255, 36),
     );
     if max_score > 0 && team.score > 0 {
@@ -1086,11 +1095,22 @@ fn draw_horizontal_record_row(
             },
         );
         canvas.fill_linear_gradient(
-            Rect::new(rail_x, rail_y, fill_w, 6.5),
-            Radius::uniform(3.25),
+            Rect::new(rail_x, rail_y, fill_w, 6.0),
+            Radius::uniform(3.0),
             &grad,
         );
     }
+
+    // 4. 最右侧协议增益完整详情盒（348×126px，与左右上下严格 12px 等距留白）
+    let buff_x = wing_x + wing_w + 12.0;
+    let buff_w = (rect.x + rect.width - buff_x - 12.0).max(280.0);
+    draw_buff_detail_box(
+        canvas,
+        fonts,
+        Rect::new(buff_x, tile_y, buff_w, tile_size),
+        team.buffs.first(),
+        tier_col,
+    );
 }
 
 /// 协议增益详情卡（58px 暗晶图标 + 19px 标题 + 14.5px 完整说明）。
@@ -1454,13 +1474,25 @@ fn singularity_accent_dark() -> Color {
     Color::from_hex(0x881A34)
 }
 
-/// 轮次递进热度色阶：R1-2 星蓝 → R3-4 靛紫 → R5-6 绯红 → R7+ 耀金。
+/// 逐轮区分色阶（5 色循环，相邻轮次永不撞色）：R1 星蓝 → R2 靛紫 → R3 绯红 → R4 琥珀 → R5 翠青。
 fn round_tier_accent(round: u32) -> Color {
-    match round {
-        0..=2 => Color::from_hex(0x2E78D2),
-        3..=4 => Color::from_hex(0x7B4BE0),
-        5..=6 => Color::from_hex(0xD42E58),
-        _ => Color::from_hex(0xD98212),
+    match round.saturating_sub(1) % 5 {
+        0 => Color::from_hex(0x2E78D2),
+        1 => Color::from_hex(0x7B4BE0),
+        2 => Color::from_hex(0xD42E58),
+        3 => Color::from_hex(0xD97714),
+        _ => Color::from_hex(0x158A7E),
+    }
+}
+
+/// 深空标题栏图例对应的高明度逐轮色点。
+fn round_tier_legend_color(round: u32) -> Color {
+    match round.saturating_sub(1) % 5 {
+        0 => Color::from_hex(0x5CA2FF),
+        1 => Color::from_hex(0xA67CFF),
+        2 => Color::from_hex(0xF2547D),
+        3 => Color::from_hex(0xF6A832),
+        _ => Color::from_hex(0x36D1B8),
     }
 }
 
@@ -1774,12 +1806,33 @@ fn art_matrix_scenic() -> Option<&'static Image> {
         .as_ref()
 }
 
+const SCORE_WING_W: f32 = 204.0;
+const SCORE_WING_H: f32 = 126.0;
+
 fn art_matrix_panorama() -> Option<&'static Image> {
     static PANO: OnceLock<Option<Image>> = OnceLock::new();
     PANO.get_or_init(|| {
         Image::decode(include_bytes!("../../../assets/matrix/matrix_panorama.jpg")).ok()
     })
     .as_ref()
+}
+
+/// 预缩放单行得分卡背景图，避免每支队伍重复执行 `Lanczos3` 全图缩放。
+fn art_matrix_panorama_wing() -> Option<&'static Image> {
+    static PANO_WING: OnceLock<Option<Image>> = OnceLock::new();
+    PANO_WING
+        .get_or_init(|| {
+            art_matrix_panorama().and_then(|img| {
+                img.resize_fit(
+                    SCORE_WING_W as u32,
+                    SCORE_WING_H as u32,
+                    FitMode::Cover,
+                    ResizeFilter::Lanczos3,
+                )
+                .ok()
+            })
+        })
+        .as_ref()
 }
 
 fn art_matrix_rank_halo() -> Option<&'static Image> {

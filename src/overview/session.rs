@@ -55,6 +55,8 @@ async fn fetch_overview_with_mode(
     let client = session.kuro_client();
     let uid = session.uid();
     let server = session.server_id();
+    // 触发库街区从游戏服同步最新战绩，避免玩家刚打完矩阵/深塔/海墟仍读到库街区旧缓存。
+    refresh_kuro_overview_data(&client, uid, server).await?;
     let mut player_profile = None;
     let mut cached_role_gear = BTreeMap::new();
     let mut challenge_rank = None;
@@ -229,6 +231,40 @@ async fn fetch_overview_with_mode(
         cached_role_gear,
         challenge_rank,
     })
+}
+
+/// 触发库街区同步最新战绩数据；仅在未登录、维护或限流时中断，其余偶发抖动降级继续查询。
+async fn refresh_kuro_overview_data(
+    client: &crate::integrations::kuro::KuroClient<crate::integrations::kuro::ManagedKuroTransport>,
+    uid: &str,
+    server: Option<&str>,
+) -> Result<()> {
+    match tokio::time::timeout(
+        Duration::from_secs(6),
+        client.refresh_panel_data(uid, server),
+    )
+    .await
+    {
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(error)) => {
+            if crate::integrations::kuro::is_kuro_unauthorized(&error)
+                || crate::integrations::kuro::is_kuro_service_unavailable(&error)
+                || error.chain().any(|cause| {
+                    cause
+                        .downcast_ref::<nuono_plugin::PluginServiceError>()
+                        .is_some_and(nuono_plugin::PluginServiceError::is_rate_limited)
+                })
+            {
+                return Err(error);
+            }
+            tracing::debug!(uid, %error, "库街区战绩前置同步未确认，继续尝试读取战绩");
+            Ok(())
+        }
+        Err(_) => {
+            tracing::debug!(uid, "库街区战绩前置同步超时，继续尝试读取战绩");
+            Ok(())
+        }
+    }
 }
 
 fn collect_challenge_gear_role_ids(
